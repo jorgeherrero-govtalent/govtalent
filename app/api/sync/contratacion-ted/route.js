@@ -33,6 +33,30 @@ function admin() {
   });
 }
 
+// PostgREST corta cada consulta a los 8 s y contratacion_expedientes es
+// grande (≈1,5 GB, varios índices GIN): 250 filas de golpe no caben. Se
+// guarda en lotes de 50 y, si un lote aún se pasa de tiempo, se parte en
+// dos hasta un mínimo de 10 filas antes de dar el error.
+const LOTE = 50;
+const LOTE_MIN = 10;
+
+async function upsertLote(db, filas) {
+  const { error } = await db.from('contratacion_expedientes').upsert(filas, { onConflict: 'id' });
+  if (!error) return filas.length;
+  const timeout = /statement timeout/i.test(error.message || '');
+  if (timeout && filas.length > LOTE_MIN) {
+    const mitad = Math.ceil(filas.length / 2);
+    return (await upsertLote(db, filas.slice(0, mitad))) + (await upsertLote(db, filas.slice(mitad)));
+  }
+  throw new Error(`guardar: ${error.message}`);
+}
+
+async function guardarEnLotes(db, filas) {
+  let n = 0;
+  for (let i = 0; i < filas.length; i += LOTE) n += await upsertLote(db, filas.slice(i, i + LOTE));
+  return n;
+}
+
 export const GET = conRegistro('/api/sync/contratacion-ted', handler);
 
 async function handler(request) {
@@ -72,9 +96,7 @@ async function handler(request) {
       }
       if (filas.length) {
         const unicas = [...new Map(filas.map((f) => [f.id, f])).values()];
-        const { error } = await db.from('contratacion_expedientes').upsert(unicas, { onConflict: 'id' });
-        if (error) throw new Error(`guardar: ${error.message}`);
-        res.guardados += unicas.length;
+        res.guardados += await guardarEnLotes(db, unicas);
       }
       token = r.notices.length ? r.token : null;
     } while (token && res.paginas < MAX_PAGINAS && Date.now() - t0 < PRESUPUESTO_MS);
