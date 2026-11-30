@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from '@/lib/toast';
 import { groupColor } from '@/lib/grupos';
+import { LEGISLATURA } from '@/lib/legislatura';
 import BackLink from '@/components/BackLink';
 import PanelBloqueado, { FILAS_COLEGAS } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
@@ -354,7 +355,7 @@ export default function DeputyProfilePage() {
   const groupName = group?.name || 'Grupo Mixto / sin asignar';
 
   const officialFichaUrl = deputy.cod_parlamentario
-    ? `https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=${deputy.cod_parlamentario}&idLegislatura=${legislature?.code || 'XV'}&mostrarAgenda=false`
+    ? `https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=${deputy.cod_parlamentario}&idLegislatura=${legislature?.code || LEGISLATURA.romana}&mostrarAgenda=false`
     : `https://www.congreso.es/es/busqueda-de-diputados?texto=${encodeURIComponent(fullNameDisplay(deputy.full_name))}`;
 
   const avatarStyle = {

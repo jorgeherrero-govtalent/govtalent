@@ -8,6 +8,7 @@ import { toast } from '@/lib/toast';
 import BackLink from '@/components/BackLink';
 import FollowButton from '@/components/FollowButton';
 import { groupColor, grupoCorto, colorSigla, nombreSigla } from '@/lib/grupos';
+import { LEGISLATURA } from '@/lib/legislatura';
 
 /**
  * Ficha de una proposición no de ley o comparecencia.
@@ -144,8 +145,9 @@ export default function ActividadDetailPage() {
     );
   }
 
-  // El expediente oficial: "161/001204" -> num=161001204 en el buscador
-  const urlOficial = `https://www.congreso.es/busqueda-de-iniciativas?p_p_id=iniciativas&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_iniciativas_mode=mostrarDetalle&_iniciativas_legislatura=XV&_iniciativas_id=${item.num_expediente}`;
+  // El expediente oficial: "161/001204" -> num=161001204 en el buscador,
+  // en la legislatura de la iniciativa (las de la XV siguen en la XV).
+  const urlOficial = `https://www.congreso.es/busqueda-de-iniciativas?p_p_id=iniciativas&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_iniciativas_mode=mostrarDetalle&_iniciativas_legislatura=${item.legislature_code || LEGISLATURA.romana}&_iniciativas_id=${item.num_expediente}`;
 
   const portavoces = comision?.portavoces || [];
 

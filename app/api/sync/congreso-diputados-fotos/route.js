@@ -24,6 +24,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
+import { LEGISLATURA as LEG } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -32,7 +33,8 @@ const BUCKET = 'diputados-photos';
 // Mismo valor que en la Fase 2. Da nombre a la carpeta dentro del
 // bucket, para que una legislatura no pise las fotos de la anterior:
 // el codParlamentario se reutiliza.
-const LEGISLATURA = 'xv';
+// Carpeta de Storage por legislatura (xv, xvi…), de lib/legislatura.js.
+const LEGISLATURA = LEG.romana.toLowerCase();
 
 const TIMEOUT_MS = 15000;
 const PRESUPUESTO_MS = 240000; // margen sobre el tope de 300 s
