@@ -12,6 +12,11 @@ const nextConfig = {
       { source: '/contactos', destination: '/instituciones/directorio', permanent: false },
       { source: '/institutions/senado', destination: '/institutions/senado/senadores', permanent: false },
       { source: '/organizations/admin/plan', destination: '/account?tab=plan', permanent: false },
+      // Página del 29N escondida tras las elecciones (30-11-2026). Temporal: el
+      // código sigue en app/elecciones-29n por si se recupera.
+      { source: '/elecciones-29n', destination: '/', permanent: false },
+      { source: '/elecciones-29n/:provincia', destination: '/', permanent: false },
+      { source: '/elecciones-29n.md', destination: '/', permanent: false },
       ...escondidas.map((s) => ({
         source: `/organizations/admin/${s}`,
         destination: '/account',
