@@ -129,18 +129,18 @@ const TIPOS = {
     plazo: (r) => r.fecha_fin,
     ruta: (r) => `/regulatorio/consultas/${r.id}`,
   },
-  // Los actores: seguir una comisión es la forma natural de cubrir un
-  // ámbito sin seguir cada ley una a una, así que lo que importa es
-  // cuántos asuntos entran, no solo quién la preside.
+  // Los actores: quién preside la comisión, cuántos portavoces tiene y
+  // cuántos miembros en activo. (La vista no tiene recuento de asuntos:
+  // pedir n_asuntos hacía fallar este bloque entero.)
   comision: {
     tabla: 'es_committees_directory',
     id: 'slug',
     etiqueta: (r) => r.name,
-    columnas: 'slug, name, presidente, n_portavoces, n_asuntos',
+    columnas: 'slug, name, presidente, n_portavoces, n_members',
     huella: (r) => ({
       presidente: r.presidente,
       n_portavoces: r.n_portavoces,
-      n_asuntos: r.n_asuntos,
+      n_miembros: r.n_members,
     }),
     plazo: () => null,
     ruta: (r) => `/institutions/comisiones/${r.slug}`,
