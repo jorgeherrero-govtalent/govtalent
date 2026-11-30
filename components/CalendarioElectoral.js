@@ -159,12 +159,6 @@ export default function CalendarioElectoral() {
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '0 16px 14px' }}>
-            <a href="/elecciones-29n" style={boton(true)}>
-              Explorar las candidaturas
-              <i className="ti ti-arrow-right" aria-hidden="true" style={{ fontSize: 13 }}></i>
-            </a>
-          </div>
         </>
       )}
 
