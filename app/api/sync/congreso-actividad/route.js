@@ -23,6 +23,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
+import { congresoEnPausa, AVISO_BLOQUEO } from '@/lib/legislatura';
 import { TIPOS_ACTIVIDAD, sincronizarActividad } from '@/lib/congresoActividad';
 
 export const dynamic = 'force-dynamic';
@@ -48,6 +49,9 @@ async function handler(request) {
   if (!isCron && !isManual) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
   }
+
+  // Congreso bloqueado (lib/legislatura.js): no se le llama.
+  if (congresoEnPausa(request)) return NextResponse.json({ ok: true, pausado: AVISO_BLOQUEO });
 
   const tipo = sp.get('tipo');
   const clave = tipo && TIPOS_ACTIVIDAD[tipo] ? tipo : 'pnl';

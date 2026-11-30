@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { syncDeputiesFase1 } from '@/lib/instituciones/syncDeputies';
 import { conRegistro } from '@/lib/syncLog';
+import { congresoEnPausa, AVISO_BLOQUEO } from '@/lib/legislatura';
 
 // Sin esto, Next.js puede tratar la ruta como estática y servir siempre
 // la misma respuesta: el sync parecería correr y no haría nada. Lo tienen
@@ -26,6 +27,9 @@ async function handler(request) {
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
   }
+
+  // Congreso bloqueado (lib/legislatura.js): no se le llama.
+  if (congresoEnPausa(request)) return NextResponse.json({ ok: true, pausado: AVISO_BLOQUEO });
 
   const supabase = admin();
   const { data: run } = await supabase

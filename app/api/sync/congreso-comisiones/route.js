@@ -19,7 +19,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
-import { LEGISLATURA, AVISO_DISOLUCION } from '@/lib/legislatura';
+import { LEGISLATURA, AVISO_DISOLUCION, congresoEnPausa, AVISO_BLOQUEO } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -365,6 +365,9 @@ async function handler(request) {
   if (!isCron && !isManual) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
   }
+
+  // Congreso bloqueado (lib/legislatura.js): no se le llama.
+  if (congresoEnPausa(request)) return NextResponse.json({ ok: true, pausado: AVISO_BLOQUEO });
 
   // Modo diagnóstico: devuelve la respuesta cruda de un suborgano para
   // ver por qué falla, en vez de suponerlo.
