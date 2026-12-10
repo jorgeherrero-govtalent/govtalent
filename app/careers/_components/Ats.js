@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { FASES, MODALIDADES, TIPOS } from '@/lib/careers/config';
 import { api, useBase, hace, fecha } from '../_lib/cliente';
 import Modal from './Modal';
+import { FormularioUsuario, Resultado } from './Usuarios';
 
 const CHISPA = (
   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.5">
@@ -111,8 +112,8 @@ export default function Ats({ oferta, candidaturas: iniciales, accesos, sugerenc
         )}
         <span className="apc-light" style={{ marginLeft: 'auto', fontSize: 13 }}>
           {accesos.length
-            ? `Compartida con ${accesos.length} ${accesos.length === 1 ? 'persona' : 'personas'} de ${oferta.careers_empresas?.nombre || 'la empresa'}. `
-            : 'Sin compartir con la empresa. '}
+            ? `${accesos.length} ${accesos.length === 1 ? 'persona' : 'personas'} de ${oferta.careers_empresas?.nombre || 'la empresa'} con acceso. `
+            : `Nadie de ${oferta.careers_empresas?.nombre || 'la empresa'} tiene cuenta. `}
           {oferta.compartir_modo === 'todos' ? 'Ve todas las candidaturas.' : `${compartidas} ${compartidas === 1 ? 'candidatura compartida' : 'candidaturas compartidas'}.`}
         </span>
       </div>
@@ -365,77 +366,65 @@ const PERMISOS = [
   ['puede_contacto', 'Ver los datos de contacto'],
 ];
 
-function CompartirEmpresa({ oferta, accesos: iniciales, compartidas, onCerrar }) {
-  const [accesos, setAccesos] = useState(iniciales);
-  const [email, setEmail] = useState('');
+function CompartirEmpresa({ oferta, accesos: personas, compartidas, onCerrar }) {
+  const router = useRouter();
   const [conf, setConf] = useState({
     compartir_modo: oferta.compartir_modo,
     ...Object.fromEntries(PERMISOS.map(([k]) => [k, oferta[k]])),
   });
   const [error, setError] = useState('');
-  const [hecho, setHecho] = useState('');
-  const [enviando, setEnviando] = useState(false);
+  const [creando, setCreando] = useState(false);
+  const [resultado, setResultado] = useState(null);
+  const empresa = oferta.careers_empresas?.nombre || 'la empresa';
 
   async function guardarConf(cambio) {
-    const nueva = { ...conf, ...cambio };
-    setConf(nueva);
+    setConf({ ...conf, ...cambio });
     try {
       await api(`/admin/ofertas/${oferta.id}`, { method: 'PATCH', body: cambio });
     } catch (e) {
       setError(e.message);
     }
   }
-  async function invitar(correo) {
-    setError('');
-    setHecho('');
-    setEnviando(true);
-    try {
-      await api(`/admin/ofertas/${oferta.id}/compartir`, { method: 'POST', body: { email: correo } });
-      const limpio = correo.trim().toLowerCase();
-      setAccesos((l) => (l.some((a) => a.email === limpio) ? l.map((a) => (a.email === limpio ? { ...a, invitado_en: new Date().toISOString() } : a)) : [...l, { email: limpio, invitado_en: new Date().toISOString() }]));
-      setEmail('');
-      setHecho(`Enlace de acceso enviado a ${limpio}.`);
-    } catch (e) {
-      setError(e.message);
-    }
-    setEnviando(false);
-  }
-  async function quitar(correo) {
-    try {
-      await api(`/admin/ofertas/${oferta.id}/compartir`, { method: 'DELETE', body: { email: correo } });
-      setAccesos((l) => l.filter((a) => a.email !== correo));
-    } catch (e) {
-      setError(e.message);
-    }
+
+  if (resultado) return <Resultado filas={resultado} onCerrar={() => setResultado(null)} />;
+  if (creando) {
+    return (
+      <FormularioUsuario
+        inicial={{ rol: 'empresa', empresa_id: oferta.empresa_id }}
+        empresas={[{ id: oferta.empresa_id, nombre: empresa }]}
+        fijarEmpresa
+        onCerrar={() => setCreando(false)}
+        onHecho={(res) => {
+          setCreando(false);
+          setResultado(res);
+          router.refresh();
+        }}
+      />
+    );
   }
 
   return (
     <Modal etiqueta="Acceso de la empresa" titulo="Compartir con la empresa" subtitulo={oferta.titulo} onCerrar={onCerrar}>
       <section style={{ display: 'flex', flexDirection: 'column' }}>
-        <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>Personas con acceso</span>
-        {accesos.length === 0 && <p className="apc-light" style={{ fontSize: 13, padding: '12px 0' }}>Nadie de la empresa tiene acceso todavía.</p>}
-        {accesos.map((a) => (
-          <div key={a.email} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--rule)', fontSize: 14 }}>
+        <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>Personas de {empresa}</span>
+        {personas.length === 0 && (
+          <p className="apc-light" style={{ fontSize: 13, padding: '12px 0' }}>Nadie de {empresa} tiene cuenta todavía.</p>
+        )}
+        {personas.map((a) => (
+          <div key={a.user_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--rule)', fontSize: 14 }}>
             <span style={{ minWidth: 0 }}>
-              <span className="apc-ink" style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{a.email}</span>{' '}
-              <span className="apc-light">{a.ultimo_acceso ? `Entró ${hace(a.ultimo_acceso).toLowerCase()}` : a.invitado_en ? 'Invitación enviada' : 'Sin invitar'}</span>
+              <span className="apc-ink" style={{ fontWeight: 500 }}>{a.nombre || a.email}</span>{' '}
+              <span className="apc-light" style={{ whiteSpace: 'nowrap' }}>{a.nombre ? a.email : ''}</span>
             </span>
-            <span style={{ display: 'flex', gap: 14 }}>
-              <button type="button" className="apc-enlace" style={{ fontSize: 13 }} onClick={() => invitar(a.email)} disabled={enviando}>Reenviar</button>
-              <button type="button" className="apc-enlace" style={{ fontSize: 13 }} onClick={() => quitar(a.email)}>Quitar</button>
-            </span>
+            <span className="apc-light" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{a.password_temporal ? 'Aún no ha entrado' : 'Activa'}</span>
           </div>
         ))}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            invitar(email);
-          }}
-          style={{ display: 'flex', gap: 8, paddingTop: 12 }}
-        >
-          <input type="email" required aria-label="Correo de la persona" placeholder="correo@empresa.com" value={email} onChange={(e) => setEmail(e.target.value)} className="apc-filtro" style={{ flexGrow: 1, height: 44, fontSize: 14 }} />
-          <button type="submit" className="apc-btn-sec" disabled={enviando}>{enviando ? 'Enviando...' : 'Dar acceso'}</button>
-        </form>
+        <button type="button" className="apc-btn-sec" style={{ alignSelf: 'flex-start', marginTop: 12 }} onClick={() => setCreando(true)}>
+          Crear usuario de {empresa}
+        </button>
+        <span className="apc-ayuda" style={{ paddingTop: 8 }}>
+          Las personas de {empresa} ven los candidatos compartidos de todas las ofertas abiertas de {empresa}.
+        </span>
       </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -465,10 +454,9 @@ function CompartirEmpresa({ oferta, accesos: iniciales, compartidas, onCerrar })
       </section>
 
       <span className="apc-light" style={{ fontSize: 12 }}>
-        Reciben un enlace de acceso por correo, sin contraseña. El acceso termina cuando se cierra la oferta.
+        Entran con su correo y su contraseña. Cuando se cierra la oferta, dejan de ver sus candidatos.
       </span>
       {error && <div className="apc-error" role="alert">{error}</div>}
-      {hecho && <div className="apc-ok" role="status">{hecho}</div>}
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button type="button" className="apc-btn" onClick={onCerrar}>Hecho</button>
       </div>

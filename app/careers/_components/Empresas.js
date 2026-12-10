@@ -24,7 +24,7 @@ export default function Empresas({ empresas }) {
     <main className="apc-wrap" style={{ padding: '28px 32px 56px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
         <p className="apc-light" style={{ fontSize: 13, maxWidth: 680 }}>
-          Las empresas que publican ofertas en AP Careers. Las personas de cada empresa entran con el acceso que les das desde cada oferta, con «Compartir con la empresa».
+          Las empresas que publican ofertas en AP Careers. Las personas de cada empresa entran con la cuenta que les crees en Usuarios, con el rol Empresa, y ven los candidatos que compartas de sus ofertas.
         </p>
         <button type="button" className="apc-btn" onClick={() => setEditando({})}>Nueva empresa</button>
       </div>
@@ -38,7 +38,7 @@ export default function Empresas({ empresas }) {
               <tr>
                 <th>Empresa</th>
                 <th>Ofertas</th>
-                <th>Personas con acceso</th>
+                <th>Personas con cuenta</th>
                 <th aria-label="Acciones" />
               </tr>
             </thead>

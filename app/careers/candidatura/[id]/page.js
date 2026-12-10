@@ -11,6 +11,7 @@ export default async function PaginaCandidatura({ params }) {
   const { base } = rutasCareers();
   const ctx = await contextoCareers();
   if (!ctx.user) redirect(`${base}/login`);
+  if (ctx.debeCambiar) redirect(`${base}/nueva-contrasena?primera=1`);
   const admin = createAdminClient();
   const { data: cand } = await admin
     .from('careers_candidaturas')
@@ -64,7 +65,7 @@ export default async function PaginaCandidatura({ params }) {
     matching: esAdmin || oferta.puede_matching,
     contacto: verContacto,
   };
-  const ctxCab = { ...ctx, nombre: nombreDe(ctx.perfil), esEmpresa: ctx.ofertasEmpresa.length > 0 };
+  const ctxCab = { ...ctx, nombre: nombreDe(ctx.perfil), esEmpresa: ctx.rol === 'empresa' };
 
   return (
     <FichaCandidatura

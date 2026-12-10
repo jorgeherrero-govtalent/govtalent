@@ -12,9 +12,19 @@ export default async function AtsOferta({ params }) {
   if (!oferta) notFound();
   const [candidaturas, { data: accesos }, { data: sug }] = await Promise.all([
     candidaturasDeOferta(oferta),
-    admin.from('careers_accesos_empresa').select('email, invitado_en, ultimo_acceso').eq('oferta_id', oferta.id).order('created_at'),
+    admin.from('careers_miembros').select('user_id, password_temporal').eq('rol', 'empresa').eq('empresa_id', oferta.empresa_id),
     admin.from('careers_sugerencias').select('user_id, puntuacion, motivo, invitado_en').eq('oferta_id', oferta.id).order('puntuacion', { ascending: false }),
   ]);
+  let personas = [];
+  if (accesos?.length) {
+    const { data: us } = await admin.from('users').select('id, email, first_name, last_name').in('id', accesos.map((a) => a.user_id));
+    personas = (us || []).map((u) => ({
+      user_id: u.id,
+      email: u.email,
+      nombre: [u.first_name, u.last_name].filter(Boolean).join(' '),
+      password_temporal: accesos.find((a) => a.user_id === u.id)?.password_temporal,
+    }));
+  }
   let sugerencias = [];
   if (sug?.length) {
     const ids = sug.map((s) => s.user_id);
@@ -34,7 +44,7 @@ export default async function AtsOferta({ params }) {
   return (
     <>
       <Cabecera {...datosCabecera(ctx, 'admin')} />
-      <Ats oferta={oferta} candidaturas={candidaturas} accesos={accesos || []} sugerencias={sugerencias} />
+      <Ats oferta={oferta} candidaturas={candidaturas} accesos={personas} sugerencias={sugerencias} />
     </>
   );
 }

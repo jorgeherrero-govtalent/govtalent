@@ -35,7 +35,7 @@ const MENUS = {
     ['/admin', 'Ofertas'],
     ['/admin/candidatos', 'Candidatos'],
     ['/admin/empresas', 'Empresas'],
-    ['/admin/listas', 'Listas de acceso'],
+    ['/admin/usuarios', 'Usuarios'],
   ],
   empresa: [['/empresa', 'Candidatos']],
 };
@@ -111,6 +111,7 @@ export default function Cabecera({ modo, chip, nombre, email, tambienEmpresa, vi
               <div className="apc-menu-lista" role="menu">
                 <span style={{ padding: '8px 12px', fontSize: 12, fontWeight: 300, color: 'var(--text)' }}>{email}</span>
                 {modo === 'candidato' && <Link href={`${base}/perfil`}>Mi perfil</Link>}
+                {!vista && <Link href={`${base}/nueva-contrasena`}>Cambiar contraseña</Link>}
                 {tambienEmpresa && modo !== 'empresa' && <Link href={`${base}/empresa`}>Portal de empresas</Link>}
                 {adminReal && !vista && (
                   <>
