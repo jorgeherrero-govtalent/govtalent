@@ -112,4 +112,4 @@ body:has(.apc){background:#fff}
 /* Foto del campus Madrid-Princesa con el degradado navy encima (el
    brand book admite foto solo con este degradado: denso a la izquierda,
    más claro a la derecha). */
-.apc-foto{background-color:var(--navy);background-image:radial-gradient(rgba(220,225,242,.14) 1px,transparent 1.2px),radial-gradient(circle at 85% 15%,rgba(42,78,239,.6) 0%,rgba(42,78,239,0) 55%),linear-gradient(115deg,rgba(26,40,86,.9) 0%,rgba(36,62,190,.78) 45%,rgba(42,78,239,.68) 75%,rgba(42,78,239,.5) 100%),url('/careers/campus-princesa.jpg');background-size:22px 22px,100% 100%,100% 100%,cover;background-position:0 0,0 0,0 0,center;color:#fff}
+.apc-foto{background-color:var(--navy);background-image:radial-gradient(rgba(220,225,242,.14) 1px,transparent 1.2px),radial-gradient(circle at 85% 15%,rgba(42,78,239,.45) 0%,rgba(42,78,239,0) 50%),linear-gradient(115deg,rgba(26,40,86,.94) 0%,rgba(26,40,86,.86) 35%,rgba(36,62,190,.76) 70%,rgba(42,78,239,.62) 100%),url('/careers/campus-princesa.jpg');background-size:22px 22px,100% 100%,100% 100%,cover;background-position:0 0,0 0,0 0,center;color:#fff}
