@@ -5,15 +5,18 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useBase, iniciales } from '../_lib/cliente';
 
-/** El lockup que pidió Jorge: AP institute | Powered by GovTalent. */
+/** El lockup que pidió Jorge: AP institute | Careers y, debajo, Powered by GovTalent. */
 export function Lockup({ alto = 44 }) {
   return (
     <span className="apc-lockup">
-      <img src="/careers/ap-institute-blanco.png" alt="AP institute" style={{ height: alto }} />
-      <span className="apc-sep" aria-hidden="true" />
+      <span className="apc-lockup-fila">
+        <img src="/careers/ap-institute-blanco.png" alt="AP institute" style={{ height: alto }} />
+        <span className="apc-sep" aria-hidden="true" style={{ height: Math.round(alto * 0.64) }} />
+        <span className="apc-producto" style={{ fontSize: Math.round(alto * 0.36) }}>Careers</span>
+      </span>
       <span className="apc-powered">
         Powered by
-        <img src="/careers/govtalent-blanco.svg" alt="GovTalent" style={{ height: 18 }} />
+        <img src="/careers/govtalent-blanco.svg" alt="GovTalent" style={{ height: 13 }} />
       </span>
     </span>
   );
