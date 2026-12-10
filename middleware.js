@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
+import { CAREERS_URL, esHostCareers, esHostDePrueba } from '@/lib/careers/config';
 
 // Páginas legales: accesibles sin sesión y desde la propia pantalla de login.
 // Deben poder consultarse antes de registrarse y antes de aceptar las
@@ -26,7 +27,56 @@ function estaOculta(path) {
   return false;
 }
 
+/**
+ * AP Careers (lib/careers/config.js). En careers.apinstitute.com cada
+ * dirección se reescribe a /careers/...; sus páginas comprueban la sesión
+ * ellas mismas, así que aquí solo se refresca la cookie de Supabase.
+ * En govtalent.app, /careers lleva al dominio de AP; en local y en los
+ * despliegues de prueba (*.vercel.app) se sirve tal cual.
+ */
+async function middlewareCareers(request, enDominio) {
+  let destino = null;
+  const path = request.nextUrl.pathname;
+  if (enDominio && !path.startsWith('/api/') && !path.startsWith('/careers')) {
+    destino = request.nextUrl.clone();
+    destino.pathname = path === '/' ? '/careers' : `/careers${path}`;
+  }
+  const crear = () =>
+    destino ? NextResponse.rewrite(destino, { request }) : NextResponse.next({ request });
+  let response = crear();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = crear();
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    }
+  );
+  await supabase.auth.getUser();
+  return response;
+}
+
 export async function middleware(request) {
+  const host = request.headers.get('host');
+  if (esHostCareers(host)) return middlewareCareers(request, true);
+  const ruta = request.nextUrl.pathname;
+  if (ruta === '/careers' || ruta.startsWith('/careers/') || ruta.startsWith('/api/careers/')) {
+    if (esHostDePrueba(host)) return middlewareCareers(request, false);
+    if (!ruta.startsWith('/api/')) {
+      const resto = ruta.replace(/^\/careers/, '') || '/';
+      return NextResponse.redirect(new URL(resto + request.nextUrl.search, CAREERS_URL));
+    }
+    return NextResponse.json({ error: 'No encontrado' }, { status: 404 });
+  }
+
   if (estaOculta(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = '/';
