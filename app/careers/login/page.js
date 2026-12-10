@@ -7,17 +7,15 @@ import { Lockup } from '../_components/Cabecera';
 import { api, useBase } from '../_lib/cliente';
 
 const TEXTOS = {
-  entrar: { titulo: 'Iniciar sesión', sub: 'Con el correo que tienes registrado en AP institute.' },
-  activar: { titulo: 'Activa tu cuenta', sub: 'Solo para los correos de alumni y alumnos que AP institute tiene en su lista.' },
+  entrar: { titulo: 'Iniciar sesión', sub: 'Con el correo y la contraseña que te ha dado AP institute.' },
   recuperar: { titulo: 'Nueva contraseña', sub: 'Te enviamos un enlace para elegir una contraseña nueva.' },
-  empresa: { titulo: 'Acceso empresas', sub: 'Escribe el correo al que AP institute te ha dado acceso y te enviamos un enlace para entrar.' },
 };
 
 function Formulario() {
   const base = useBase();
   const params = useSearchParams();
   const [modo, setModo] = useState(params.get('modo') && TEXTOS[params.get('modo')] ? params.get('modo') : 'entrar');
-  const [f, setF] = useState({ email: '', password: '', nombre: '', apellidos: '' });
+  const [f, setF] = useState({ email: '', password: '' });
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(params.get('aviso') === 'enlace' ? 'El enlace ha caducado o ya se ha usado. Pide otro.' : '');
   const [hecho, setHecho] = useState('');
@@ -42,17 +40,8 @@ function Formulario() {
         window.location.href = `${base}/`;
         return;
       }
-      if (modo === 'activar') {
-        await api('/auth/activar', { method: 'POST', body: f });
-        setHecho(`Te hemos enviado un correo a ${f.email.trim()}. Ábrelo y pulsa «Activar mi cuenta» para entrar.`);
-      } else {
-        await api('/auth/enlace', { method: 'POST', body: { email: f.email, tipo: modo === 'empresa' ? 'empresa' : 'recuperar' } });
-        setHecho(
-          modo === 'empresa'
-            ? 'Si ese correo tiene acceso a alguna oferta, te llegará un enlace para entrar en unos minutos.'
-            : 'Si hay una cuenta con ese correo, te llegará un enlace en unos minutos.'
-        );
-      }
+      await api('/auth/enlace', { method: 'POST', body: { email: f.email, tipo: 'recuperar' } });
+      setHecho('Si hay una cuenta con ese correo, te llegará un enlace en unos minutos.');
     } catch (err) {
       setError(err.message);
     }
@@ -71,40 +60,24 @@ function Formulario() {
         <div className="apc-ok" role="status">{hecho}</div>
       ) : (
         <>
-          {modo === 'activar' && (
-            <div className="apc-rejilla2">
-              <label className="apc-campo">Nombre<input required value={f.nombre} onChange={cambiar('nombre')} autoComplete="given-name" /></label>
-              <label className="apc-campo">Apellidos<input value={f.apellidos} onChange={cambiar('apellidos')} autoComplete="family-name" /></label>
-            </div>
-          )}
           <label className="apc-campo">
             Correo electrónico
             <input type="email" required placeholder="nombre@correo.com" value={f.email} onChange={cambiar('email')} autoComplete="email" />
           </label>
-          {(modo === 'entrar' || modo === 'activar') && (
+          {modo === 'entrar' && (
             <label className="apc-campo">
-              {modo === 'activar' ? 'Elige una contraseña' : 'Contraseña'}
-              <input
-                type="password"
-                required
-                minLength={modo === 'activar' ? 8 : undefined}
-                placeholder={modo === 'activar' ? 'Al menos 8 caracteres' : 'Tu contraseña'}
-                value={f.password}
-                onChange={cambiar('password')}
-                autoComplete={modo === 'activar' ? 'new-password' : 'current-password'}
-              />
+              Contraseña
+              <input type="password" required placeholder="Tu contraseña" value={f.password} onChange={cambiar('password')} autoComplete="current-password" />
             </label>
           )}
           <button type="submit" className="apc-btn" disabled={enviando} style={{ height: 48, fontSize: 15 }}>
-            {enviando ? 'Un momento...' : modo === 'entrar' ? 'Iniciar sesión' : modo === 'activar' ? 'Crear mi cuenta' : 'Enviar enlace'}
+            {enviando ? 'Un momento...' : modo === 'entrar' ? 'Iniciar sesión' : 'Enviar enlace'}
           </button>
         </>
       )}
       <nav aria-label="Otras opciones" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, paddingTop: 4, fontSize: 14 }}>
         {modo !== 'entrar' && <button type="button" onClick={() => ir('entrar')} className="apc-enlace">Iniciar sesión</button>}
         {modo !== 'recuperar' && <button type="button" onClick={() => ir('recuperar')} className="apc-enlace">No recuerdo mi contraseña</button>}
-        {modo !== 'activar' && <button type="button" onClick={() => ir('activar')} className="apc-enlace">Soy alumni o alumno: activar mi cuenta</button>}
-        {modo !== 'empresa' && <button type="button" onClick={() => ir('empresa')} className="apc-enlace">Soy una empresa</button>}
       </nav>
     </form>
   );

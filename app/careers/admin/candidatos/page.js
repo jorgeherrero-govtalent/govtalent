@@ -8,10 +8,10 @@ import Cabecera from '../../_components/Cabecera';
 /** Miembros de AP Careers: alumni, alumnos y administradores. */
 export default async function AdminCandidatos({ searchParams }) {
   const ctx = await exigir('admin');
-  const rol = ['alumni', 'alumno', 'admin'].includes(searchParams?.rol) ? searchParams.rol : null;
+  const rol = ['alumni', 'alumno'].includes(searchParams?.rol) ? searchParams.rol : null;
   const admin = createAdminClient();
   let q = admin.from('careers_miembros').select('user_id, rol, programa, promocion, created_at').order('created_at', { ascending: false }).limit(1000);
-  if (rol) q = q.eq('rol', rol);
+  q = rol ? q.eq('rol', rol) : q.in('rol', ['alumni', 'alumno']);
   const { data: miembros } = await q;
   const ids = (miembros || []).map((m) => m.user_id);
   const [usuarios, cands, cps] = await Promise.all([
@@ -28,7 +28,6 @@ export default async function AdminCandidatos({ searchParams }) {
     [null, 'Todos'],
     ['alumni', 'Alumni'],
     ['alumno', 'Alumnos'],
-    ['admin', 'Administradores'],
   ];
 
   return (
@@ -48,10 +47,10 @@ export default async function AdminCandidatos({ searchParams }) {
       </Cabecera>
       <main className="apc-wrap" style={{ padding: '28px 32px 56px' }}>
         <p className="apc-light" style={{ fontSize: 13, paddingBottom: 16 }}>
-          Aparecen cuando activan su cuenta. Quien está en las listas de acceso pero no ha entrado todavía se ve en Listas de acceso.
+          Alumni y alumnos con cuenta en AP Careers. Las cuentas se crean y se gestionan en Usuarios.
         </p>
         {!miembros?.length ? (
-          <p className="apc-vacio">Nadie ha activado su cuenta todavía.</p>
+          <p className="apc-vacio">Todavía no hay alumni ni alumnos. Créalos en Usuarios.</p>
         ) : (
           <div className="apc-tabla-caja">
             <table className="apc-tabla" style={{ minWidth: 820 }}>

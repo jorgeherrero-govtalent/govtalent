@@ -25,9 +25,6 @@ export default async function Empresa({ searchParams }) {
   const { data: ofertas } = await ofertasQ;
   const lista = ofertas || [];
 
-  if (!esAdmin && ctx.ofertasEmpresa.length) {
-    await admin.from('careers_accesos_empresa').update({ ultimo_acceso: new Date().toISOString() }).eq('email', ctx.email);
-  }
 
   const sel = lista.find((o) => o.id === searchParams?.oferta) || lista[0] || null;
   const [candidaturas, conteos] = await Promise.all([

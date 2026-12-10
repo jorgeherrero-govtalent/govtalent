@@ -35,7 +35,7 @@ export default async function AdminOfertas() {
         {lista.length === 0 ? (
           <p className="apc-vacio">
             Todavía no hay ofertas. Antes de crear la primera, da de alta la empresa en <Link href={`${ctx.base}/admin/empresas`}>Empresas</Link> y
-            sube los correos de alumni y alumnos en <Link href={`${ctx.base}/admin/listas`}>Listas de acceso</Link>.
+            crea las cuentas de alumni y alumnos en <Link href={`${ctx.base}/admin/usuarios`}>Usuarios</Link>.
           </p>
         ) : (
           <div className="apc-tabla-caja">
