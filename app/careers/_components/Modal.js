@@ -4,11 +4,11 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
- * Ventana de AP Careers: cabecera con el degradado, X de cierre arriba a
- * la derecha y portal a document.body (si no, un transform de un
- * antecesor la recorta). Escape también cierra.
+ * Ventana de AP Careers, estilo «cristal oscuro» (careers.css): X de cierre
+ * arriba a la derecha y portal a document.body (si no, un transform de un
+ * antecesor la recorta). Escape también cierra. 440 px por defecto.
  */
-export default function Modal({ etiqueta, titulo, subtitulo, onCerrar, children, ancho = 640 }) {
+export default function Modal({ etiqueta, titulo, subtitulo, onCerrar, children, ancho = 440 }) {
   useEffect(() => {
     const tecla = (e) => e.key === 'Escape' && onCerrar();
     document.addEventListener('keydown', tecla);
@@ -25,11 +25,11 @@ export default function Modal({ etiqueta, titulo, subtitulo, onCerrar, children,
     <div className="apc apc-portal">
       <div className="apc-velo" onClick={(e) => e.target === e.currentTarget && onCerrar()}>
         <div className="apc-modal" role="dialog" aria-modal="true" aria-label={titulo} style={{ width: ancho }}>
-          <div className="apc-modal-cab apc-tech">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+          <div className="apc-modal-cab">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               {etiqueta && <span className="apc-lab-osc">{etiqueta}</span>}
-              <h2 style={{ fontSize: 22, color: '#fff' }}>{titulo}</h2>
-              {subtitulo && <span className="apc-light" style={{ fontSize: 13, color: 'var(--pale)' }}>{subtitulo}</span>}
+              <h2>{titulo}</h2>
+              {subtitulo && <span className="apc-light" style={{ fontSize: 12, color: 'var(--text)' }}>{subtitulo}</span>}
             </div>
             <button type="button" className="apc-cerrar" aria-label="Cerrar" onClick={onCerrar}>×</button>
           </div>

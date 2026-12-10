@@ -209,16 +209,14 @@ export function FormularioUsuario({ inicial, empresas, onCerrar, onHecho, fijarE
         {!fijarEmpresa && (
           <div className="apc-campo">
             Rol
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontWeight: 400 }}>
-              {ROLES.map(([v, t, d]) => (
-                <label key={v} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14 }}>
-                  <input type="radio" name="rol" checked={f.rol === v} onChange={() => setF({ ...f, rol: v })} style={{ marginTop: 4, accentColor: '#2A4EEF' }} />
-                  <span>
-                    <span style={{ fontWeight: 500 }}>{t}</span> <span className="apc-light" style={{ fontSize: 13 }}>{d}</span>
-                  </span>
-                </label>
+            <div className="apc-pastillas" role="radiogroup" aria-label="Rol">
+              {ROLES.map(([v, t]) => (
+                <button key={v} type="button" role="radio" aria-checked={f.rol === v} className={`apc-pastilla${f.rol === v ? ' activa' : ''}`} onClick={() => setF({ ...f, rol: v })}>
+                  {t}
+                </button>
               ))}
             </div>
+            <span className="apc-ayuda" style={{ fontWeight: 300 }}>{ROLES.find(([v]) => v === f.rol)?.[2]}</span>
           </div>
         )}
         {(f.rol === 'alumni' || f.rol === 'alumno') && (
@@ -370,7 +368,7 @@ export function Resultado({ filas, onCerrar }) {
             ? 'Creada y avisada por correo'
             : 'Creada';
   return (
-    <Modal etiqueta="Usuarios" titulo="Datos de acceso" onCerrar={onCerrar}>
+    <Modal etiqueta="Usuarios" titulo="Datos de acceso" onCerrar={onCerrar} ancho={560}>
       <span className="apc-light" style={{ fontSize: 14 }}>
         Las contraseñas temporales solo se ven ahora. Si no las has enviado por correo, cópialas o descárgalas antes de cerrar.
       </span>
@@ -387,7 +385,7 @@ export function Resultado({ filas, onCerrar }) {
             {filas.map((f) => (
               <tr key={f.email}>
                 <td className="apc-ink" style={{ whiteSpace: 'nowrap' }}>{f.email}</td>
-                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: 14 }}>{f.password || ''}</td>
+                <td style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13, color: '#fff' }}>{f.password || ''}</td>
                 <td className="apc-light" style={{ fontSize: 13 }}>{estado(f)}</td>
               </tr>
             ))}
