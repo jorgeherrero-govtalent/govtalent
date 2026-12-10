@@ -404,7 +404,7 @@ function CompartirEmpresa({ oferta, accesos: personas, compartidas, onCerrar }) 
   }
 
   return (
-    <Modal etiqueta="Acceso de la empresa" titulo="Compartir con la empresa" subtitulo={oferta.titulo} onCerrar={onCerrar}>
+    <Modal etiqueta="Acceso de la empresa" titulo="Compartir con la empresa" subtitulo={oferta.titulo} onCerrar={onCerrar} ancho={480}>
       <section style={{ display: 'flex', flexDirection: 'column' }}>
         <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>Personas de {empresa}</span>
         {personas.length === 0 && (

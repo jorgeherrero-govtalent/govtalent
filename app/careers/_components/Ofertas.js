@@ -166,7 +166,7 @@ function Inscribir({ oferta, tieneCv, onCerrar, onHecho }) {
   }
 
   return (
-    <Modal etiqueta="Inscripción" titulo={oferta.titulo} subtitulo={oferta.careers_empresas?.nombre} onCerrar={onCerrar}>
+    <Modal etiqueta="Inscripción" titulo={oferta.titulo} subtitulo={oferta.careers_empresas?.nombre} onCerrar={onCerrar} ancho={480}>
       {!tieneCv && (
         <div className="apc-error">
           Todavía no has subido tu CV. Puedes inscribirte igual, pero es mejor <Link href={`${base}/perfil`}>subirlo en tu perfil</Link> antes.
