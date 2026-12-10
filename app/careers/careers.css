@@ -1,0 +1,115 @@
+/* AP Careers. Brand book de AP institute (octubre de 2026): Poppins en
+   300/400/500, blanco de fondo, filetes en lugar de cajas y la paleta
+   navy/blue/electric. El degradado de la cabecera es el «toque tech»
+   que pidió Jorge, siempre con colores de la paleta.
+   Todo va con el prefijo apc- para no chocar con globals.css. */
+.apc{--navy:#1A2856;--blue:#3650A2;--electric:#2A4EEF;--ink:#15161A;--text:#3A3D46;--muted:#7A7F8C;--rule:#E6E8EE;--pale:#DCE1F2;--soft:#A9B5E3;--tint:#C9D2F2;
+  font-family:Poppins,system-ui,sans-serif;color:var(--text);background:#fff;min-height:100vh;font-size:14px;font-weight:400}
+body:has(.apc){background:#fff}
+.apc a{color:var(--blue);text-decoration:none}
+.apc a:hover{color:var(--electric)}
+.apc h1,.apc h2,.apc h3{font-weight:500;color:var(--ink)}
+.apc-tech{background-color:var(--navy);background-image:radial-gradient(rgba(220,225,242,.16) 1px,transparent 1.2px),linear-gradient(115deg,#1A2856 0%,#3650A2 58%,#2A4EEF 100%);background-size:22px 22px,100% 100%;color:#fff}
+.apc-wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.apc-lab{font-size:11px;letter-spacing:3px;color:var(--electric);font-weight:500;text-transform:uppercase}
+.apc-lab-osc{font-size:11px;letter-spacing:3px;color:var(--soft);font-weight:500;text-transform:uppercase}
+.apc-light{font-weight:300}
+.apc-ink{color:var(--ink)}
+
+/* Cabecera */
+.apc-cab-fila{display:flex;flex-wrap:wrap;align-items:center;gap:24px;padding:18px 0}
+.apc-lockup{display:flex;align-items:center;gap:16px;flex-grow:1;min-width:0}
+.apc-producto-col{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.apc-producto{color:#fff;letter-spacing:3px;text-transform:uppercase;font-weight:400;white-space:nowrap;line-height:1}
+.apc-lockup img{display:block;width:auto}
+.apc-sep{width:1px;height:28px;background:var(--soft)}
+.apc-powered{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pale);font-weight:300;white-space:nowrap}
+.apc-nav{display:flex;flex-wrap:wrap;gap:24px;font-size:14px}
+.apc .apc-nav a{color:var(--pale)}
+.apc .apc-nav a.activo{color:#fff;font-weight:500}
+.apc .apc-nav a:hover{color:#fff}
+.apc-chip{font-size:11px;letter-spacing:2px;border:1px solid var(--soft);padding:4px 10px;border-radius:4px;font-weight:500;text-transform:uppercase;color:#fff;white-space:nowrap}
+.apc-avatar{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;border:0;font-family:inherit}
+.apc-menu{position:relative}
+.apc-menu-lista{position:absolute;right:0;top:42px;background:#fff;border:1px solid var(--rule);border-radius:8px;min-width:200px;padding:6px;z-index:30;display:flex;flex-direction:column}
+.apc .apc-menu-lista a,.apc .apc-menu-lista button{color:var(--text);padding:10px 12px;border-radius:6px;font-size:14px;text-align:left;background:none;border:0;font-family:inherit}
+.apc .apc-menu-lista a:hover,.apc .apc-menu-lista button:hover{background:#F4F5F8;color:var(--ink)}
+.apc-titulo{padding:28px 0 0;display:flex;flex-direction:column;gap:6px}
+.apc-titulo h1{color:#fff;font-size:34px;line-height:1.2}
+.apc-pestanas{display:flex;gap:4px;padding-top:24px;flex-wrap:wrap}
+.apc-pestana{font-family:inherit;font-size:14px;background:transparent;color:var(--pale);border:0;padding:14px 22px;border-radius:6px 6px 0 0}
+.apc .apc-pestana.activa{background:#fff;color:var(--ink);font-weight:500}
+.apc-pestana span{font-weight:300;margin-left:4px}
+
+/* Botones y formularios */
+.apc-btn,.apc-btn-sec,.apc-btn-osc,.apc-btn-blanco,.apc-btn-linea{font-family:inherit;font-size:14px;border-radius:6px;padding:0 20px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap}
+.apc .apc-btn{background-image:linear-gradient(90deg,#3650A2,#2A4EEF);color:#fff;border:0;font-weight:500}
+.apc .apc-btn-sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.apc .apc-btn-osc{background:var(--navy);color:#fff;border:0;font-weight:500}
+.apc .apc-btn-blanco{background:#fff;color:var(--navy);border:0;font-weight:500}
+.apc .apc-btn-linea{background:transparent;color:#fff;border:1px solid var(--soft)}
+.apc-btn:disabled,.apc-btn-sec:disabled,.apc-btn-osc:disabled{opacity:.55;cursor:default}
+.apc-btn-peq{height:36px;padding:0 14px;font-size:13px}
+.apc-filtro{font-family:inherit;font-size:13px;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:0 12px;height:40px;color:var(--ink);outline:none;appearance:none}
+.apc-buscar{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:6px;padding:0 12px;height:40px;background:#fff}
+.apc-buscar input{border:0;outline:0;font-family:inherit;font-size:14px;flex-grow:1;background:transparent;min-width:0}
+.apc-campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--ink)}
+.apc-campo input,.apc-campo select,.apc-campo textarea{font-family:inherit;font-size:14px;border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:10px 12px;font-weight:400;color:var(--ink);background:#fff;outline:none;width:100%}
+.apc-campo textarea{resize:vertical;line-height:1.5}
+.apc-campo input:focus,.apc-campo select:focus,.apc-campo textarea:focus{border-color:var(--electric)}
+.apc-ayuda{font-size:12px;font-weight:300;color:var(--text)}
+.apc-error{font-size:13px;color:#15161A;background:#DCE1F2;border-left:2px solid var(--electric);padding:10px 12px}
+.apc-ok{font-size:13px;color:var(--ink);background:#F4F5F8;border-left:2px solid var(--blue);padding:10px 12px}
+.apc-rejilla2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:700px){.apc-rejilla2{grid-template-columns:1fr}.apc-wrap{padding:0 18px}}
+
+/* Listas con filetes */
+.apc-fila{display:flex;flex-wrap:wrap;gap:6px 24px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.apc-cab-seccion{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.apc-kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.apc-kv>span:first-child{color:var(--ink);font-weight:500}
+.apc-kv>span:last-child{font-weight:300;text-align:right}
+
+/* Tabla */
+.apc-tabla-caja{overflow-x:auto}
+.apc-tabla{width:100%;border-collapse:collapse;font-size:14px}
+.apc-tabla th{text-align:left;font-size:11px;letter-spacing:2px;color:var(--ink);font-weight:500;padding:10px 14px;border-bottom:1px solid var(--ink);text-transform:uppercase;white-space:nowrap}
+.apc-tabla td{padding:13px 14px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.apc-tabla tr.sel td{background:#F1F3FA}
+.apc-tabla tr.clic{cursor:pointer}
+.apc-tabla tr.clic:hover td{background:#F7F8FB}
+
+/* Tarjetas de oferta en la lista */
+.apc-oferta{border:0;border-top:1px solid var(--rule);background:none;text-align:left;font-family:inherit;padding:16px 18px;display:flex;flex-direction:column;gap:4px;cursor:pointer;width:100%;color:inherit}
+.apc-oferta.activa{border-left:2px solid var(--electric);padding-left:16px}
+.apc-oferta h3{font-size:15px}
+
+/* Kanban */
+.apc-kanban{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:16px;min-width:1140px}
+.apc-col{display:flex;flex-direction:column;gap:10px;min-height:200px;border-radius:8px;padding-bottom:12px}
+.apc-col.sobre{background:#F4F5F8}
+.apc-col-cab{display:flex;justify-content:space-between;padding-bottom:10px;font-size:13px;color:var(--ink);font-weight:500}
+.apc-tarjeta{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#fff;cursor:grab;text-align:left;font-family:inherit;color:inherit}
+.apc-tarjeta.marcada{border-color:var(--electric)}
+.apc-punt{font-weight:300;color:var(--navy);line-height:1}
+
+/* Modal y panel lateral */
+.apc-velo{position:fixed;inset:0;background:rgba(26,40,86,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;overflow-y:auto}
+.apc-modal{background:#fff;border-radius:12px;width:640px;max-width:100%;overflow:hidden;display:flex;flex-direction:column}
+.apc-modal-cab{padding:22px 28px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.apc-modal-cuerpo{padding:22px 28px;display:flex;flex-direction:column;gap:20px}
+.apc-cerrar{background:transparent;border:0;color:#fff;width:44px;height:44px;font-size:24px;font-family:inherit;line-height:1;flex-shrink:0}
+.apc-panel{position:fixed;top:0;right:0;bottom:0;width:600px;max-width:100%;background:#fff;z-index:51;display:flex;flex-direction:column;overflow-y:auto}
+.apc-velo-panel{position:fixed;inset:0;background:rgba(26,40,86,.45);z-index:50}
+
+.apc-vacio{padding:40px 0;font-weight:300;font-size:14px}
+.apc-interruptor{width:40px;height:22px;border-radius:11px;background:var(--tint);border:0;padding:3px;display:flex;justify-content:flex-start;flex-shrink:0}
+.apc-interruptor.on{background:var(--electric);justify-content:flex-end}
+.apc-interruptor span{width:16px;height:16px;border-radius:50%;background:#fff;display:block}
+.apc .apc-enlace{background:none;border:0;padding:0;color:var(--blue);font-family:inherit;font-size:inherit;font-weight:500;cursor:pointer}
+.apc .apc-enlace:hover{color:var(--electric)}
+.apc.apc-portal{min-height:0;background:transparent}
+/* Foto del campus Madrid-Princesa con el degradado navy encima (el
+   brand book admite foto solo con este degradado: denso a la izquierda,
+   más claro a la derecha). */
+.apc-foto{background-color:var(--navy);background-image:radial-gradient(rgba(220,225,242,.14) 1px,transparent 1.2px),radial-gradient(circle at 85% 15%,rgba(42,78,239,.45) 0%,rgba(42,78,239,0) 50%),linear-gradient(115deg,rgba(26,40,86,.94) 0%,rgba(26,40,86,.86) 35%,rgba(36,62,190,.76) 70%,rgba(42,78,239,.62) 100%),url('/careers/campus-princesa.jpg');background-size:22px 22px,100% 100%,100% 100%,cover;background-position:0 0,0 0,0 0,center;color:#fff}
