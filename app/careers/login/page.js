@@ -112,7 +112,7 @@ function Formulario() {
 
 export default function LoginCareers() {
   return (
-    <div className="apc-tech" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', padding: '32px 24px' }}>
+    <div className="apc-foto" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', padding: '32px 24px' }}>
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 0' }}>
         <div style={{ background: '#fff', color: 'var(--text)', width: '100%', maxWidth: 460, borderRadius: 10, padding: '40px 40px 32px' }}>
           <Suspense fallback={null}>

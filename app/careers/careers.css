@@ -109,3 +109,7 @@ body:has(.apc){background:#fff}
 .apc .apc-enlace{background:none;border:0;padding:0;color:var(--blue);font-family:inherit;font-size:inherit;font-weight:500;cursor:pointer}
 .apc .apc-enlace:hover{color:var(--electric)}
 .apc.apc-portal{min-height:0;background:transparent}
+/* Foto del campus Madrid-Princesa con el degradado navy encima (el
+   brand book admite foto solo con este degradado: denso a la izquierda,
+   más claro a la derecha). */
+.apc-foto{background-color:var(--navy);background-image:radial-gradient(rgba(220,225,242,.14) 1px,transparent 1.2px),linear-gradient(115deg,rgba(26,40,86,.94) 0%,rgba(26,40,86,.82) 35%,rgba(54,80,162,.62) 70%,rgba(42,78,239,.45) 100%),url('/careers/campus-princesa.jpg');background-size:22px 22px,100% 100%,cover;background-position:0 0,0 0,center;color:#fff}
