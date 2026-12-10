@@ -7,7 +7,7 @@ import { Lockup } from '../_components/Cabecera';
 import { api, useBase } from '../_lib/cliente';
 
 const TEXTOS = {
-  entrar: { titulo: 'Entrar', sub: 'Con el correo que tienes registrado en AP institute.' },
+  entrar: { titulo: 'Iniciar sesión', sub: 'Con el correo que tienes registrado en AP institute.' },
   activar: { titulo: 'Activa tu cuenta', sub: 'Solo para los correos de alumni y alumnos que AP institute tiene en su lista.' },
   recuperar: { titulo: 'Nueva contraseña', sub: 'Te enviamos un enlace para elegir una contraseña nueva.' },
   empresa: { titulo: 'Acceso empresas', sub: 'Escribe el correo al que AP institute te ha dado acceso y te enviamos un enlace para entrar.' },
@@ -61,9 +61,9 @@ function Formulario() {
 
   const t = TEXTOS[modo];
   return (
-    <form onSubmit={enviar} style={{ width: '100%', maxWidth: 400, display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <h2 style={{ fontSize: 28 }}>{t.titulo}</h2>
+    <form onSubmit={enviar} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'center' }}>
+        <h1 style={{ fontSize: 26 }}>{t.titulo}</h1>
         <p className="apc-light" style={{ fontSize: 14 }}>{t.sub}</p>
       </div>
       {error && <div className="apc-error" role="alert">{error}</div>}
@@ -95,67 +95,34 @@ function Formulario() {
               />
             </label>
           )}
-          {modo === 'entrar' && (
-            <button type="button" onClick={() => ir('recuperar')} style={{ alignSelf: 'flex-end', background: 'none', border: 0, color: 'var(--blue)', fontSize: 13, fontFamily: 'inherit' }}>
-              He olvidado mi contraseña
-            </button>
-          )}
           <button type="submit" className="apc-btn" disabled={enviando} style={{ height: 48, fontSize: 15 }}>
-            {enviando ? 'Un momento...' : modo === 'entrar' ? 'Entrar' : modo === 'activar' ? 'Crear mi cuenta' : 'Enviar enlace'}
+            {enviando ? 'Un momento...' : modo === 'entrar' ? 'Iniciar sesión' : modo === 'activar' ? 'Crear mi cuenta' : 'Enviar enlace'}
           </button>
         </>
       )}
-      <div className="apc-light" style={{ borderTop: '1px solid var(--rule)', paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
-        {modo !== 'entrar' && (
-          <span>
-            ¿Ya tienes cuenta? <button type="button" onClick={() => ir('entrar')} className="apc-enlace">Entrar</button>
-          </span>
-        )}
-        {modo !== 'activar' && (
-          <span>
-            ¿Primera vez? <button type="button" onClick={() => ir('activar')} className="apc-enlace">Activa tu cuenta</button>. Solo
-            pueden registrarse los correos de alumni y alumnos que AP institute tiene en su lista.
-          </span>
-        )}
-        {modo !== 'empresa' && (
-          <span>
-            ¿Eres una empresa? <button type="button" onClick={() => ir('empresa')} className="apc-enlace">Acceso empresas</button>
-          </span>
-        )}
-      </div>
+      <nav aria-label="Otras opciones" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, paddingTop: 4, fontSize: 14 }}>
+        {modo !== 'entrar' && <button type="button" onClick={() => ir('entrar')} className="apc-enlace">Iniciar sesión</button>}
+        {modo !== 'recuperar' && <button type="button" onClick={() => ir('recuperar')} className="apc-enlace">No recuerdo mi contraseña</button>}
+        {modo !== 'activar' && <button type="button" onClick={() => ir('activar')} className="apc-enlace">Soy alumni o alumno: activar mi cuenta</button>}
+        {modo !== 'empresa' && <button type="button" onClick={() => ir('empresa')} className="apc-enlace">Soy una empresa</button>}
+      </nav>
     </form>
   );
 }
 
 export default function LoginCareers() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexWrap: 'wrap' }}>
-      <section className="apc-tech" style={{ flex: '1 1 520px', padding: '56px 64px', display: 'flex', flexDirection: 'column', gap: 40 }}>
-        <div style={{ display: 'flex' }}>
-          <Lockup alto={48} />
+    <div className="apc-tech" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', padding: '32px 24px' }}>
+      <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 0' }}>
+        <div style={{ background: '#fff', color: 'var(--text)', width: '100%', maxWidth: 460, borderRadius: 10, padding: '40px 40px 32px' }}>
+          <Suspense fallback={null}>
+            <Formulario />
+          </Suspense>
         </div>
-        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 520 }}>
-          <span className="apc-lab-osc">Mercado de talento</span>
-          <h1 style={{ color: '#fff', fontSize: 44, lineHeight: 1.15 }}>Empleo y prácticas para la comunidad AP institute</h1>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 24, maxWidth: 620 }}>
-          {[
-            ['Alumni', 'Ofertas de empleo'],
-            ['Alumnos', 'Prácticas'],
-            ['Empresas', 'Seguimiento de candidatos'],
-          ].map(([a, b]) => (
-            <div key={a} style={{ borderTop: '1px solid var(--soft)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ fontSize: 14, fontWeight: 500 }}>{a}</span>
-              <span className="apc-light" style={{ fontSize: 13, color: 'var(--pale)' }}>{b}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section style={{ flex: '1 1 520px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '56px 24px' }}>
-        <Suspense fallback={null}>
-          <Formulario />
-        </Suspense>
-      </section>
+      </main>
+      <div style={{ display: 'flex', paddingLeft: 16 }}>
+        <Lockup alto={40} />
+      </div>
     </div>
   );
 }
