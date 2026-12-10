@@ -38,7 +38,7 @@ export function porcentajePerfil(p) {
   return Math.round((pasos.filter(Boolean).length / pasos.length) * 100);
 }
 
-export function CabeceraPerfil({ perfil, acciones, volver }) {
+export function CabeceraPerfil({ perfil, acciones, volver, editable = false }) {
   const u = perfil.usuario;
   const nombre = [u.first_name, u.last_name].filter(Boolean).join(' ');
   const programa = perfil.miembro?.programa
@@ -47,13 +47,7 @@ export function CabeceraPerfil({ perfil, acciones, volver }) {
   return (
     <div style={{ padding: '8px 0 32px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
       {volver}
-      {u.avatar_url ? (
-        <img src={u.avatar_url} alt="" style={{ width: 96, height: 96, borderRadius: '50%', objectFit: 'cover', border: '3px solid #fff' }} />
-      ) : (
-        <span aria-hidden="true" style={{ width: 96, height: 96, borderRadius: '50%', background: 'var(--pale)', color: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, fontWeight: 300, border: '3px solid #fff' }}>
-          {(u.first_name || u.email || '?')[0].toUpperCase()}
-        </span>
-      )}
+      <Foto usuario={u} editable={editable} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexGrow: 1, minWidth: 0 }}>
         <h1 style={{ color: '#fff', fontSize: 32 }}>{nombre || u.email}</h1>
         {(u.professional_title || u.location) && (
@@ -328,6 +322,82 @@ function EditarItem({ tabla, item, onCerrar, onHecho }) {
       </form>
     </Modal>
   );
+}
+
+/**
+ * Foto de perfil. Para el propio candidato, un botón «Cambiar foto»: la
+ * imagen se recorta en cuadrado y se reduce a 400 px en el navegador antes
+ * de subirla al bucket público «avatars» (carpeta del usuario).
+ */
+function Foto({ usuario: u, editable }) {
+  const router = useRouter();
+  const [estado, setEstado] = useState('');
+  const [local, setLocal] = useState(null);
+  const src = local || u.avatar_url;
+
+  async function subir(e) {
+    const archivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!archivo) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) return setEstado('Usa una imagen JPG, PNG o WEBP.');
+    if (archivo.size > 10 * 1024 * 1024) return setEstado('La imagen no puede pasar de 10 MB.');
+    setEstado('Subiendo...');
+    try {
+      const blob = await recortar(archivo, 400);
+      const supabase = createClient();
+      const ruta = `${u.id}/careers-${Date.now()}.jpg`;
+      const { error } = await supabase.storage.from('avatars').upload(ruta, blob, { contentType: 'image/jpeg' });
+      if (error) throw error;
+      const { data } = supabase.storage.from('avatars').getPublicUrl(ruta);
+      await api('/perfil', { method: 'PATCH', body: { avatar_url: data.publicUrl } });
+      setLocal(data.publicUrl);
+      setEstado('');
+      router.refresh();
+    } catch {
+      setEstado('No se ha podido subir la foto. Inténtalo de nuevo.');
+    }
+  }
+
+  const circulo = { width: 96, height: 96, borderRadius: '50%', border: '3px solid #fff', flexShrink: 0 };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+      {src ? (
+        <img src={src} alt="" style={{ ...circulo, objectFit: 'cover' }} />
+      ) : (
+        <span aria-hidden="true" style={{ ...circulo, background: 'var(--pale)', color: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, fontWeight: 300 }}>
+          {(u.first_name || u.email || '?')[0].toUpperCase()}
+        </span>
+      )}
+      {editable && (
+        <label style={{ fontSize: 12, color: '#fff', cursor: 'pointer', borderBottom: '1px solid var(--soft)', lineHeight: 1.4 }}>
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={subir} style={{ display: 'none' }} />
+          {src ? 'Cambiar foto' : 'Añadir foto'}
+        </label>
+      )}
+      {estado && <span role="status" style={{ fontSize: 12, color: 'var(--pale)', maxWidth: 140, textAlign: 'center' }}>{estado}</span>}
+    </div>
+  );
+}
+
+/** Recorta la imagen al cuadrado central y la deja en lado x lado píxeles (JPEG). */
+async function recortar(archivo, lado) {
+  const url = URL.createObjectURL(archivo);
+  try {
+    const img = await new Promise((ok, mal) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = mal;
+      i.src = url;
+    });
+    const m = Math.min(img.naturalWidth, img.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = lado;
+    canvas.height = lado;
+    canvas.getContext('2d').drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, lado, lado);
+    return await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.86));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 /** Subida del CV al bucket privado «cvs» de GovTalent (carpeta del usuario). */

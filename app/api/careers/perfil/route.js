@@ -3,11 +3,11 @@ import { cuerpo, error, ok, exigirSesion } from '@/lib/careers/api';
 
 const CAMPOS_USUARIO = ['first_name', 'last_name', 'professional_title', 'location', 'phone', 'linkedin_url'];
 
-/** Mi perfil: datos personales, «Sobre mí» y la ruta del CV. */
+/** Mi perfil: datos personales, foto, «Sobre mí» y la ruta del CV. */
 export async function PATCH(request) {
   const { ctx, fallo } = await exigirSesion();
   if (fallo) return fallo;
-  const { datos, bio, cv_url } = await cuerpo(request);
+  const { datos, bio, cv_url, avatar_url } = await cuerpo(request);
   const admin = createAdminClient();
 
   if (datos) {
@@ -23,6 +23,14 @@ export async function PATCH(request) {
       console.error('[careers] perfil datos', err);
       return error('No se han podido guardar los datos.', 500);
     }
+  }
+
+  if (typeof avatar_url === 'string') {
+    // Solo fotos subidas a su propia carpeta del bucket público «avatars».
+    const prefijo = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${ctx.user.id}/`;
+    if (!avatar_url.startsWith(prefijo)) return error('Foto no válida.', 403);
+    const { error: err } = await admin.from('users').update({ avatar_url }).eq('id', ctx.user.id);
+    if (err) return error('No se ha podido guardar la foto.', 500);
   }
 
   const cp = {};

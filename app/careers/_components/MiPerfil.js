@@ -72,6 +72,7 @@ export default function MiPerfil({ perfil, cabecera }) {
       <Cabecera {...cabecera}>
         <CabeceraPerfil
           perfil={perfil}
+          editable
           acciones={
             <button type="button" className="apc-btn-blanco" onClick={() => setEditando(true)}>Editar perfil</button>
           }
