@@ -35,6 +35,8 @@ export function datosCabecera(ctx, modo) {
     chip: modo === 'empresa' ? 'empresa' : ctx.rol,
     nombre: ctx.nombre,
     email: ctx.email,
-    tambienEmpresa: ctx.esEmpresa,
+    tambienEmpresa: ctx.esEmpresa && !ctx.vista,
+    vista: ctx.vista || null,
+    adminReal: Boolean(ctx.adminReal),
   };
 }
