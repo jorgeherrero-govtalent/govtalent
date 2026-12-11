@@ -20,7 +20,7 @@ export default async function PortadaCareers() {
     <>
       <Cabecera {...datosCabecera(ctx, 'candidato')}>
         <div className="apc-titulo">
-          <span className="apc-lab-osc">Mercado de talento</span>
+          <span className="apc-lab-osc">Bolsa de empleo y prácticas</span>
           <h1>Ofertas para la comunidad AP institute</h1>
         </div>
         <div className="apc-pestanas">
