@@ -50,6 +50,12 @@ body:has(.apc){background:#fff}
 .apc .apc-btn-osc{background:var(--navy);color:#fff;border:0;font-weight:500}
 .apc .apc-btn-blanco{background:#fff;color:var(--navy);border:0;font-weight:500}
 .apc .apc-btn-linea{background:transparent;color:#fff;border:1px solid var(--soft)}
+.apc a.apc-btn,.apc a.apc-btn:hover,.apc a.apc-btn-osc,.apc a.apc-btn-osc:hover,.apc a.apc-btn-linea,.apc a.apc-btn-linea:hover,.apc a.apc-btn-grad,.apc a.apc-btn-grad:hover{color:#fff}
+.apc a.apc-btn-sec,.apc a.apc-btn-sec:hover{color:var(--blue)}
+.apc a.apc-btn-blanco,.apc a.apc-btn-blanco:hover,.apc a.apc-btn-borde,.apc a.apc-btn-borde:hover{color:var(--navy)}
+.apc .apc-modal a.apc-btn,.apc .apc-modal a.apc-btn:hover{color:var(--navy);text-decoration:none}
+.apc .apc-modal a.apc-btn-sec,.apc .apc-modal a.apc-btn-sec:hover,.apc .apc-modal a.apc-btn-osc,.apc .apc-modal a.apc-btn-osc:hover{color:#fff;text-decoration:none}
+.apc .apc-btn:hover,.apc .apc-btn-osc:hover{filter:brightness(1.1)}
 .apc-btn:disabled,.apc-btn-sec:disabled,.apc-btn-osc:disabled{opacity:.55;cursor:default}
 .apc-btn-peq{height:36px;padding:0 14px;font-size:13px}
 .apc-filtro{font-family:inherit;font-size:13px;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:0 12px;height:40px;color:var(--ink);outline:none;appearance:none}
