@@ -16,9 +16,9 @@ export function Lockup({ alto = 44 }) {
       <span className="apc-sep" aria-hidden="true" style={{ height: Math.round(alto * 0.8) }} />
       <span className="apc-producto-col">
         <span className="apc-producto" style={{ fontSize: Math.round(alto * 0.36) }}>Careers</span>
-        <span className="apc-powered">
+        <span className="apc-powered" style={{ fontSize: Math.max(11, Math.round(alto * 0.25)) }}>
           Powered by
-          <img src="/careers/govtalent-blanco.svg" alt="GovTalent" style={{ height: 12 }} />
+          <img src="/careers/govtalent-blanco.svg" alt="GovTalent" style={{ height: Math.max(12, Math.round(alto * 0.27)) }} />
         </span>
       </span>
     </span>
