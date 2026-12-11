@@ -7,7 +7,7 @@ import { Lockup } from '../_components/Cabecera';
 import { api, useBase } from '../_lib/cliente';
 
 const TEXTOS = {
-  entrar: { titulo: 'Iniciar sesión', sub: 'Con el correo y la contraseña que te ha dado AP institute.' },
+  entrar: { titulo: 'Iniciar sesión', sub: 'Acceso a bolsa de empleo y portal de empresa' },
   recuperar: { titulo: 'Nueva contraseña', sub: 'Te enviamos un enlace para elegir una contraseña nueva.' },
 };
 
