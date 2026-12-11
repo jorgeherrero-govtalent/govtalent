@@ -21,7 +21,7 @@ function sinTildes(t) {
  * con filtro por tipo y buscador, cuenta) y barra superior. ofertas: las
  * del menú lateral, con su total de candidatos.
  */
-export default function EmpresaShell({ cuenta, empresa, esAdmin, ofertas, ofertaId, seccion, totalCandidatos, onMatching, barra, children }) {
+export default function EmpresaShell({ cuenta, empresa, esAdmin, ofertas, ofertaId, seccion, totalCandidatos, barra, children }) {
   const base = useBase();
   const [tipo, setTipo] = useState('todas');
   const [q, setQ] = useState('');
@@ -46,7 +46,6 @@ export default function EmpresaShell({ cuenta, empresa, esAdmin, ofertas, oferta
             <Link href={`${base}/empresa/ofertas`} className={seccion === 'ofertas' ? 'activo' : ''} aria-current={seccion === 'ofertas' ? 'page' : undefined}>
               Mis ofertas
             </Link>
-            {onMatching && <button type="button" onClick={onMatching}>Matching con IA</button>}
             {esAdmin && <Link href={`${base}/admin`}>Volver al panel de AP</Link>}
           </nav>
 
