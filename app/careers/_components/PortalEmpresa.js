@@ -135,7 +135,6 @@ export default function PortalEmpresa({ cuenta, empresa, esAdmin, ofertas, selec
       ofertaId={oferta?.id}
       seccion="candidatos"
       totalCandidatos={cands.length}
-      onMatching={matching}
       barra={
         <>
           <label className="apc-buscador">
