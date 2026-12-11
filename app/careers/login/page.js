@@ -94,7 +94,7 @@ export default function LoginCareers() {
         </div>
       </main>
       <div className="apc-login-logo" style={{ display: 'flex', paddingLeft: 16 }}>
-        <Lockup alto={60} />
+        <Lockup alto={50} />
       </div>
     </div>
   );

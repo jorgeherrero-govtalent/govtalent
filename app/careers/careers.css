@@ -264,4 +264,4 @@ body:has(.apc){background:#fff}
 .apc-cv-icono{width:38px;height:46px;border-radius:6px;background:#fff;color:var(--navy);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
 .apc-avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .apc .apc-menu-lista:not(.arriba){top:52px}
-@media (max-width:560px){.apc-login-logo .apc-lockup{zoom:.62}}
+@media (max-width:560px){.apc-login-logo .apc-lockup{zoom:.75}}
