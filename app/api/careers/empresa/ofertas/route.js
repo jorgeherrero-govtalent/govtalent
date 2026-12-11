@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { cuerpo, error, ok, exigirSesion } from '@/lib/careers/api';
 import { filaOferta } from '@/lib/careers/ofertas';
+import { avisarOfertaPublicada } from '@/lib/careers/avisos';
 
 /** La empresa crea una oferta de empleo alumni; se publica directamente. */
 export async function POST(request) {
@@ -29,5 +30,6 @@ export async function POST(request) {
     console.error('[careers] empresa crea oferta', err);
     return error('No se ha podido guardar la oferta.', 500);
   }
+  if (publicar) await avisarOfertaPublicada(data.id);
   return ok({ id: data.id });
 }

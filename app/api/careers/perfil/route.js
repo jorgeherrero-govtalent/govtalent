@@ -7,7 +7,7 @@ const CAMPOS_USUARIO = ['first_name', 'last_name', 'professional_title', 'locati
 export async function PATCH(request) {
   const { ctx, fallo } = await exigirSesion();
   if (fallo) return fallo;
-  const { datos, bio, cv_url, avatar_url } = await cuerpo(request);
+  const { datos, bio, cv_url, avatar_url, avisos_ofertas } = await cuerpo(request);
   const admin = createAdminClient();
 
   if (datos) {
@@ -23,6 +23,11 @@ export async function PATCH(request) {
       console.error('[careers] perfil datos', err);
       return error('No se han podido guardar los datos.', 500);
     }
+  }
+
+  if (typeof avisos_ofertas === 'boolean') {
+    const { error: err } = await admin.from('careers_miembros').update({ avisos_ofertas }).eq('user_id', ctx.user.id);
+    if (err) return error('No se ha podido guardar.', 500);
   }
 
   if (typeof avatar_url === 'string') {

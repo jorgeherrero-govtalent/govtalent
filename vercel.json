@@ -187,6 +187,14 @@
     {
       "path": "/api/sync/fotos-gobiernos-ccaa",
       "schedule": "25 6 * * 1"
+    },
+    {
+      "path": "/api/cron/careers-avisos-empresa",
+      "schedule": "20 * * * *"
+    },
+    {
+      "path": "/api/cron/careers-resumen-semanal",
+      "schedule": "40 7 * * 1"
     }
   ]
 }

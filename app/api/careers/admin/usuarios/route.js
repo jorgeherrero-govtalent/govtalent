@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
-import { enviarCorreo, passwordTemporal } from '@/lib/careers/correo';
+import { passwordTemporal } from '@/lib/careers/correo';
+import { correoAcceso } from '@/lib/careers/avisos';
 import { enTandas } from '@/lib/careers/datos';
 import { cuerpo, error, ok, exigirAdmin, correoValido, origenDe } from '@/lib/careers/api';
 
@@ -38,24 +39,6 @@ function limpiar(u) {
   };
 }
 
-async function correoAcceso({ para, nombre, password, origen }) {
-  await enviarCorreo({
-    para,
-    asunto: 'Tu acceso a AP Careers',
-    etiqueta: 'AP CAREERS',
-    titulo: `${nombre ? `${nombre}, ya` : 'Ya'} tienes acceso a AP Careers`,
-    parrafos: [
-      'AP institute te ha dado acceso a AP Careers, el espacio de empleo y prácticas de su comunidad.',
-      `Correo: ${para}`,
-      `Contraseña temporal: ${password}`,
-      'La primera vez que entres te pediremos que elijas tu propia contraseña.',
-    ],
-    boton: 'Iniciar sesión',
-    enlace: `${origen}/login`,
-    pie: 'Si no esperabas este correo, escribe a AP institute.',
-  });
-}
-
 export async function POST(request) {
   const { ctx, fallo } = await exigirAdmin();
   if (fallo) return fallo;
@@ -66,8 +49,9 @@ export async function POST(request) {
   const origen = origenDe(request);
   const admin = createAdminClient();
 
-  const { data: empresas } = await admin.from('careers_empresas').select('id');
+  const { data: empresas } = await admin.from('careers_empresas').select('id, nombre');
   const empresasValidas = new Set((empresas || []).map((e) => e.id));
+  const nombresEmpresa = new Map((empresas || []).map((e) => [e.id, e.nombre]));
   const existentes = new Map(
     (await enTandas((t) => admin.from('users').select('id, email').in('email', t), lista.map((u) => u.email).filter(Boolean))).map((u) => [
       String(u.email).toLowerCase(),
@@ -119,10 +103,11 @@ export async function POST(request) {
 
       fila.estado = password ? 'creada' : 'existente';
       fila.password = password;
-      if (password && b.enviarCorreo) {
+      // También a las cuentas que ya existían: les avisa de su acceso nuevo.
+      if (b.enviarCorreo) {
         try {
-          await correoAcceso({ para: u.email, nombre: u.nombre, password, origen });
-          fila.correo = true;
+          const r = await correoAcceso({ para: u.email, nombre: u.nombre, password, rol: u.rol, empresa: nombresEmpresa.get(u.empresa_id), origen });
+          fila.correo = !r?.error;
         } catch (e) {
           console.error('[careers] correo de acceso', e);
           fila.correo = false;
@@ -142,7 +127,7 @@ export async function PATCH(request) {
   if (fallo) return fallo;
   const b = await cuerpo(request);
   const admin = createAdminClient();
-  const { data: miembro } = await admin.from('careers_miembros').select('user_id').eq('user_id', b.userId).maybeSingle();
+  const { data: miembro } = await admin.from('careers_miembros').select('user_id, rol, careers_empresas(nombre)').eq('user_id', b.userId).maybeSingle();
   if (!miembro) return error('No se ha encontrado a esa persona.', 404);
 
   if (b.accion === 'restablecer') {
@@ -154,8 +139,8 @@ export async function PATCH(request) {
     let correo = null;
     if (b.enviarCorreo && u?.email) {
       try {
-        await correoAcceso({ para: u.email, nombre: u.first_name, password, origen: origenDe(request) });
-        correo = true;
+        const r = await correoAcceso({ para: u.email, nombre: u.first_name, password, rol: miembro.rol, empresa: miembro.careers_empresas?.nombre, origen: origenDe(request) });
+        correo = !r?.error;
       } catch {
         correo = false;
       }

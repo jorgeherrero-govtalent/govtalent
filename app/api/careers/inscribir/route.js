@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { ROL_TIPO } from '@/lib/careers/config';
 import { hoyMadrid } from '@/lib/careers/datos';
 import { cuerpo, error, ok, exigirSesion } from '@/lib/careers/api';
+import { avisarInscripcion } from '@/lib/careers/avisos';
 
 /** Inscribirse en una oferta con inscripción dentro de la plataforma. */
 export async function POST(request) {
@@ -35,5 +36,6 @@ export async function POST(request) {
     console.error('[careers] inscribir', err);
     return error('No se ha podido enviar la candidatura.', 500);
   }
+  await avisarInscripcion({ ofertaId: oferta.id, userId: ctx.user.id });
   return ok();
 }
