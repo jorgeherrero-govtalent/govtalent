@@ -3,17 +3,87 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FASES } from '@/lib/careers/config';
-import { api, useBase, hace } from '../_lib/cliente';
-import { BotonMatching, PanelMatching } from './Ats';
+import { FASES, TIPOS, MODALIDADES } from '@/lib/careers/config';
+import { api, useBase, hace, iniciales } from '../_lib/cliente';
+import { PanelMatching } from './Ats';
+import { Lockup, AvisoVista, MenuCuenta } from './Cabecera';
 
-export default function PortalEmpresa({ ofertas, seleccionada: oferta, candidaturas, comentarios }) {
+/**
+ * Portal de empresas, propuesta B que eligió Jorge el 11-12-2026: software
+ * de talento con menú lateral (ofertas abiertas), buscador, filtros por
+ * fase, tabla con el encaje de la IA y ficha del candidato a la derecha.
+ */
+
+const CHISPA = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+  </svg>
+);
+const LUPA = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-3.5-3.5" />
+  </svg>
+);
+const ETIQUETA = Object.fromEntries(FASES);
+
+function sinTildes(t) {
+  return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+function Avatar({ c, tam = 34 }) {
+  return c.avatar_url ? (
+    <img src={c.avatar_url} alt="" className="apc-av" style={{ width: tam, height: tam }} />
+  ) : (
+    <span className="apc-av" aria-hidden="true" style={{ width: tam, height: tam, fontSize: Math.round(tam * 0.34) }}>
+      {iniciales(c.nombre)}
+    </span>
+  );
+}
+
+function Fase({ fase }) {
+  return <span className={`apc-fase f-${fase}`}>{ETIQUETA[fase] || fase}</span>;
+}
+
+function Barra({ p }) {
+  if (p == null) return <span className="apc-gris">Sin calcular</span>;
+  return (
+    <span className="apc-barra">
+      <span className="apc-barra-fondo"><span style={{ width: `${p}%` }} /></span>
+      <strong>{p}</strong>
+    </span>
+  );
+}
+
+function Anillo({ p, tam = 58 }) {
+  const r = tam / 2 - 4;
+  const l = 2 * Math.PI * r;
+  return (
+    <span className="apc-anillo" style={{ width: tam, height: tam }}>
+      <svg width={tam} height={tam} aria-hidden="true">
+        <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" stroke="#E6EAF6" strokeWidth="4" />
+        <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" stroke="url(#apc-grad)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(l * p) / 100} ${l}`} />
+        <defs>
+          <linearGradient id="apc-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#3650A2" />
+            <stop offset="1" stopColor="#2A4EEF" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <span>{p}</span>
+    </span>
+  );
+}
+
+export default function PortalEmpresa({ cuenta, empresa, esAdmin, ofertas, seleccionada: oferta, candidaturas, comentarios }) {
   const base = useBase();
   const router = useRouter();
   const [cands, setCands] = useState(candidaturas);
   const [selId, setSelId] = useState(candidaturas[0]?.id || null);
-  const [ordenIA, setOrdenIA] = useState(false);
+  const [ordenIA, setOrdenIA] = useState(true);
   const [panel, setPanel] = useState(false);
+  const [buscar, setBuscar] = useState('');
+  const [filtro, setFiltro] = useState('todas');
   const [texto, setTexto] = useState('');
   const [error, setError] = useState('');
   useEffect(() => {
@@ -21,20 +91,15 @@ export default function PortalEmpresa({ ofertas, seleccionada: oferta, candidatu
     setSelId((s) => (candidaturas.some((c) => c.id === s) ? s : candidaturas[0]?.id || null));
   }, [candidaturas]);
 
-  const filas = useMemo(
-    () => (ordenIA ? [...cands].sort((a, b) => (b.match_puntuacion ?? -1) - (a.match_puntuacion ?? -1)) : cands),
-    [cands, ordenIA]
-  );
+  const filas = useMemo(() => {
+    const q = sinTildes(buscar.trim());
+    let l = cands.filter((c) => filtro === 'todas' || c.fase === filtro);
+    if (q) l = l.filter((c) => sinTildes([c.nombre, c.titular, c.programa].join(' ')).includes(q));
+    return ordenIA ? [...l].sort((a, b) => (b.match_puntuacion ?? -1) - (a.match_puntuacion ?? -1)) : l;
+  }, [cands, ordenIA, buscar, filtro]);
   const sel = cands.find((c) => c.id === selId) || null;
   const comsSel = comentarios.filter((c) => c.candidatura_id === selId);
-
-  if (!oferta) {
-    return (
-      <main className="apc-wrap" style={{ padding: '32px 32px 56px' }}>
-        <p className="apc-vacio">Ahora mismo no tienes ofertas abiertas con candidatos compartidos.</p>
-      </main>
-    );
-  }
+  const cuentaFase = (f) => cands.filter((c) => c.fase === f).length;
 
   async function mover(id, fase) {
     const antes = cands;
@@ -58,126 +123,207 @@ export default function PortalEmpresa({ ofertas, seleccionada: oferta, candidatu
     }
   }
 
-  return (
-    <main className="apc-wrap" style={{ padding: '28px 32px 56px', display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, borderBottom: '1px solid var(--rule)', alignItems: 'center' }}>
-        {ofertas.map((o) => (
-          <Link
-            key={o.id}
-            href={`${base}/empresa?oferta=${o.id}`}
-            style={{ fontSize: 14, color: o.id === oferta.id ? 'var(--ink)' : 'var(--text)', fontWeight: o.id === oferta.id ? 500 : 400, borderBottom: o.id === oferta.id ? '2px solid var(--electric)' : '2px solid transparent', padding: '10px 16px' }}
-          >
-            {o.titulo} <span style={{ fontWeight: 300, color: 'var(--blue)' }}>{o.total}</span>
-          </Link>
-        ))}
-        {oferta.puede_matching && cands.length > 0 && (
-          <span style={{ marginLeft: 'auto', paddingBottom: 8 }}>
-            <BotonMatching onClick={() => setPanel(true)} />
-          </span>
-        )}
-      </div>
-      {error && <div className="apc-error" role="alert">{error}</div>}
+  const detalle = oferta
+    ? [TIPOS?.[oferta.tipo] || (oferta.tipo === 'practicas' ? 'Prácticas' : 'Empleo'), oferta.ubicacion, MODALIDADES?.[oferta.modalidad]]
+        .filter((x) => typeof x === 'string' && x)
+        .join(' · ')
+    : '';
 
-      {cands.length === 0 ? (
-        <p className="apc-vacio">AP institute todavía no ha compartido candidatos de esta oferta. Te avisará por correo.</p>
-      ) : (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32 }}>
-          <div className="apc-tabla-caja" style={{ flex: '999 1 560px', minWidth: 0 }}>
-            <table className="apc-tabla" style={{ minWidth: 680 }}>
-              <thead>
-                <tr>
-                  <th>Candidato</th>
-                  <th>Programa</th>
-                  {oferta.puede_matching && <th>Encaje</th>}
-                  {oferta.puede_cv && <th>CV</th>}
-                  <th>Fase</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filas.map((c) => (
-                  <tr key={c.id} className={`clic${c.id === selId ? ' sel' : ''}`} onClick={() => setSelId(c.id)}>
-                    <td>
-                      <button type="button" onClick={() => setSelId(c.id)} className="apc-ink" style={{ background: 'none', border: 0, padding: 0, fontFamily: 'inherit', fontSize: 14, fontWeight: 500, cursor: 'pointer', textAlign: 'left' }}>
-                        {c.nombre}
-                      </button>
-                    </td>
-                    <td className="apc-light">{c.programa || 'Sin indicar'}</td>
-                    {oferta.puede_matching && (
-                      <td style={{ fontSize: 20, fontWeight: 300, color: 'var(--navy)' }}>{c.match_puntuacion ?? <span className="apc-light" style={{ fontSize: 13, color: 'var(--text)' }}>Sin calcular</span>}</td>
-                    )}
-                    {oferta.puede_cv && (
-                      <td onClick={(e) => e.stopPropagation()}>
-                        {c.tieneCv ? <a href={`/api/careers/cv?candidatura=${c.id}`} target="_blank" rel="noopener" style={{ fontSize: 13 }}>Ver CV</a> : <span className="apc-light" style={{ fontSize: 13 }}>Sin CV</span>}
-                      </td>
-                    )}
-                    <td onClick={(e) => e.stopPropagation()}>
-                      {oferta.puede_fase ? (
-                        <select
-                          aria-label={`Fase de ${c.nombre}`}
-                          value={c.fase}
-                          onChange={(e) => mover(c.id, e.target.value)}
-                          style={{ fontFamily: 'inherit', fontSize: 13, border: `1px solid ${c.id === selId ? 'var(--soft)' : 'var(--rule)'}`, borderRadius: 6, height: 34, padding: '0 8px', background: '#fff' }}
-                        >
-                          {FASES.map(([v, t]) => (
-                            <option key={v} value={v}>{t}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <span className="apc-light">{FASES.find(([v]) => v === c.fase)?.[1]}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+  return (
+    <div className="apc-app">
+      {cuenta.vista && <AvisoVista vista={cuenta.vista} />}
+      <div className="apc-app-cuerpo">
+        <aside className="apc-lateral apc-tech">
+          <Link href={`${base}/empresa`} aria-label="Inicio del portal de empresas">
+            <Lockup alto={24} />
+          </Link>
+          <nav className="apc-lat-nav" aria-label="Portal de empresas">
+            <span className="activo">Candidatos <em>{cands.length}</em></span>
+            {oferta?.puede_matching && cands.length > 0 && (
+              <button type="button" onClick={() => setPanel(true)}>Matching con IA</button>
+            )}
+            {esAdmin && <Link href={`${base}/admin`}>Volver al panel de AP</Link>}
+          </nav>
+          <div className="apc-lat-ofertas">
+            <span className="apc-lat-lab">Ofertas abiertas</span>
+            {ofertas.length === 0 && <span className="apc-lat-vacio">Sin ofertas abiertas</span>}
+            {ofertas.map((o) => (
+              <Link key={o.id} href={`${base}/empresa?oferta=${o.id}`} className={o.id === oferta?.id ? 'activa' : ''}>
+                <span>{o.titulo}</span>
+                <small>
+                  {o.tipo === 'practicas' ? 'Prácticas' : 'Empleo'} · {o.total} {o.total === 1 ? 'candidato' : 'candidatos'}
+                </small>
+              </Link>
+            ))}
+          </div>
+          <span style={{ flexGrow: 1 }} />
+          <MenuCuenta {...cuenta} arriba>
+            <span className="apc-cuenta-txt">
+              <span>{empresa || (esAdmin ? 'AP institute' : cuenta.nombre || 'Mi empresa')}</span>
+              <small>{cuenta.email}</small>
+            </span>
+          </MenuCuenta>
+        </aside>
+
+        <div className="apc-app-main">
+          <div className="apc-app-barra">
+            <label className="apc-buscador">
+              {LUPA}
+              <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar por nombre, programa o puesto" aria-label="Buscar candidatos" />
+            </label>
+            <span style={{ flexGrow: 1 }} />
+            {oferta?.puede_matching && cands.length > 0 && (
+              <button type="button" className="apc-btn-grad" onClick={() => setPanel(true)}>
+                {CHISPA}Matching con IA
+              </button>
+            )}
           </div>
 
-          {sel && (
-            <aside style={{ flex: '1 1 340px', minWidth: 0, borderLeft: '1px solid var(--rule)', paddingLeft: 32, display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span className="apc-ink" style={{ fontSize: 20, fontWeight: 500 }}>{sel.nombre}</span>
-                <span className="apc-light" style={{ fontSize: 13 }}>{[sel.titular, sel.programa].filter(Boolean).join('. ')}</span>
-              </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <Link href={`${base}/candidatura/${sel.id}`} className="apc-btn">Ver perfil completo</Link>
-                {oferta.puede_cv && sel.tieneCv && (
-                  <a href={`/api/careers/cv?candidatura=${sel.id}`} target="_blank" rel="noopener" className="apc-btn-sec">Descargar CV</a>
-                )}
-              </div>
-              {oferta.puede_matching && sel.match_puntuacion != null && (
-                <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', borderTop: '1px solid var(--rule)', paddingTop: 14 }}>
-                  <span style={{ fontSize: 36, fontWeight: 300, color: 'var(--navy)', lineHeight: 1 }}>{sel.match_puntuacion}</span>
-                  <span className="apc-light" style={{ fontSize: 13 }}>{sel.match_motivo}</span>
-                </div>
-              )}
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>Comentarios</span>
-                {comsSel.length === 0 && <p className="apc-light" style={{ fontSize: 13, padding: '12px 0' }}>Sin comentarios todavía.</p>}
-                {comsSel.map((c) => (
-                  <div key={c.id} style={{ padding: '14px 0', borderBottom: '1px solid var(--rule)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span className="apc-ink" style={{ fontSize: 12, fontWeight: 500 }}>{c.autor}, {hace(c.created_at).toLowerCase()}</span>
-                    <span className="apc-light" style={{ fontSize: 14, whiteSpace: 'pre-line' }}>{c.texto}</span>
-                  </div>
-                ))}
-                {oferta.puede_comentar && (
-                  <form onSubmit={comentar} style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 14 }}>
-                    <label className="apc-campo">
-                      Nuevo comentario
-                      <textarea rows={3} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Lo verá el equipo de AP institute" />
-                    </label>
-                    <button type="submit" className="apc-btn-osc" style={{ alignSelf: 'flex-end' }} disabled={!texto.trim()}>Enviar</button>
-                  </form>
-                )}
-              </div>
-              <span className="apc-light" style={{ fontSize: 12 }}>
-                Solo ves los candidatos que AP institute comparte contigo. Tu acceso termina cuando se cierra la oferta.
-              </span>
-            </aside>
-          )}
-        </div>
-      )}
+          <main className="apc-app-contenido">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {oferta && <span className="apc-lab">{[oferta.titulo, detalle].filter(Boolean).join(' · ')}</span>}
+              <h1 className="apc-ink" style={{ fontSize: 26, fontWeight: 500 }}>Encuentra el mejor talento</h1>
+              {esAdmin && <span className="apc-gris">Vista de empresa: así ven las empresas los candidatos que compartes.</span>}
+            </div>
+            {error && <div className="apc-error" role="alert">{error}</div>}
 
-      {panel && (
+            {!oferta ? (
+              <p className="apc-vacio">Ahora mismo no tienes ofertas abiertas con candidatos compartidos.</p>
+            ) : cands.length === 0 ? (
+              <p className="apc-vacio">AP institute todavía no ha compartido candidatos de esta oferta. Te avisará por correo.</p>
+            ) : (
+              <>
+                <div className="apc-filtros" role="group" aria-label="Filtrar por fase">
+                  {[['todas', 'Todas', cands.length], ...FASES.map(([v, t]) => [v, t, cuentaFase(v)])].map(([v, t, n]) => (
+                    <button key={v} type="button" className={filtro === v ? 'activo' : ''} aria-pressed={filtro === v} onClick={() => setFiltro(v)}>
+                      {t} <em>{n}</em>
+                    </button>
+                  ))}
+                  {oferta.puede_matching && (
+                    <button type="button" className={`apc-orden${ordenIA ? ' activo' : ''}`} aria-pressed={ordenIA} onClick={() => setOrdenIA((v) => !v)}>
+                      Ordenar por encaje
+                    </button>
+                  )}
+                </div>
+
+                <div className="apc-app-rejilla">
+                  <div className="apc-caja">
+                    <div className="apc-tabla-caja">
+                      <table className="apc-tabla-app">
+                        <thead>
+                          <tr>
+                            <th>Candidato</th>
+                            <th>Programa</th>
+                            {oferta.puede_matching && <th>Encaje IA</th>}
+                            <th>Fase</th>
+                            {oferta.puede_cv && <th aria-label="CV" />}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filas.length === 0 && (
+                            <tr>
+                              <td colSpan={5} className="apc-gris" style={{ padding: 24 }}>Ningún candidato coincide con la búsqueda.</td>
+                            </tr>
+                          )}
+                          {filas.map((c) => (
+                            <tr key={c.id} className={c.id === selId ? 'sel' : ''} onClick={() => setSelId(c.id)}>
+                              <td>
+                                <button type="button" className="apc-persona" onClick={() => setSelId(c.id)}>
+                                  <Avatar c={c} />
+                                  <span>
+                                    <strong>{c.nombre}</strong>
+                                    {c.titular && <small>{c.titular}</small>}
+                                  </span>
+                                </button>
+                              </td>
+                              <td className="apc-gris">{c.programa || 'Sin indicar'}</td>
+                              {oferta.puede_matching && <td><Barra p={c.match_puntuacion} /></td>}
+                              <td><Fase fase={c.fase} /></td>
+                              {oferta.puede_cv && (
+                                <td onClick={(e) => e.stopPropagation()}>
+                                  {c.tieneCv ? <a href={`/api/careers/cv?candidatura=${c.id}`} target="_blank" rel="noopener">CV</a> : <span className="apc-gris">Sin CV</span>}
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {sel && (
+                    <aside className="apc-caja apc-ficha" aria-label={`Ficha de ${sel.nombre}`}>
+                      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+                        <Avatar c={sel} tam={56} />
+                        <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                          <span className="apc-ink" style={{ fontSize: 17, fontWeight: 500 }}>{sel.nombre}</span>
+                          {sel.titular && <span className="apc-gris">{sel.titular}</span>}
+                          {sel.programa && <span style={{ fontSize: 12, color: 'var(--blue)' }}>{sel.programa}</span>}
+                        </span>
+                      </div>
+
+                      {oferta.puede_matching && sel.match_puntuacion != null && (
+                        <div className="apc-encaje">
+                          <Anillo p={sel.match_puntuacion} />
+                          <span>{sel.match_motivo}</span>
+                        </div>
+                      )}
+
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <span className="apc-lab-gris">Fase</span>
+                        {oferta.puede_fase ? (
+                          <div className="apc-fases" role="radiogroup" aria-label={`Fase de ${sel.nombre}`}>
+                            {FASES.map(([v, t]) => (
+                              <button key={v} type="button" role="radio" aria-checked={sel.fase === v} className={sel.fase === v ? 'activa' : ''} onClick={() => sel.fase !== v && mover(sel.id, v)}>
+                                {t}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <Fase fase={sel.fase} />
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <Link href={`${base}/candidatura/${sel.id}`} className="apc-btn-grad" style={{ flexGrow: 1, justifyContent: 'center' }}>Ver perfil completo</Link>
+                        {oferta.puede_cv && sel.tieneCv && (
+                          <a href={`/api/careers/cv?candidatura=${sel.id}`} target="_blank" rel="noopener" className="apc-btn-borde">CV</a>
+                        )}
+                        {sel.email && <a href={`mailto:${sel.email}`} className="apc-btn-borde">Contactar</a>}
+                      </div>
+
+                      <div className="apc-ficha-coms">
+                        <span className="apc-lab-gris">Comentarios</span>
+                        {comsSel.length === 0 && <span className="apc-gris">Sin comentarios todavía.</span>}
+                        {comsSel.map((c) => (
+                          <div key={c.id} className="apc-com">
+                            <span className="apc-av apc-av-osc" aria-hidden="true">{c.autor_tipo === 'admin' ? 'AP' : iniciales(c.autor)}</span>
+                            <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                              <span className="apc-ink" style={{ fontSize: 12, fontWeight: 500 }}>{c.autor} · {hace(c.created_at).toLowerCase()}</span>
+                              <span style={{ fontSize: 13, whiteSpace: 'pre-line' }}>{c.texto}</span>
+                            </span>
+                          </div>
+                        ))}
+                        {oferta.puede_comentar && (
+                          <form onSubmit={comentar} className="apc-com-form">
+                            <textarea rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe un comentario para AP institute" aria-label="Nuevo comentario" />
+                            <button type="submit" className="apc-btn-grad" disabled={!texto.trim()} style={{ alignSelf: 'flex-end', height: 34 }}>Enviar</button>
+                          </form>
+                        )}
+                      </div>
+                      <span className="apc-gris" style={{ fontSize: 11 }}>
+                        Solo ves los candidatos que AP institute comparte contigo. Tu acceso termina cuando se cierra la oferta.
+                      </span>
+                    </aside>
+                  )}
+                </div>
+              </>
+            )}
+          </main>
+        </div>
+      </div>
+
+      {panel && oferta && (
         <PanelMatching
           oferta={oferta}
           cands={cands}
@@ -189,6 +335,6 @@ export default function PortalEmpresa({ ofertas, seleccionada: oferta, candidatu
           }}
         />
       )}
-    </main>
+    </div>
   );
 }

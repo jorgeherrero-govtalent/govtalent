@@ -137,3 +137,97 @@ body:has(.apc){background:#fff}
    brand book admite foto solo con este degradado: denso a la izquierda,
    más claro a la derecha). */
 .apc-foto{background-color:var(--navy);background-image:radial-gradient(rgba(220,225,242,.14) 1px,transparent 1.2px),radial-gradient(circle at 85% 15%,rgba(42,78,239,.45) 0%,rgba(42,78,239,0) 50%),linear-gradient(115deg,rgba(26,40,86,.94) 0%,rgba(26,40,86,.86) 35%,rgba(36,62,190,.76) 70%,rgba(42,78,239,.62) 100%),url('/careers/campus-princesa.jpg');background-size:22px 22px,100% 100%,100% 100%,cover;background-position:0 0,0 0,0 0,center;color:#fff}
+
+/* Portal de empresas: software de talento con menú lateral (propuesta B,
+   11-12-2026). */
+.apc-app{min-height:100vh;background:#F4F6FB;display:flex;flex-direction:column}
+.apc-app-cuerpo{display:flex;flex-grow:1;min-height:0}
+.apc-lateral{width:288px;flex:none;position:sticky;top:0;height:100vh;box-sizing:border-box;padding:22px 16px 16px;display:flex;flex-direction:column;gap:26px;overflow-y:auto}
+.apc-lateral .apc-lockup{gap:12px}
+.apc-lateral .apc-producto{font-size:11px!important}
+.apc-lateral .apc-powered{font-size:10px}
+.apc-lateral .apc-powered img{height:10px!important}
+.apc-lat-nav{display:flex;flex-direction:column;gap:2px}
+.apc .apc-lat-nav span,.apc .apc-lat-nav button,.apc .apc-lat-nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:13px;color:var(--soft);background:none;border:0;font-family:inherit;text-align:left;cursor:pointer}
+.apc .apc-lat-nav .activo{background:rgba(255,255,255,.12);color:#fff;font-weight:500;cursor:default}
+.apc .apc-lat-nav button:hover,.apc .apc-lat-nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.apc-lat-nav em{font-style:normal;margin-left:auto;font-size:11px;color:var(--pale);font-weight:400}
+.apc-lat-ofertas{display:flex;flex-direction:column;gap:4px}
+.apc-lat-lab{font-size:10px;letter-spacing:2px;color:var(--soft);padding:0 12px 4px;text-transform:uppercase;font-weight:500}
+.apc-lat-vacio{font-size:12px;color:var(--soft);padding:0 12px;font-weight:300}
+.apc .apc-lat-ofertas a{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:8px;color:#fff;font-size:12px;line-height:1.35}
+.apc .apc-lat-ofertas a small{font-size:11px;color:var(--soft);font-weight:300}
+.apc .apc-lat-ofertas a:hover{background:rgba(255,255,255,.06);color:#fff}
+.apc .apc-lat-ofertas a.activa{background:rgba(42,78,239,.4)}
+.apc-cuenta-fila{display:flex;align-items:center;gap:10px;width:100%;padding:12px 8px 4px;border:0;border-top:1px solid rgba(169,181,227,.25);background:none;color:#fff;font-family:inherit;text-align:left;cursor:pointer}
+.apc-cuenta-fila .apc-avatar{width:30px;height:30px;font-size:11px;flex:none}
+.apc-cuenta-txt{display:flex;flex-direction:column;min-width:0;font-size:12px}
+.apc-cuenta-txt small{font-size:11px;color:var(--soft);font-weight:300;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apc-menu-lista.arriba{top:auto;bottom:calc(100% + 6px);left:0;right:auto}
+.apc-app-main{flex-grow:1;min-width:0;display:flex;flex-direction:column}
+.apc-app-barra{background:#fff;border-bottom:1px solid #E3E7F2;padding:12px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+.apc-buscador{display:flex;align-items:center;gap:8px;border:1px solid #E3E7F2;border-radius:8px;padding:0 12px;height:38px;width:360px;max-width:100%;color:#8A90A6;box-sizing:border-box}
+.apc-buscador input{border:0;outline:0;font-family:inherit;font-size:13px;flex-grow:1;min-width:0;background:transparent;color:var(--ink)}
+.apc-buscador:focus-within{border-color:var(--electric)}
+.apc .apc-btn-grad{background-image:linear-gradient(90deg,#3650A2,#2A4EEF);color:#fff;border:0;border-radius:8px;padding:0 16px;height:38px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap}
+.apc .apc-btn-grad:hover{color:#fff;filter:brightness(1.08)}
+.apc .apc-btn-grad:disabled{opacity:.45;cursor:default;filter:none}
+.apc .apc-btn-borde{border:1px solid #D5DAEA;background:#fff;color:var(--navy);border-radius:8px;padding:0 14px;height:38px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;white-space:nowrap}
+.apc .apc-btn-borde:hover{border-color:var(--electric)}
+.apc-app-contenido{padding:24px 28px 48px;display:flex;flex-direction:column;gap:16px}
+.apc-gris{font-size:12px;color:#6B7390;font-weight:300}
+.apc-lab-gris{font-size:10px;letter-spacing:2px;color:#6B7390;font-weight:500;text-transform:uppercase}
+.apc-filtros{display:flex;flex-wrap:wrap;gap:8px}
+.apc .apc-filtros button{font-family:inherit;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid #E3E7F2;background:#fff;color:var(--text);cursor:pointer}
+.apc .apc-filtros button em{font-style:normal;color:#8A90A6;margin-left:2px}
+.apc .apc-filtros button.activo{background:var(--navy);border-color:var(--navy);color:#fff}
+.apc .apc-filtros button.activo em{color:var(--soft)}
+.apc .apc-filtros .apc-orden{margin-left:auto}
+.apc .apc-filtros .apc-orden.activo{background:#E6ECFF;border-color:#C9D2F2;color:var(--electric)}
+.apc-app-rejilla{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.apc-caja{background:#fff;border:1px solid #E3E7F2;border-radius:12px}
+.apc-app-rejilla>.apc-caja:first-child{flex:999 1 560px;min-width:0;overflow:hidden}
+.apc-tabla-app{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+.apc-tabla-app th{text-align:left;font-size:10px;letter-spacing:2px;color:#6B7390;font-weight:500;padding:12px 16px;text-transform:uppercase;white-space:nowrap}
+.apc-tabla-app td{padding:11px 16px;border-top:1px solid #EEF0F6;vertical-align:middle}
+.apc-tabla-app tbody tr{cursor:pointer}
+.apc-tabla-app tbody tr:hover td{background:#F8F9FD}
+.apc-tabla-app tbody tr.sel td{background:#F0F3FF}
+.apc-tabla-app tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--electric)}
+.apc-persona{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;font-family:inherit;text-align:left;cursor:pointer;min-width:0}
+.apc-persona>span{display:flex;flex-direction:column;min-width:0}
+.apc-persona strong{font-size:13px;font-weight:500;color:var(--ink)}
+.apc-persona small{font-size:11px;color:#6B7390;font-weight:300}
+.apc-av{border-radius:50%;background:linear-gradient(135deg,#3650A2,#2A4EEF);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex:none;object-fit:cover}
+.apc-av-osc{width:26px;height:26px;font-size:10px;background:var(--navy)}
+.apc-barra{display:inline-flex;align-items:center;gap:10px}
+.apc-barra-fondo{width:90px;height:6px;border-radius:3px;background:#E6EAF6;overflow:hidden}
+.apc-barra-fondo span{display:block;height:100%;background:linear-gradient(90deg,#3650A2,#2A4EEF)}
+.apc-barra strong{font-size:13px;font-weight:600;color:var(--navy)}
+.apc-fase{display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;font-weight:500;white-space:nowrap}
+.apc-fase.f-enviada{background:#EEF1FB;color:var(--blue)}
+.apc-fase.f-en_revision{background:#DCE1F2;color:var(--navy)}
+.apc-fase.f-entrevista{background:#E6ECFF;color:var(--electric)}
+.apc-fase.f-oferta{background:var(--navy);color:#fff}
+.apc-fase.f-descartada{background:#F0F1F4;color:#7A7F8C}
+.apc-ficha{flex:1 1 340px;max-width:400px;padding:22px;display:flex;flex-direction:column;gap:18px;position:sticky;top:80px}
+.apc-encaje{display:flex;gap:14px;align-items:center;background:#F4F6FB;border-radius:10px;padding:14px;font-size:12px;line-height:1.5;color:var(--text)}
+.apc-anillo{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.apc-anillo svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.apc-anillo>span{font-size:18px;font-weight:600;color:var(--navy)}
+.apc-fases{display:flex;flex-wrap:wrap;gap:6px}
+.apc .apc-fases button{font-family:inherit;font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid #E3E7F2;background:#fff;color:var(--text);cursor:pointer}
+.apc .apc-fases button:hover{border-color:var(--electric)}
+.apc .apc-fases button.activa{background:var(--electric);border-color:var(--electric);color:#fff}
+.apc-ficha-coms{display:flex;flex-direction:column;gap:12px;border-top:1px solid #EEF0F6;padding-top:16px}
+.apc-com{display:flex;gap:10px;color:var(--text)}
+.apc-com-form{display:flex;flex-direction:column;gap:8px}
+.apc-com-form textarea{border:1px solid #E3E7F2;border-radius:8px;padding:10px 12px;font-family:inherit;font-size:13px;resize:vertical;color:var(--ink)}
+.apc-com-form textarea:focus{outline:0;border-color:var(--electric)}
+@media (max-width:900px){
+  .apc-app-cuerpo{flex-direction:column}
+  .apc-lateral{position:static;width:auto;height:auto;gap:16px}
+  .apc-ficha{position:static;max-width:none}
+  .apc-app-barra{position:static;padding:12px 18px;flex-wrap:wrap}
+  .apc-app-contenido{padding:20px 18px 40px}
+}
