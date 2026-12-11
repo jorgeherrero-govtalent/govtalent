@@ -6,7 +6,7 @@ import Cabecera from './_components/Cabecera';
 import Ofertas from './_components/Ofertas';
 
 /** Portada del candidato: las ofertas de su tipo (propuesta A). */
-export default async function PortadaCareers() {
+export default async function PortadaCareers({ searchParams }) {
   const ctx = await exigir('candidato');
   const tipo = ROL_TIPO[ctx.rol];
   const admin = createAdminClient();
@@ -34,6 +34,7 @@ export default async function PortadaCareers() {
         inscritas={(mias || []).map((m) => m.oferta_id)}
         tieneCv={Boolean(cp?.cv_url)}
         userId={ctx.user.id}
+        inicial={searchParams?.oferta || null}
         rol={ctx.rol}
       />
     </>

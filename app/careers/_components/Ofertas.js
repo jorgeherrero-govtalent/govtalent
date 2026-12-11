@@ -18,12 +18,12 @@ function lugar(o) {
   return [o.ubicacion, MODALIDADES[o.modalidad]?.toLowerCase()].filter(Boolean).join(', ');
 }
 
-export default function Ofertas({ ofertas, inscritas, tieneCv, userId, rol }) {
+export default function Ofertas({ ofertas, inscritas, tieneCv, userId, inicial, rol }) {
   const base = useBase();
   const [q, setQ] = useState('');
   const [area, setArea] = useState('');
   const [modalidad, setModalidad] = useState('');
-  const [selId, setSelId] = useState(ofertas[0]?.id || null);
+  const [selId, setSelId] = useState(ofertas.some((o) => o.id === inicial) ? inicial : ofertas[0]?.id || null);
   const [mias, setMias] = useState(new Set(inscritas));
   const [inscribiendo, setInscribiendo] = useState(null);
 

@@ -8,7 +8,7 @@ import { cuerpo, error, ok, accesoCandidatura } from '@/lib/careers/api';
  * - compartida y notas_internas: solo el administrador.
  */
 export async function PATCH(request, { params }) {
-  const { comoEmpresa, oferta, fallo } = await accesoCandidatura(params.id);
+  const { comoEmpresa, oferta, candidatura, fallo } = await accesoCandidatura(params.id);
   if (fallo) return fallo;
   const b = await cuerpo(request);
   const cambios = {};
@@ -18,7 +18,14 @@ export async function PATCH(request, { params }) {
     cambios.fase = b.fase;
   }
   if (!comoEmpresa) {
-    if (typeof b.compartida === 'boolean') cambios.compartida = b.compartida;
+    if (typeof b.compartida === 'boolean') {
+      cambios.compartida = b.compartida;
+      // La primera vez que AP la comparte, entra en el aviso a la empresa.
+      if (b.compartida && !candidatura.compartida_en) {
+        cambios.compartida_en = new Date().toISOString();
+        cambios.aviso_empresa_en = null;
+      }
+    }
     if (typeof b.notas_internas === 'string') cambios.notas_internas = b.notas_internas.slice(0, 5000) || null;
   }
   if (!Object.keys(cambios).length) return error('Nada que guardar.');

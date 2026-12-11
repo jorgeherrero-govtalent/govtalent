@@ -16,7 +16,7 @@ const CAMPOS = [
   ['linkedin_url', 'LinkedIn (dirección completa)'],
 ];
 
-export default function MiPerfil({ perfil, cabecera }) {
+export default function MiPerfil({ perfil, cabecera, avisos }) {
   const router = useRouter();
   const [editando, setEditando] = useState(false);
   const u = perfil.usuario;
@@ -32,6 +32,7 @@ export default function MiPerfil({ perfil, cabecera }) {
           {pct < 100 ? 'Un perfil completo ayuda a la empresa a valorar tu candidatura.' : 'Tu perfil está completo.'}
         </span>
       </div>
+      <AvisosOfertas inicial={avisos} />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 12 }}>Currículum</span>
@@ -118,5 +119,36 @@ function EditarDatos({ usuario, onCerrar, onHecho }) {
         </div>
       </form>
     </Modal>
+  );
+}
+
+/** Interruptor del resumen semanal de ofertas por correo. */
+function AvisosOfertas({ inicial }) {
+  const [on, setOn] = useState(inicial);
+  const [error, setError] = useState('');
+  async function cambiar() {
+    const nuevo = !on;
+    setOn(nuevo);
+    setError('');
+    try {
+      await api('/perfil', { method: 'PATCH', body: { avisos_ofertas: nuevo } });
+    } catch (e) {
+      setOn(!nuevo);
+      setError(e.message);
+    }
+  }
+  return (
+    <div style={{ border: '1px solid var(--rule)', borderRadius: 10, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <span className="apc-ink" style={{ fontSize: 14, fontWeight: 500 }}>Resumen semanal de ofertas</span>
+        <button type="button" role="switch" aria-checked={on} aria-label="Resumen semanal de ofertas por correo" className={`apc-interruptor${on ? ' on' : ''}`} onClick={cambiar}>
+          <span />
+        </button>
+      </div>
+      <span className="apc-light" style={{ fontSize: 13 }}>
+        {on ? 'Te llega cada lunes un correo con las ofertas nuevas.' : 'No recibes el correo semanal. Los avisos de tus candidaturas te siguen llegando.'}
+      </span>
+      {error && <span className="apc-ayuda" role="alert">{error}</span>}
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { cuerpo, error, ok, exigirSesion } from '@/lib/careers/api';
 import { filaOferta } from '@/lib/careers/ofertas';
 import { ofertaGestionable, puedeTodas } from '@/lib/careers/empresaOfertas';
+import { avisarOfertaPublicada } from '@/lib/careers/avisos';
 
 async function sesionEmpresa() {
   const { ctx, fallo } = await exigirSesion();
@@ -41,6 +42,7 @@ export async function PATCH(request, { params }) {
     console.error('[careers] empresa edita oferta', err);
     return error('No se ha podido guardar.', 500);
   }
+  if (cambios.estado === 'publicada' && ctx.rol === 'empresa') await avisarOfertaPublicada(oferta.id);
   return ok();
 }
 
