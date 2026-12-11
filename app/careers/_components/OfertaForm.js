@@ -5,8 +5,14 @@ import { useRouter } from 'next/navigation';
 import { MODALIDADES } from '@/lib/careers/config';
 import { api, useBase } from '../_lib/cliente';
 
-/** Formulario de oferta del administrador (crear y editar). */
-export default function OfertaForm({ empresas: iniciales, oferta }) {
+/**
+ * Formulario de oferta (crear y editar). modo 'empresa': el de la empresa en
+ * su portal, sin elegir empresa ni tipo (crea solo empleo alumni; el tipo
+ * de una oferta existente no cambia).
+ */
+export default function OfertaForm({ empresas: iniciales = [], oferta, modo = 'admin' }) {
+  const deEmpresa = modo === 'empresa';
+  const Envoltura = deEmpresa ? 'div' : 'main';
   const base = useBase();
   const router = useRouter();
   const [empresas, setEmpresas] = useState(iniciales);
@@ -45,7 +51,11 @@ export default function OfertaForm({ empresas: iniciales, oferta }) {
     setError('');
     setEnviando(true);
     try {
-      if (oferta) {
+      if (deEmpresa) {
+        if (oferta) await api(`/empresa/ofertas/${oferta.id}`, { method: 'PATCH', body: { ...f, ...(estado ? { estado } : {}) } });
+        else await api('/empresa/ofertas', { method: 'POST', body: { ...f, estado } });
+        router.push(`${base}/empresa/ofertas`);
+      } else if (oferta) {
         await api(`/admin/ofertas/${oferta.id}`, { method: 'PATCH', body: { ...f, ...(estado ? { estado } : {}) } });
         router.push(`${base}/admin/ofertas/${oferta.id}`);
       } else {
@@ -60,7 +70,19 @@ export default function OfertaForm({ empresas: iniciales, oferta }) {
   }
 
   return (
-    <main className="apc-wrap" style={{ padding: '32px 32px 56px', maxWidth: 880, display: 'flex', flexDirection: 'column', gap: 28 }}>
+    <Envoltura
+      className={deEmpresa ? 'apc-caja' : 'apc-wrap'}
+      style={deEmpresa ? { padding: '28px 32px', maxWidth: 880, display: 'flex', flexDirection: 'column', gap: 28 } : { padding: '32px 32px 56px', maxWidth: 880, display: 'flex', flexDirection: 'column', gap: 28 }}
+    >
+      {deEmpresa ? (
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>Para quién es</span>
+          <span style={{ fontSize: 14, color: 'var(--ink)', fontWeight: 500, paddingTop: 6 }}>{f.tipo === 'practicas' ? 'Prácticas' : 'Empleo alumni'}</span>
+          <span className="apc-light" style={{ fontSize: 13 }}>
+            {f.tipo === 'practicas' ? 'La ven solo los alumnos. Las prácticas las publica AP institute.' : 'La ven solo los alumni de AP institute. Se publica al momento.'}
+          </span>
+        </section>
+      ) : (
       <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>Para quién es</span>
         <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
@@ -79,9 +101,11 @@ export default function OfertaForm({ empresas: iniciales, oferta }) {
           ))}
         </div>
       </section>
+      )}
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>La oferta</span>
+        {!deEmpresa && (
         <div className="apc-campo">
           Empresa
           {nuevaEmpresa === null ? (
@@ -101,6 +125,7 @@ export default function OfertaForm({ empresas: iniciales, oferta }) {
             </div>
           )}
         </div>
+        )}
         <label className="apc-campo">Puesto<input value={f.titulo} onChange={c('titulo')} required placeholder="Consultor/a junior de asuntos públicos" /></label>
         <div className="apc-rejilla2">
           <label className="apc-campo">Área<input value={f.area} onChange={c('area')} placeholder="Public Affairs, Regulación, Comunicación..." /></label>
@@ -128,7 +153,7 @@ export default function OfertaForm({ empresas: iniciales, oferta }) {
       <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <span className="apc-lab" style={{ borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>Inscripción</span>
         {[
-          ['plataforma', 'En AP Careers', 'El candidato se inscribe aquí y lo gestionas en el ATS, con matching y acceso de la empresa.'],
+          ['plataforma', 'En AP Careers', deEmpresa ? 'El candidato se inscribe aquí y lo ves en tu portal, con el matching con IA.' : 'El candidato se inscribe aquí y lo gestionas en el ATS, con matching y acceso de la empresa.'],
           ['externa', 'En la web de la empresa', 'El botón lleva a la web o al correo de la empresa. Solo se cuentan los clics.'],
         ].map(([v, t, d]) => (
           <label key={v} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, color: 'var(--ink)' }}>
@@ -153,10 +178,10 @@ export default function OfertaForm({ empresas: iniciales, oferta }) {
         ) : (
           <>
             <button type="button" className="apc-btn-sec" disabled={enviando} onClick={() => guardar('borrador')}>Guardar borrador</button>
-            <button type="button" className="apc-btn" disabled={enviando} onClick={() => guardar('publicada')}>Publicar</button>
+            <button type="button" className={deEmpresa ? 'apc-btn-grad' : 'apc-btn'} disabled={enviando} onClick={() => guardar('publicada')}>Publicar</button>
           </>
         )}
       </div>
-    </main>
+    </Envoltura>
   );
 }
