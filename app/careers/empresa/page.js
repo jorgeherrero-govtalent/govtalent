@@ -2,7 +2,6 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { candidaturasDeOferta } from '@/lib/careers/candidaturas';
 import { nombreDe } from '@/lib/careers/sesion';
 import { exigir, datosCabecera } from '../_lib/servidor';
-import Cabecera from '../_components/Cabecera';
 import PortalEmpresa from '../_components/PortalEmpresa';
 
 /**
@@ -55,29 +54,21 @@ export default async function Empresa({ searchParams }) {
     fase: c.fase,
     created_at: c.created_at,
     tieneCv: Boolean(c.cv_path),
+    avatar_url: c.avatar_url,
+    email: sel?.puede_contacto || esAdmin ? c.email : null,
     match_puntuacion: sel?.puede_matching || esAdmin ? c.match_puntuacion : null,
     match_motivo: sel?.puede_matching || esAdmin ? c.match_motivo : null,
   }));
 
   return (
-    <>
-      <Cabecera {...datosCabecera(ctx, esAdmin ? 'admin' : 'empresa')}>
-        <div className="apc-titulo" style={{ paddingBottom: 36 }}>
-          <span className="apc-lab-osc">Tus procesos con AP institute</span>
-          <h1>Candidatos compartidos</h1>
-          {esAdmin && (
-            <span className="apc-light" style={{ fontSize: 13, color: 'var(--pale)' }}>
-              Vista de empresa: así ven las empresas los candidatos que compartes.
-            </span>
-          )}
-        </div>
-      </Cabecera>
-      <PortalEmpresa
-        ofertas={lista.map((o) => ({ ...o, total: Object.fromEntries(conteos)[o.id] || 0 }))}
-        seleccionada={sel}
-        candidaturas={visibles}
-        comentarios={comentarios}
-      />
-    </>
+    <PortalEmpresa
+      cuenta={datosCabecera(ctx, esAdmin ? 'admin' : 'empresa')}
+      empresa={esAdmin ? null : sel?.careers_empresas?.nombre || lista[0]?.careers_empresas?.nombre || null}
+      esAdmin={esAdmin}
+      ofertas={lista.map((o) => ({ ...o, total: Object.fromEntries(conteos)[o.id] || 0 }))}
+      seleccionada={sel}
+      candidaturas={visibles}
+      comentarios={comentarios}
+    />
   );
 }

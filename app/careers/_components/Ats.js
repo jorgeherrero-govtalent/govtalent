@@ -250,31 +250,17 @@ export function PanelMatching({ oferta, cands, sugerencias = [], esAdmin, onCerr
     }
   }
 
-  if (typeof document === 'undefined') return null;
-  return createPortal(
-    <div className="apc apc-portal">
-      <div className="apc-velo-panel" onClick={onCerrar} />
-      <aside className="apc-panel" role="dialog" aria-modal="true" aria-label="Matching con IA">
-        <div className="apc-tech" style={{ padding: '28px 32px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="apc-lab-osc">Matching con IA</span>
-            <button type="button" className="apc-cerrar" aria-label="Cerrar" onClick={onCerrar}>×</button>
-          </div>
-          <h2 style={{ fontSize: 24, color: '#fff' }}>{oferta.titulo}</h2>
-          <span className="apc-light" style={{ fontSize: 13, color: 'var(--pale)' }}>
-            Compara el perfil y el CV de cada candidato con los requisitos de la oferta.
-          </span>
-        </div>
-        <div style={{ padding: '20px 32px 28px', display: 'flex', flexDirection: 'column', gap: 22 }}>
+  return (
+    <Modal etiqueta="Matching con IA" titulo={oferta.titulo} subtitulo="Compara el perfil y el CV de cada candidato con los requisitos de la oferta." onCerrar={onCerrar} ancho={540}>
           {esAdmin && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span className="apc-ink" style={{ fontSize: 13, fontWeight: 500 }}>Buscar entre</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span className="apc-lab-osc">Buscar entre</span>
+              <div className="apc-pastillas">
                 {[
                   ['inscritos', `Los ${cands.length} inscritos`],
                   ['comunidad', oferta.tipo === 'practicas' ? 'Todos los alumnos' : 'Toda la comunidad alumni'],
                 ].map(([v, t]) => (
-                  <button key={v} type="button" onClick={() => setAmbito(v)} className={ambito === v ? 'apc-btn-osc apc-btn-peq' : 'apc-btn-sec apc-btn-peq'} aria-pressed={ambito === v}>
+                  <button key={v} type="button" onClick={() => setAmbito(v)} className={`apc-pastilla${ambito === v ? ' activa' : ''}`} aria-pressed={ambito === v}>
                     {t}
                   </button>
                 ))}
@@ -289,24 +275,24 @@ export function PanelMatching({ oferta, cands, sugerencias = [], esAdmin, onCerr
 
           {ambito === 'inscritos' ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--rule)', paddingBottom: 8 }}>
                 <span className="apc-lab">Ranking</span>
                 <span className="apc-light" style={{ fontSize: 12 }}>
                   {sinPuntuar ? `${sinPuntuar} sin calcular` : 'De mayor a menor encaje'}
                 </span>
               </div>
-              {ranking.length === 0 && <p className="apc-vacio" style={{ padding: '16px 0' }}>Todavía no se ha calculado el encaje.</p>}
+              {ranking.length === 0 && <p className="apc-vacio" style={{ padding: '14px 0', color: 'var(--text)' }}>Todavía no se ha calculado el encaje.</p>}
               {ranking.map((c) => (
                 <FilaRanking key={c.id} punt={c.match_puntuacion} nombre={c.nombre} motivo={c.match_motivo} href={`${base}/candidatura/${c.id}`} />
               ))}
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--rule)', paddingBottom: 8 }}>
                 <span className="apc-lab">Sin inscribirse</span>
                 <span className="apc-light" style={{ fontSize: 12 }}>Solo los ve el administrador</span>
               </div>
-              {sugerencias.length === 0 && <p className="apc-vacio" style={{ padding: '16px 0' }}>Lanza la búsqueda para ver perfiles que encajan.</p>}
+              {sugerencias.length === 0 && <p className="apc-vacio" style={{ padding: '14px 0', color: 'var(--text)' }}>Lanza la búsqueda para ver perfiles que encajan.</p>}
               {sugerencias.slice(0, 30).map((s) => (
                 <FilaRanking
                   key={s.user_id}
@@ -334,24 +320,21 @@ export function PanelMatching({ oferta, cands, sugerencias = [], esAdmin, onCerr
               <button type="button" className="apc-btn-osc" onClick={onOrdenar}>Ordenar el tablero así</button>
             )}
           </div>
-        </div>
-      </aside>
-    </div>,
-    document.body
+    </Modal>
   );
 }
 
 function FilaRanking({ punt, nombre, motivo, href, accion }) {
-  const color = punt >= 80 ? 'var(--navy)' : punt >= 60 ? 'var(--blue)' : 'var(--soft)';
+  const color = punt >= 80 ? '#fff' : punt >= 60 ? 'var(--pale)' : 'var(--soft)';
   return (
-    <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', padding: '16px 0', borderBottom: '1px solid var(--rule)' }}>
-      <span style={{ fontSize: 32, fontWeight: 300, color, width: 56, lineHeight: 1, flexShrink: 0 }}>{punt}</span>
+    <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', padding: '12px 0', borderBottom: '1px solid var(--rule)' }}>
+      <span style={{ fontSize: 24, fontWeight: 300, color, width: 40, lineHeight: 1, flexShrink: 0 }}>{punt}</span>
       <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-        <span className="apc-ink" style={{ fontSize: 15, fontWeight: 500 }}>{nombre}</span>
-        <span className="apc-light" style={{ fontSize: 13 }}>{motivo}</span>
+        <span className="apc-ink" style={{ fontSize: 14, fontWeight: 500 }}>{nombre}</span>
+        <span className="apc-light" style={{ fontSize: 12 }}>{motivo}</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end', flexShrink: 0 }}>
-        <Link href={href} style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap' }}>Ver perfil</Link>
+        <Link href={href} style={{ fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }}>Ver perfil</Link>
         {accion}
       </div>
     </div>
