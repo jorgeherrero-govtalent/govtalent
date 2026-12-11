@@ -251,3 +251,8 @@ body:has(.apc){background:#fff}
 .apc .apc-acciones a:hover,.apc .apc-acciones button:hover{color:var(--electric)}
 .apc .apc-acciones .peligro{color:#7A7F8C}
 .apc .apc-acciones .peligro:hover{color:var(--ink)}
+.apc-pasos{display:flex;gap:6px}
+.apc-pasos span{flex:1;height:3px;border-radius:2px;background:rgba(169,181,227,.3)}
+.apc-pasos span.hecho{background:#fff}
+.apc-cv-caja{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;border:1px solid rgba(169,181,227,.35);background:rgba(255,255,255,.06)}
+.apc-cv-icono{width:38px;height:46px;border-radius:6px;background:#fff;color:var(--navy);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}

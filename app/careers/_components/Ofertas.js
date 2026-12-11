@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { MODALIDADES } from '@/lib/careers/config';
 import { api, useBase, hace, fecha } from '../_lib/cliente';
 import Modal from './Modal';
+import { SubirCv } from './PerfilFicha';
 
 const LUPA = (
   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2A4EEF" strokeWidth="1.5">
@@ -17,7 +18,7 @@ function lugar(o) {
   return [o.ubicacion, MODALIDADES[o.modalidad]?.toLowerCase()].filter(Boolean).join(', ');
 }
 
-export default function Ofertas({ ofertas, inscritas, tieneCv, rol }) {
+export default function Ofertas({ ofertas, inscritas, tieneCv, userId, rol }) {
   const base = useBase();
   const [q, setQ] = useState('');
   const [area, setArea] = useState('');
@@ -135,6 +136,7 @@ export default function Ofertas({ ofertas, inscritas, tieneCv, rol }) {
         <Inscribir
           oferta={inscribiendo}
           tieneCv={tieneCv}
+          userId={userId}
           onCerrar={() => setInscribiendo(null)}
           onHecho={(id) => {
             setMias((s) => new Set([...s, id]));
@@ -146,10 +148,16 @@ export default function Ofertas({ ofertas, inscritas, tieneCv, rol }) {
   );
 }
 
-function Inscribir({ oferta, tieneCv, onCerrar, onHecho }) {
-  const base = useBase();
+/**
+ * Inscripción en dos pasos: 1) carta y consentimiento; 2) confirmar el CV
+ * del perfil o subir uno nuevo (que pasa a ser el del perfil).
+ */
+function Inscribir({ oferta, tieneCv, userId, onCerrar, onHecho }) {
+  const [paso, setPaso] = useState(1);
   const [carta, setCarta] = useState('');
   const [acepto, setAcepto] = useState(false);
+  const [hayCv, setHayCv] = useState(tieneCv);
+  const [cvNuevo, setCvNuevo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
 
@@ -166,30 +174,62 @@ function Inscribir({ oferta, tieneCv, onCerrar, onHecho }) {
   }
 
   return (
-    <Modal etiqueta="Inscripción" titulo={oferta.titulo} subtitulo={oferta.careers_empresas?.nombre} onCerrar={onCerrar} ancho={480}>
-      {!tieneCv && (
-        <div className="apc-error">
-          Todavía no has subido tu CV. Puedes inscribirte igual, pero es mejor <Link href={`${base}/perfil`}>subirlo en tu perfil</Link> antes.
-        </div>
-      )}
-      <label className="apc-campo">
-        Carta de presentación (opcional)
-        <textarea rows={6} value={carta} onChange={(e) => setCarta(e.target.value)} placeholder="Por qué te interesa el puesto y qué aportas" />
-      </label>
-      <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13 }}>
-        <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, accentColor: '#2A4EEF' }} />
-        <span className="apc-light">
-          Acepto que AP institute comparta con la empresa de esta oferta mi perfil, mi CV y mis datos de contacto, y que
-          ambas valoren mi candidatura, también con ayuda de IA.
-        </span>
-      </label>
-      {error && <div className="apc-error" role="alert">{error}</div>}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-        <button type="button" className="apc-btn-sec" onClick={onCerrar}>Cancelar</button>
-        <button type="button" className="apc-btn" disabled={!acepto || enviando} onClick={enviar}>
-          {enviando ? 'Enviando...' : 'Enviar candidatura'}
-        </button>
+    <Modal etiqueta={`Inscripción, paso ${paso} de 2`} titulo={oferta.titulo} subtitulo={oferta.careers_empresas?.nombre} onCerrar={onCerrar} ancho={480}>
+      <div className="apc-pasos" aria-hidden="true">
+        <span className="hecho" />
+        <span className={paso === 2 ? 'hecho' : ''} />
       </div>
+      {paso === 1 ? (
+        <>
+          <label className="apc-campo">
+            Carta de presentación (opcional)
+            <textarea rows={6} value={carta} onChange={(e) => setCarta(e.target.value)} placeholder="Por qué te interesa el puesto y qué aportas" />
+          </label>
+          <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13 }}>
+            <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, accentColor: '#2A4EEF', flexShrink: 0 }} />
+            <span className="apc-light">
+              Acepto que AP institute comparta con la empresa de esta oferta mi perfil, mi CV y mis datos de contacto, y que ambas valoren mi candidatura
+            </span>
+          </label>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="apc-btn-sec" onClick={onCerrar}>Cancelar</button>
+            <button type="button" className="apc-btn" disabled={!acepto} onClick={() => setPaso(2)}>Siguiente</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <span className="apc-ink" style={{ fontSize: 14, fontWeight: 500 }}>Confirma tu CV</span>
+          {hayCv ? (
+            <div className="apc-cv-caja">
+              <span className="apc-cv-icono" aria-hidden="true">PDF</span>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 2, flexGrow: 1, minWidth: 0 }}>
+                <span className="apc-ink" style={{ fontSize: 13, fontWeight: 500 }}>{cvNuevo ? 'CV nuevo' : 'CV de tu perfil'}</span>
+                <a href="/api/careers/cv?propio=1" target="_blank" rel="noopener" style={{ fontSize: 12 }}>Ver el PDF</a>
+              </span>
+            </div>
+          ) : (
+            <span className="apc-light" style={{ fontSize: 13 }}>Todavía no tienes CV en tu perfil. Sube uno en PDF para enviar la candidatura.</span>
+          )}
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
+            <span className="apc-light">{hayCv ? '¿Quieres enviar otro?' : 'Tu CV:'}</span>
+            <SubirCv
+              userId={userId}
+              onHecho={() => {
+                setHayCv(true);
+                setCvNuevo(true);
+              }}
+            />
+          </div>
+          {hayCv && <span className="apc-ayuda" style={{ fontSize: 12 }}>El CV que subas aquí pasa a ser también el de tu perfil.</span>}
+          {error && <div className="apc-error" role="alert">{error}</div>}
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+            <button type="button" className="apc-btn-sec" onClick={() => setPaso(1)}>Atrás</button>
+            <button type="button" className="apc-btn" disabled={!hayCv || enviando} onClick={enviar}>
+              {enviando ? 'Enviando...' : 'Enviar candidatura'}
+            </button>
+          </div>
+        </>
+      )}
     </Modal>
   );
 }

@@ -33,6 +33,7 @@ export default async function PortadaCareers() {
         ofertas={ofertas}
         inscritas={(mias || []).map((m) => m.oferta_id)}
         tieneCv={Boolean(cp?.cv_url)}
+        userId={ctx.user.id}
         rol={ctx.rol}
       />
     </>

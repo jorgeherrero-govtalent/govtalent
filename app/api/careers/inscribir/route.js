@@ -23,6 +23,7 @@ export async function POST(request) {
   if (oferta.cierra_el && oferta.cierra_el < hoyMadrid()) return error('El plazo de esta oferta ya ha terminado.');
 
   const { data: cp } = await admin.from('candidate_profiles').select('cv_url').eq('user_id', ctx.user.id).maybeSingle();
+  if (!cp?.cv_url) return error('Sube tu CV en PDF para enviar la candidatura.');
   const { error: err } = await admin.from('careers_candidaturas').insert({
     oferta_id: oferta.id,
     user_id: ctx.user.id,
