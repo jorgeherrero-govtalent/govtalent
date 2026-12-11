@@ -37,6 +37,7 @@ export function datosCabecera(ctx, modo) {
     chip: modo === 'empresa' ? 'empresa' : ctx.rol,
     nombre: ctx.nombre,
     email: ctx.email,
+    foto: ctx.perfil?.avatar_url || null,
     tambienEmpresa: false,
     vista: ctx.vista || null,
     adminReal: Boolean(ctx.adminReal),
