@@ -3,10 +3,11 @@ import { candidaturasDeOferta } from '@/lib/careers/candidaturas';
 import { nombreDe } from '@/lib/careers/sesion';
 import { exigir, datosCabecera } from '../_lib/servidor';
 import PortalEmpresa from '../_components/PortalEmpresa';
+import { ofertasPortal, nombreEmpresa } from './_lib/datos';
 
 /**
- * Portal de la empresa: los candidatos que AP institute le comparte, con
- * una pestaña por oferta. El administrador entra también, para ver lo
+ * Portal de la empresa: los candidatos de cada oferta abierta (los que AP
+ * comparte, o todos si la oferta es de la propia empresa). El administrador entra también, para ver lo
  * mismo que verían las empresas.
  */
 export default async function Empresa({ searchParams }) {
@@ -14,22 +15,9 @@ export default async function Empresa({ searchParams }) {
   const admin = createAdminClient();
   const esAdmin = ctx.rol === 'admin';
 
-  let ofertasQ = admin
-    .from('careers_ofertas')
-    .select('id, titulo, estado, compartir_modo, puede_fase, puede_comentar, puede_cv, puede_matching, puede_contacto, tipo, area, ubicacion, modalidad, descripcion, requisitos, careers_empresas(nombre)')
-    .neq('estado', 'cerrada')
-    .eq('inscripcion', 'plataforma')
-    .order('created_at', { ascending: false });
-  if (!esAdmin) ofertasQ = ofertasQ.in('id', ctx.ofertasEmpresa.length ? ctx.ofertasEmpresa : ['00000000-0000-0000-0000-000000000000']);
-  const { data: ofertas } = await ofertasQ;
-  const lista = ofertas || [];
-
-
+  const [lista, empresa] = await Promise.all([ofertasPortal(ctx), nombreEmpresa(ctx)]);
   const sel = lista.find((o) => o.id === searchParams?.oferta) || lista[0] || null;
-  const [candidaturas, conteos] = await Promise.all([
-    sel ? candidaturasDeOferta(sel, { soloVisibles: true }) : [],
-    Promise.all(lista.map((o) => candidaturasDeOferta(o, { soloVisibles: true }).then((c) => [o.id, c.length]))),
-  ]);
+  const candidaturas = sel ? await candidaturasDeOferta(sel, { soloVisibles: true }) : [];
   let comentarios = [];
   if (candidaturas.length) {
     const { data } = await admin
@@ -63,9 +51,9 @@ export default async function Empresa({ searchParams }) {
   return (
     <PortalEmpresa
       cuenta={datosCabecera(ctx, esAdmin ? 'admin' : 'empresa')}
-      empresa={esAdmin ? null : sel?.careers_empresas?.nombre || lista[0]?.careers_empresas?.nombre || null}
+      empresa={empresa}
       esAdmin={esAdmin}
-      ofertas={lista.map((o) => ({ ...o, total: Object.fromEntries(conteos)[o.id] || 0 }))}
+      ofertas={lista}
       seleccionada={sel}
       candidaturas={visibles}
       comentarios={comentarios}

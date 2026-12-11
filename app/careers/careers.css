@@ -156,7 +156,7 @@ body:has(.apc){background:#fff}
 .apc-lat-lab{font-size:10px;letter-spacing:2px;color:var(--soft);padding:0 12px 4px;text-transform:uppercase;font-weight:500}
 .apc-lat-vacio{font-size:12px;color:var(--soft);padding:0 12px;font-weight:300}
 .apc .apc-lat-ofertas a{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:8px;color:#fff;font-size:12px;line-height:1.35}
-.apc .apc-lat-ofertas a small{font-size:11px;color:var(--soft);font-weight:300}
+.apc .apc-lat-ofertas a small{font-size:11px;color:var(--soft);font-weight:300;display:flex;gap:10px;flex-wrap:wrap}
 .apc .apc-lat-ofertas a:hover{background:rgba(255,255,255,.06);color:#fff}
 .apc .apc-lat-ofertas a.activa{background:rgba(42,78,239,.4)}
 .apc-cuenta-fila{display:flex;align-items:center;gap:10px;width:100%;padding:12px 8px 4px;border:0;border-top:1px solid rgba(169,181,227,.25);background:none;color:#fff;font-family:inherit;text-align:left;cursor:pointer}
@@ -231,3 +231,21 @@ body:has(.apc){background:#fff}
   .apc-app-barra{position:static;padding:12px 18px;flex-wrap:wrap}
   .apc-app-contenido{padding:20px 18px 40px}
 }
+.apc-lat-tipos{display:flex;gap:4px;padding:0 8px 4px;flex-wrap:wrap}
+.apc .apc-lat-tipos button{font-family:inherit;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(169,181,227,.35);background:transparent;color:var(--pale);cursor:pointer}
+.apc .apc-lat-tipos button.activo{background:#fff;border-color:#fff;color:var(--navy);font-weight:500}
+.apc-lat-buscar{display:flex;align-items:center;gap:6px;margin:0 8px 4px;padding:0 10px;height:32px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(169,181,227,.3);color:var(--soft)}
+.apc-lat-buscar input{border:0;outline:0;background:transparent;color:#fff;font-family:inherit;font-size:12px;flex-grow:1;min-width:0}
+.apc-lat-buscar input::placeholder{color:rgba(220,225,242,.55)}
+.apc-oferta-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.apc-etiqueta{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:#EEF1FB;color:var(--blue);font-weight:500;white-space:nowrap}
+.apc-filtros-dobles{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.apc-estado{display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;font-weight:500;white-space:nowrap}
+.apc-estado.e-publicada{background:#E6ECFF;color:var(--electric)}
+.apc-estado.e-borrador{background:#F0F1F4;color:#5A6072}
+.apc-estado.e-cerrada{background:var(--navy);color:#fff}
+.apc-acciones{display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap;white-space:nowrap}
+.apc .apc-acciones a,.apc .apc-acciones button{font-family:inherit;font-size:12px;font-weight:500;color:var(--blue);background:none;border:0;padding:0;cursor:pointer}
+.apc .apc-acciones a:hover,.apc .apc-acciones button:hover{color:var(--electric)}
+.apc .apc-acciones .peligro{color:#7A7F8C}
+.apc .apc-acciones .peligro:hover{color:var(--ink)}

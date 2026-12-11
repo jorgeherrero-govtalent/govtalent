@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { FASES, TIPOS, MODALIDADES } from '@/lib/careers/config';
 import { api, useBase, hace, iniciales } from '../_lib/cliente';
 import { PanelMatching } from './Ats';
-import { Lockup, AvisoVista, MenuCuenta } from './Cabecera';
+import EmpresaShell from './EmpresaShell';
 
 /**
  * Portal de empresas, propuesta B que eligió Jorge el 11-12-2026: software
@@ -123,65 +123,43 @@ export default function PortalEmpresa({ cuenta, empresa, esAdmin, ofertas, selec
     }
   }
 
-  const detalle = oferta
-    ? [TIPOS?.[oferta.tipo] || (oferta.tipo === 'practicas' ? 'Prácticas' : 'Empleo'), oferta.ubicacion, MODALIDADES?.[oferta.modalidad]]
-        .filter((x) => typeof x === 'string' && x)
-        .join(' · ')
-    : '';
+  const detalle = oferta ? [TIPOS[oferta.tipo], oferta.ubicacion, MODALIDADES[oferta.modalidad]].filter(Boolean) : [];
+  const matching = oferta?.puede_matching && cands.length > 0 ? () => setPanel(true) : null;
 
   return (
-    <div className="apc-app">
-      {cuenta.vista && <AvisoVista vista={cuenta.vista} />}
-      <div className="apc-app-cuerpo">
-        <aside className="apc-lateral apc-tech">
-          <Link href={`${base}/empresa`} aria-label="Inicio del portal de empresas">
-            <Lockup alto={24} />
-          </Link>
-          <nav className="apc-lat-nav" aria-label="Portal de empresas">
-            <span className="activo">Candidatos <em>{cands.length}</em></span>
-            {oferta?.puede_matching && cands.length > 0 && (
-              <button type="button" onClick={() => setPanel(true)}>Matching con IA</button>
-            )}
-            {esAdmin && <Link href={`${base}/admin`}>Volver al panel de AP</Link>}
-          </nav>
-          <div className="apc-lat-ofertas">
-            <span className="apc-lat-lab">Ofertas abiertas</span>
-            {ofertas.length === 0 && <span className="apc-lat-vacio">Sin ofertas abiertas</span>}
-            {ofertas.map((o) => (
-              <Link key={o.id} href={`${base}/empresa?oferta=${o.id}`} className={o.id === oferta?.id ? 'activa' : ''}>
-                <span>{o.titulo}</span>
-                <small>
-                  {o.tipo === 'practicas' ? 'Prácticas' : 'Empleo'} · {o.total} {o.total === 1 ? 'candidato' : 'candidatos'}
-                </small>
-              </Link>
-            ))}
-          </div>
+    <EmpresaShell
+      cuenta={cuenta}
+      empresa={empresa}
+      esAdmin={esAdmin}
+      ofertas={ofertas}
+      ofertaId={oferta?.id}
+      seccion="candidatos"
+      totalCandidatos={cands.length}
+      onMatching={matching}
+      barra={
+        <>
+          <label className="apc-buscador">
+            {LUPA}
+            <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar por nombre, programa o puesto" aria-label="Buscar candidatos" />
+          </label>
           <span style={{ flexGrow: 1 }} />
-          <MenuCuenta {...cuenta} arriba>
-            <span className="apc-cuenta-txt">
-              <span>{empresa || (esAdmin ? 'AP institute' : cuenta.nombre || 'Mi empresa')}</span>
-              <small>{cuenta.email}</small>
-            </span>
-          </MenuCuenta>
-        </aside>
-
-        <div className="apc-app-main">
-          <div className="apc-app-barra">
-            <label className="apc-buscador">
-              {LUPA}
-              <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar por nombre, programa o puesto" aria-label="Buscar candidatos" />
-            </label>
-            <span style={{ flexGrow: 1 }} />
-            {oferta?.puede_matching && cands.length > 0 && (
-              <button type="button" className="apc-btn-grad" onClick={() => setPanel(true)}>
-                {CHISPA}Matching con IA
-              </button>
-            )}
-          </div>
-
-          <main className="apc-app-contenido">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {oferta && <span className="apc-lab">{[oferta.titulo, detalle].filter(Boolean).join(' · ')}</span>}
+          {matching && (
+            <button type="button" className="apc-btn-grad" onClick={matching}>
+              {CHISPA}Matching con IA
+            </button>
+          )}
+        </>
+      }
+    >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {oferta && (
+                <div className="apc-oferta-cab">
+                  <span className="apc-lab">{oferta.titulo}</span>
+                  {detalle.map((d) => (
+                    <span key={d} className="apc-etiqueta">{d}</span>
+                  ))}
+                </div>
+              )}
               <h1 className="apc-ink" style={{ fontSize: 26, fontWeight: 500 }}>Encuentra el mejor talento</h1>
               {esAdmin && <span className="apc-gris">Vista de empresa: así ven las empresas los candidatos que compartes.</span>}
             </div>
@@ -289,7 +267,7 @@ export default function PortalEmpresa({ cuenta, empresa, esAdmin, ofertas, selec
                         {oferta.puede_cv && sel.tieneCv && (
                           <a href={`/api/careers/cv?candidatura=${sel.id}`} target="_blank" rel="noopener" className="apc-btn-borde">CV</a>
                         )}
-                        {sel.email && <a href={`mailto:${sel.email}`} className="apc-btn-borde">Contactar</a>}
+                        {sel.email && <Contactar email={sel.email} nombre={sel.nombre} oferta={oferta.titulo} />}
                       </div>
 
                       <div className="apc-ficha-coms">
@@ -299,7 +277,10 @@ export default function PortalEmpresa({ cuenta, empresa, esAdmin, ofertas, selec
                           <div key={c.id} className="apc-com">
                             <span className="apc-av apc-av-osc" aria-hidden="true">{c.autor_tipo === 'admin' ? 'AP' : iniciales(c.autor)}</span>
                             <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                              <span className="apc-ink" style={{ fontSize: 12, fontWeight: 500 }}>{c.autor} · {hace(c.created_at).toLowerCase()}</span>
+                              <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                                <span className="apc-ink" style={{ fontSize: 12, fontWeight: 500 }}>{c.autor}</span>
+                                <span className="apc-gris" style={{ fontSize: 11 }}>{hace(c.created_at)}</span>
+                              </span>
                               <span style={{ fontSize: 13, whiteSpace: 'pre-line' }}>{c.texto}</span>
                             </span>
                           </div>
@@ -319,9 +300,6 @@ export default function PortalEmpresa({ cuenta, empresa, esAdmin, ofertas, selec
                 </div>
               </>
             )}
-          </main>
-        </div>
-      </div>
 
       {panel && oferta && (
         <PanelMatching
@@ -334,6 +312,33 @@ export default function PortalEmpresa({ cuenta, empresa, esAdmin, ofertas, selec
             setPanel(false);
           }}
         />
+      )}
+    </EmpresaShell>
+  );
+}
+
+/**
+ * «Contactar»: abre un correo nuevo en Gmail o en Outlook (Microsoft 365)
+ * con el destinatario y el asunto puestos.
+ */
+function Contactar({ email, nombre, oferta }) {
+  const [abierto, setAbierto] = useState(false);
+  const asunto = `Tu candidatura a ${oferta}`;
+  const cuerpo = `Hola, ${String(nombre || '').split(' ')[0]}:\n\n`;
+  const e = encodeURIComponent;
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${e(email)}&su=${e(asunto)}&body=${e(cuerpo)}`;
+  const outlook = `https://outlook.office.com/mail/deeplink/compose?to=${e(email)}&subject=${e(asunto)}&body=${e(cuerpo)}`;
+  return (
+    <div className="apc-menu">
+      <button type="button" className="apc-btn-borde" aria-expanded={abierto} aria-haspopup="menu" onClick={() => setAbierto((v) => !v)}>
+        Contactar
+      </button>
+      {abierto && (
+        <div className="apc-menu-lista" role="menu" style={{ minWidth: 220 }} onClick={() => setAbierto(false)}>
+          <a href={gmail} target="_blank" rel="noopener" role="menuitem">Escribir con Gmail</a>
+          <a href={outlook} target="_blank" rel="noopener" role="menuitem">Escribir con Outlook</a>
+          <span style={{ padding: '8px 12px', fontSize: 12, fontWeight: 300, color: 'var(--text)', borderTop: '1px solid var(--rule)' }}>{email}</span>
+        </div>
       )}
     </div>
   );
