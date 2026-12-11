@@ -44,7 +44,7 @@ const CHIP = { alumni: 'Alumni', alumno: 'Alumno', admin: 'Administrador', empre
 
 const VISTA_TXT = { alumni: 'alumni', alumno: 'alumno', empresa: 'empresa' };
 
-export default function Cabecera({ modo, chip, nombre, email, tambienEmpresa, vista, adminReal, children }) {
+export default function Cabecera({ modo, chip, nombre, email, foto, tambienEmpresa, vista, adminReal, children }) {
   const base = useBase();
   const ruta = usePathname() || '';
   const local = ruta.replace(/^\/careers/, '') || '/';
@@ -73,7 +73,7 @@ export default function Cabecera({ modo, chip, nombre, email, tambienEmpresa, vi
             </nav>
           )}
           {chip && <span className="apc-chip">{CHIP[chip] || chip}</span>}
-          <MenuCuenta modo={modo} nombre={nombre} email={email} tambienEmpresa={tambienEmpresa} vista={vista} adminReal={adminReal} />
+          <MenuCuenta modo={modo} nombre={nombre} email={email} foto={foto} tambienEmpresa={tambienEmpresa} vista={vista} adminReal={adminReal} />
         </div>
         {children}
       </div>
@@ -114,7 +114,7 @@ export function AvisoVista({ vista }) {
 }
 
 /** Avatar con el menú de la cuenta. arriba: el menú se abre hacia arriba. */
-export function MenuCuenta({ modo, nombre, email, tambienEmpresa, vista, adminReal, arriba = false, children }) {
+export function MenuCuenta({ modo, nombre, email, foto, tambienEmpresa, vista, adminReal, arriba = false, children }) {
   const base = useBase();
   const verComo = useVerComo();
   const [abierto, setAbierto] = useState(false);
@@ -122,7 +122,7 @@ export function MenuCuenta({ modo, nombre, email, tambienEmpresa, vista, adminRe
     <div className="apc-menu">
       {children ? (
         <button type="button" className="apc-cuenta-fila" aria-label="Menú de la cuenta" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)}>
-          <span className="apc-avatar" aria-hidden="true">{iniciales(nombre || email)}</span>
+          <span className="apc-avatar" aria-hidden="true">{foto ? <img src={foto} alt="" /> : iniciales(nombre || email)}</span>
           {children}
         </button>
       ) : (
@@ -133,7 +133,7 @@ export function MenuCuenta({ modo, nombre, email, tambienEmpresa, vista, adminRe
           aria-expanded={abierto}
           onClick={() => setAbierto((v) => !v)}
         >
-          {iniciales(nombre || email)}
+          {foto ? <img src={foto} alt="" /> : iniciales(nombre || email)}
         </button>
       )}
       {abierto && (
