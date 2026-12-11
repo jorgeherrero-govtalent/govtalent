@@ -26,6 +26,7 @@ export async function POST(request) {
         parrafos: ['Pulsa el botón para elegir una contraseña nueva. El enlace caduca en una hora.'],
         boton: 'Elegir contraseña',
         enlace,
+        nota: 'Si no has pedido este correo, puedes ignorarlo.',
       });
     }
   } catch (e) {
