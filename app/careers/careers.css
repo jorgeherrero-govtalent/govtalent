@@ -38,7 +38,9 @@ body:has(.apc){background:#fff}
 .apc-titulo h1{color:#fff;font-size:34px;line-height:1.2}
 .apc-pestanas{display:flex;gap:4px;padding-top:24px;flex-wrap:wrap}
 .apc-pestana{font-family:inherit;font-size:14px;background:transparent;color:var(--pale);border:0;padding:14px 22px;border-radius:6px 6px 0 0}
-.apc .apc-pestana.activa{background:#fff;color:var(--ink);font-weight:500}
+.apc .apc-pestana{color:var(--pale)}
+.apc .apc-pestana:hover{color:#fff;background:rgba(255,255,255,.08)}
+.apc .apc-pestana.activa,.apc .apc-pestana.activa:hover{background:#fff;color:var(--ink);font-weight:500}
 .apc-pestana span{font-weight:300;margin-left:4px}
 
 /* Botones y formularios */
