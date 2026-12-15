@@ -19,17 +19,17 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
+import { pedirCongreso } from '@/lib/congresoWeb';
 import { LEGISLATURA, AVISO_DISOLUCION, congresoEnPausa, AVISO_BLOQUEO } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+// Unas 150 peticiones, de una en una y una por segundo: 3-4 minutos.
+export const maxDuration = 600;
 
 const BASE = 'https://www.congreso.es/es/organos/composicion-en-la-legislatura';
 
-// Sin cabeceras de navegador el portal responde 403.
+// La identificación (GovTalentBot) la pone lib/congresoWeb.js.
 const HEADERS = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
   Accept: 'application/json,text/html,*/*',
   'Accept-Language': 'es-ES,es;q=0.9',
   // El endpoint es una llamada interna de Liferay: sin Referer del
@@ -52,11 +52,8 @@ const HEADERS = {
 // Se deja margen por arriba para que una comisión nueva aparezca sola.
 const DESDE = 295;
 const HASTA = 390;
-// Con 96 suborganos —antes 56— el tirón se acercaba al límite de 60s de
-// la función: el rango de 56 tardaba 14s y el de 71 llegó a 14,5s. Se
-// sube el paralelismo y se acorta la pausa para dejar margen.
+// El ritmo real lo marca lib/congresoWeb.js, que las pone en cola.
 const PARALELO = 6;
-const PAUSA_MS = 150;
 
 // Los órganos de gobierno NO son suborganos. Cuelgan de su propia página
 // y su llamada a searchOrgano no lleva selectedSuborgano ni
@@ -88,8 +85,6 @@ function admin() {
     },
   });
 }
-
-const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // La página HTML de la comisión. El endpoint de datos no trae el
 // nombre —solo data, fechaConstitucion y fechaDisolucion— así que hay
@@ -178,7 +173,7 @@ function urlComision(suborgano, legislatura = LEGISLATURA.romana) {
 
 async function pedirComision(suborgano) {
   try {
-    const res = await fetch(urlComision(suborgano), { headers: HEADERS, cache: 'no-store' });
+    const res = await pedirCongreso(urlComision(suborgano), { headers: HEADERS, cache: 'no-store' });
     if (!res.ok) return { suborgano, ok: false, motivo: `HTTP ${res.status}` };
     const txt = await res.text();
     // Un suborgano inexistente devuelve HTML o una lista vacía, no un
@@ -200,7 +195,7 @@ async function pedirComision(suborgano) {
     let fechaConstitucion = null;
     try {
       fechaConstitucion = data?.fechaConstitucion?.fechaConstitucion || null;
-      const resPag = await fetch(urlPagina(suborgano), { headers: HEADERS, cache: 'no-store' });
+      const resPag = await pedirCongreso(urlPagina(suborgano), { headers: HEADERS, cache: 'no-store' });
       if (resPag.ok) nombre = nombreDelHtml(await resPag.text());
     } catch {}
 
@@ -234,7 +229,7 @@ function urlOrganoGobierno(ruta, legislatura = LEGISLATURA.romana) {
 // petición al HTML.
 async function pedirOrganoGobierno(org, legislatura = LEGISLATURA.romana) {
   try {
-    const res = await fetch(urlOrganoGobierno(org.ruta, legislatura), { headers: HEADERS, cache: 'no-store' });
+    const res = await pedirCongreso(urlOrganoGobierno(org.ruta, legislatura), { headers: HEADERS, cache: 'no-store' });
     if (!res.ok) return { suborgano: org.suborgano_id, ok: false, motivo: `HTTP ${res.status}` };
     const txt = await res.text();
     let data;
@@ -375,7 +370,7 @@ async function handler(request) {
     const n = sp.get('probar');
     const url = urlComision(n);
     try {
-      const res = await fetch(url, { headers: HEADERS, cache: 'no-store' });
+      const res = await pedirCongreso(url, { headers: HEADERS, cache: 'no-store' });
       const txt = await res.text();
       let json = null;
       try {
@@ -423,7 +418,9 @@ async function handler(request) {
         if (r.ok) encontradas.push(r);
         else vacios.push(r.suborgano);
       }
-      await espera(PAUSA_MS);
+      // Un rechazo no es una comisión vacía: sin esto, con las Cortes
+      // disueltas el bloqueo se confundía con «no hay comisiones».
+      if (res.some((r) => r.motivo === 'HTTP 403')) throw new Error('congreso.es rechaza la petición (HTTP 403)');
     }
 
     informe.comisiones_encontradas = encontradas.length;

@@ -324,6 +324,13 @@ async function handler(request) {
     for (const c of conjuntos) {
       const { fichero, datos } = descargas[c.prefijo];
 
+      // Los expedientes se numeran desde 1 en cada legislatura y la tabla
+      // usa el número como clave: guardar los de otra pisaría los que hay.
+      const otra = Array.isArray(datos) && datos.find((x) => x.LEGISLATURA && x.LEGISLATURA !== CODIGO_DATOS_ABIERTOS);
+      if (otra) {
+        throw new Error(`El Congreso ya publica ${otra.LEGISLATURA} y GovTalent sigue en ${CODIGO_DATOS_ABIERTOS}: no se guarda para no pisar expedientes`);
+      }
+
       // Salvaguarda del sync de diputados: si vienen muchos menos
       // registros de lo esperado, la fuente ha fallado y es mejor no
       // tocar nada que machacar datos buenos con una descarga parcial.
