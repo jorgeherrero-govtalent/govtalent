@@ -29,6 +29,7 @@ const CARD = { background: '#fff', borderRadius: 10, border: '.5px solid #e0dfd8
 const VEREDICTOS = {
   al_dia: { label: 'Al día', bg: '#eaf3ee', color: '#1d6f5c', orden: 4 },
   cortado: { label: 'Dejó trabajo', bg: '#f0edfe', color: '#6d5aef', orden: 3 },
+  parcial: { label: 'Falla en parte', bg: '#fbeceb', color: '#c2534e', orden: 2 },
   atrasada: { label: 'Atrasada', bg: '#fbeceb', color: '#c2534e', orden: 1 },
   colgada: { label: 'Murió a medias', bg: '#fbeceb', color: '#c2534e', orden: 1 },
   error: { label: 'Error', bg: '#fbeceb', color: '#c2534e', orden: 1 },

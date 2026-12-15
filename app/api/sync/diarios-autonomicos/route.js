@@ -26,6 +26,7 @@
 // =====================================================================
 
 import { createClient } from '@supabase/supabase-js';
+import { fallosDe } from '@/lib/fallosParciales';
 import { conRegistro } from '@/lib/syncLog';
 import { crearWeb } from '@/lib/ccaa/web';
 import { DIARIOS, PILOTO, clasificar, idDiario, rangoDe } from '@/lib/diarios/comun';
@@ -85,7 +86,8 @@ async function handler(request) {
     }
   }));
 
-  return Response.json({ ok: true, dry, ms: Date.now() - t0, diarios: Object.fromEntries(resultados) });
+  const diarios = Object.fromEntries(resultados);
+  return Response.json({ ok: true, ...fallosDe(diarios), dry, ms: Date.now() - t0, diarios });
 }
 
 // Lo ya evaluado en los últimos días (entrara o no), para no volver a

@@ -4,8 +4,8 @@
 //
 // Refresca los actos de cada procedimiento vivo y de los que nunca los
 // tuvieron, empezando por los que más tiempo llevan sin mirarse. Corre
-// veinte minutos después de las fichas, con su propio cron y su propio
-// tiempo. La lógica está en lib/parlamentoEuropeo.js.
+// cuatro veces al día (3:20, 9:20, 15:20 y 21:20 UTC), con su propio cron
+// y su propio tiempo. La lógica está en lib/parlamentoEuropeo.js.
 //
 // Uso a mano:
 //   ?key=<DEBUG_KEY>&dry=1   prueba sin escribir

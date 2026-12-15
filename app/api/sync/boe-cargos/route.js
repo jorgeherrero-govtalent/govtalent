@@ -247,7 +247,10 @@ export async function GET(req) {
   // 29 de agosto mientras la ruta decía haber guardado. El indicador que
   // sirve para saber si entra contenido nuevo es max(fecha).
   await registrar(supabase, {
-    estado: fallos.length > 0 ? 'error' : filas.length === 0 ? 'vacio' : 'ok',
+    // Si el volcado falla, los nombramientos no llegan al directorio: es un
+    // error aunque la lectura fuera bien. Del 20-11 al 15-12-2026 falló
+    // todos los días con la fila en 'ok' y nadie lo vio.
+    estado: fallos.length > 0 || volcado?.error ? 'error' : filas.length === 0 ? 'vacio' : 'ok',
     n_leidos: docs?.length || 0,
     n_escritos: guardadas,
     duracion_ms: ms,
