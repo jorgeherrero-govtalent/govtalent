@@ -21,13 +21,11 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
+import { leerDatosAbiertos } from '@/lib/congresoDatosAbiertos';
 import { LEGISLATURA, CODIGO_DATOS_ABIERTOS } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
-
-const BASE = 'https://www.congreso.es';
-const PORTAL = `${BASE}/es/opendata/iniciativas`;
 
 // Legislaturas disueltas y fecha de la disolución (BOE). Todo lo que siga
 // en tramitación en ellas se da por caducado.
@@ -40,13 +38,6 @@ const DISOLUCIONES = {
 // las proposiciones de las comunidades autónomas y las de iniciativa popular.
 const NO_CADUCAN = /Comunidades y Ciudades Autónomas|popular/i;
 
-// Sin cabeceras de navegador el portal responde 403.
-const HEADERS = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-  Accept: 'text/html,application/json,*/*',
-};
-
 function admin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -56,27 +47,6 @@ function admin() {
       fetch: (url, options = {}) => fetch(url, { ...options, cache: 'no-store' }),
     },
   });
-}
-
-async function pedir(url) {
-  const res = await fetch(url, { headers: HEADERS, cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status} en ${url}`);
-  return res;
-}
-
-/**
- * Localiza el fichero JSON más reciente de un conjunto.
- * El nombre lleva marca de tiempo (ProyectosDeLey__20260814050037.json),
- * así que se busca por prefijo y se toma el mayor.
- */
-async function urlDelFichero(prefijo) {
-  const res = await pedir(PORTAL);
-  const html = await res.text();
-  const re = new RegExp(`/webpublica/opendata/iniciativas/${prefijo}__\\d+\\.json`, 'g');
-  const encontrados = [...new Set(html.match(re) || [])];
-  if (encontrados.length === 0) throw new Error(`No se encontró el fichero ${prefijo} en el portal`);
-  // El mayor por orden alfabético es el de marca de tiempo más alta.
-  return `${BASE}${encontrados.sort().reverse()[0]}`;
 }
 
 function slugify(t) {
@@ -349,10 +319,10 @@ async function handler(request) {
     const gruposFilas = [];
     informe.conjuntos = {};
 
+    const descargas = await leerDatosAbiertos('iniciativas', conjuntos.map((c) => c.prefijo));
+
     for (const c of conjuntos) {
-      const url = await urlDelFichero(c.prefijo);
-      const res = await pedir(url);
-      const datos = await res.json();
+      const { fichero, datos } = descargas[c.prefijo];
 
       // Salvaguarda del sync de diputados: si vienen muchos menos
       // registros de lo esperado, la fuente ha fallado y es mejor no
@@ -362,7 +332,7 @@ async function handler(request) {
           `${c.prefijo} trajo ${Array.isArray(datos) ? datos.length : 0} registros, menos del mínimo ${c.minimo} — no se continúa`
         );
       }
-      informe.conjuntos[c.prefijo] = { url: url.split('/').pop(), registros: datos.length };
+      informe.conjuntos[c.prefijo] = { url: fichero, registros: datos.length };
 
       for (const row of datos) {
         const t = transformar(row, c.kind);
