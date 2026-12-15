@@ -58,6 +58,7 @@ import { textoDeDocx, extractoTramitacion, trocearExtracto } from '@/lib/textoDo
 import { urlsDocx } from '@/lib/ccaa/madrid';
 import { eventosDeSeguimiento, eventosDiferidos, avisarSeguimientos, recordatoriosSeguimiento } from '@/lib/ccaa/eventos';
 import { sincronizarPlazos, RECORDATORIOS_ACTIVOS } from '@/lib/ccaa/plazos';
+import { fallosDe } from '@/lib/fallosParciales';
 import { huellaTramite } from '@/lib/ccaa/huella';
 import { clasificarSectores } from '@/lib/ccaa/sectores';
 import { hayAlarmasDeLeyes } from '@/lib/ccaa/tramitesAlarmas';
@@ -289,7 +290,7 @@ async function handler(request) {
     }
   }
 
-  return Response.json({ ok: true, dry, ms: Date.now() - t0, ...salida });
+  return Response.json({ ok: true, ...fallosDe(salida.lectura), dry, ms: Date.now() - t0, ...salida });
 }
 
 // Qué boletines merece la pena leer con IA: los de expedientes abiertos

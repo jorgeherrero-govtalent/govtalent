@@ -23,11 +23,13 @@
 //   ?key=<DEBUG_KEY>&dry=1        prueba sin escribir
 //   ?key=<DEBUG_KEY>&pagina=120   retomar desde una página
 //   ?key=<DEBUG_KEY>              carga real
+//   ?key=<DEBUG_KEY>&forzar=1     salta la pausa por bloqueo del Congreso
 // =====================================================================
 
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
+import { congresoEnPausa, AVISO_BLOQUEO } from '@/lib/legislatura';
 import { TIPOS_ACTIVIDAD, sincronizarActividad } from '@/lib/congresoActividad';
 
 export const dynamic = 'force-dynamic';
@@ -73,6 +75,10 @@ async function handler(request, context) {
       { status: 404 }
     );
   }
+
+  // Congreso bloqueado (lib/legislatura.js): no se le llama. Los crones
+  // pasan por aquí y no por la ruta sin tipo, que sí tenía la pausa.
+  if (congresoEnPausa(request)) return NextResponse.json({ ok: true, pausado: AVISO_BLOQUEO });
 
   const informe = await sincronizarActividad({
     supabase: admin(),

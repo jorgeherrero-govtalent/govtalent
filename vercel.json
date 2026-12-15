@@ -34,7 +34,7 @@
     },
     {
       "path": "/api/sync/parlamento-procedimientos/eventos",
-      "schedule": "20 9 * * *"
+      "schedule": "20 3,9,15,21 * * *"
     },
     {
       "path": "/api/sync/congreso-iniciativas",

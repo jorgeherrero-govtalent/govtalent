@@ -85,7 +85,10 @@ function escapar(t) {
 
 function fila(r, malo) {
   const color = malo ? '#c2534e' : '#1d6f5c';
-  const detalle = r.detalle ? `<div style="color:#8a867e;font-size:11.5px;margin-top:4px;word-break:break-word;">${escapar(String(r.detalle).slice(0, 400))}</div>` : '';
+  // Con fuentes caídas se dice cuáles y por qué, en vez del informe en bruto.
+  const caidas = Object.entries(r.fuentes_caidas || {}).map(([f, motivo]) => `${f}: ${motivo}`).join(', ');
+  const texto = caidas || r.detalle;
+  const detalle = texto ? `<div style="color:#8a867e;font-size:11.5px;margin-top:4px;word-break:break-word;">${escapar(String(texto).slice(0, 400))}</div>` : '';
   return `
     <tr>
       <td style="padding:12px 0;border-bottom:1px solid #f2f0ec;">
@@ -163,7 +166,10 @@ async function handler(request) {
   informe.n_leidos = estado.rutas.length;
   informe.al_dia = estado.resumen.al_dia;
   informe.con_problema = problemas.length;
-  informe.rutas_con_problema = problemas.map((r) => `${r.ruta} (${r.veredicto})`);
+  informe.rutas_con_problema = problemas.map((r) => {
+    const caidas = Object.keys(r.fuentes_caidas || {});
+    return `${r.ruta} (${r.veredicto}${r.veredicto === 'parcial' ? `: ${caidas.join(', ')}` : ''})`;
+  });
   informe.es_lunes = esLunes;
 
   // Sin registro no se avisa de nada: significa que la tabla está vacía
