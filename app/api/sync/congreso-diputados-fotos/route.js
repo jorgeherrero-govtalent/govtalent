@@ -24,6 +24,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
+import { pedirCongreso } from '@/lib/congresoWeb';
 import { LEGISLATURA as LEG } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
@@ -73,12 +74,10 @@ async function descargar(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, {
+    const res = await pedirCongreso(url, {
       signal: controller.signal,
       headers: {
         Accept: 'image/*',
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
       },
       cache: 'no-store',
     });

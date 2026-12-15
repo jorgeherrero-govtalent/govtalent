@@ -51,6 +51,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
+import { pedirCongreso } from '@/lib/congresoWeb';
 import { LEGISLATURA, AVISO_DISOLUCION, congresoEnPausa, AVISO_BLOQUEO } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
@@ -66,10 +67,8 @@ const RECURSO =
   `${BUSQUEDA}?p_p_id=diputadomodule&p_p_lifecycle=2&p_p_state=normal` +
   `&p_p_mode=view&p_p_resource_id=searchDiputados&p_p_cacheability=cacheLevelPage`;
 
-// Sin cabeceras de navegador el portal responde 403.
+// La identificación (GovTalentBot) la pone lib/congresoWeb.js.
 const HEADERS = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
   Accept: 'text/html,application/json,*/*',
   'Accept-Language': 'es-ES,es;q=0.9',
 };
@@ -122,7 +121,7 @@ function cuerpoBusqueda(grupo) {
 }
 
 async function pedirListado(grupo) {
-  const res = await fetch(RECURSO, {
+  const res = await pedirCongreso(RECURSO, {
     method: 'POST',
     headers: {
       ...HEADERS,
@@ -218,7 +217,7 @@ function parsearFicha(html) {
 
 async function pedirFicha(cod) {
   try {
-    const res = await fetch(urlFicha(cod), { headers: HEADERS, cache: 'no-store' });
+    const res = await pedirCongreso(urlFicha(cod), { headers: HEADERS, cache: 'no-store' });
     if (!res.ok) return { cod, ok: false, motivo: `HTTP ${res.status}` };
     return { cod, ok: true, ...parsearFicha(await res.text()) };
   } catch (e) {
