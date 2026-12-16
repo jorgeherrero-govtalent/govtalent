@@ -8,7 +8,7 @@ import { toast } from '@/lib/toast';
 import BackLink from '@/components/BackLink';
 import FollowButton from '@/components/FollowButton';
 import { groupColor, grupoCorto, colorSigla, nombreSigla } from '@/lib/grupos';
-import { LEGISLATURA } from '@/lib/legislatura';
+import { LEGISLATURA, legislaturaDeClave, numeroOficial } from '@/lib/legislatura';
 
 /**
  * Ficha de una proposición no de ley o comparecencia.
@@ -147,7 +147,7 @@ export default function ActividadDetailPage() {
 
   // El expediente oficial: "161/001204" -> num=161001204 en el buscador,
   // en la legislatura de la iniciativa (las de la XV siguen en la XV).
-  const urlOficial = `https://www.congreso.es/busqueda-de-iniciativas?p_p_id=iniciativas&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_iniciativas_mode=mostrarDetalle&_iniciativas_legislatura=${item.legislature_code || LEGISLATURA.romana}&_iniciativas_id=${item.num_expediente}`;
+  const urlOficial = `https://www.congreso.es/busqueda-de-iniciativas?p_p_id=iniciativas&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_iniciativas_mode=mostrarDetalle&_iniciativas_legislatura=${item.legislature_code || LEGISLATURA.romana}&_iniciativas_id=${numeroOficial(item.num_expediente)}`;
 
   const portavoces = comision?.portavoces || [];
 
@@ -165,7 +165,7 @@ export default function ActividadDetailPage() {
             Actividad parlamentaria
           </Link>
           {' › '}
-          <span style={{ color: '#666' }}>{item.num_expediente}</span>
+          <span style={{ color: '#666' }}>{numeroOficial(item.num_expediente)}, {legislaturaDeClave(item.num_expediente)} Legislatura</span>
         </span>
       </div>
 
@@ -204,7 +204,7 @@ export default function ActividadDetailPage() {
           </div>
           <div>
             <div style={{ fontSize: 10, color: '#999', marginBottom: 3 }}>Expediente</div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>{item.num_expediente}</div>
+            <div style={{ fontSize: 13, fontWeight: 600 }}>{numeroOficial(item.num_expediente)}</div>
           </div>
           <div>
             <div style={{ fontSize: 10, color: '#999', marginBottom: 3 }}>Presentada</div>

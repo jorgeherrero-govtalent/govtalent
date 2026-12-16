@@ -52,7 +52,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
 import { pedirCongreso } from '@/lib/congresoWeb';
-import { LEGISLATURA, AVISO_DISOLUCION, congresoEnPausa, AVISO_BLOQUEO } from '@/lib/legislatura';
+import { LEGISLATURA, AVISO_DISOLUCION, congresoEnPausa, AVISO_BLOQUEO, gruposVigentes, idLegislaturaVigente } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -155,10 +155,7 @@ async function pedirTodos(supabase, informe) {
   informe.estrategia = 'por grupos';
   informe.directo_devolvio = directo.length;
 
-  const { data: grupos, error: errorGrupos } = await supabase
-    .from('parliamentary_groups')
-    .select('name');
-  if (errorGrupos) throw new Error(`No se pudieron leer los grupos: ${errorGrupos.message}`);
+  const grupos = await gruposVigentes(supabase, 'name');
   const porCodigo = new Map(directo.map((d) => [d.codParlamentario, d]));
   for (const g of grupos || []) {
     try {
@@ -300,12 +297,19 @@ async function handler(request) {
     // PASO 1: código parlamentario y foto
     // =================================================================
     if (paso === 'codigos') {
+      // Solo se reparten códigos entre diputados de la legislatura vigente:
+      // si la Fase 1 aún no la ha cargado, los nuevos códigos acabarían en
+      // las fichas de la anterior.
+      const legislaturaId = await idLegislaturaVigente(supabase);
+      if (!legislaturaId) throw new Error(`Aún no están cargados los diputados de la ${LEGISLATURA.romana}: primero /api/sync/instituciones`);
+
       const listado = await pedirTodos(supabase, informe);
       informe.n_leidos = listado.length;
 
       const { data: diputados, error: errorDiputados } = await supabase
         .from('deputies')
-        .select('id, full_name')
+        .select('id, full_name, cod_parlamentario, photo_url, photo_source_url')
+        .eq('legislature_id', legislaturaId)
         .eq('active', true);
       if (errorDiputados) throw new Error(`No se pudieron leer los diputados: ${errorDiputados.message}`);
 
@@ -318,10 +322,15 @@ async function handler(request) {
           sinCasar.push(r.apellidosNombre);
           continue;
         }
+        const cod = String(r.codParlamentario);
+        const foto = urlFoto(cod);
+        // La foto de congreso.es es el origen; /congreso-diputados-fotos la
+        // copia a nuestro almacén. Solo se vuelve a pedir si cambia.
+        const yaCopiada = d.photo_source_url === foto && d.photo_url && !d.photo_url.startsWith(BASE);
         filas.push({
           id: d.id,
-          cod_parlamentario: String(r.codParlamentario),
-          photo_url: urlFoto(r.codParlamentario),
+          cod_parlamentario: cod,
+          ...(yaCopiada ? {} : { photo_url: foto, photo_source_url: foto }),
         });
       }
 
@@ -376,7 +385,7 @@ async function handler(request) {
 
     const { data: pendientes, error: errorPendientes } = await supabase
       .from('deputies')
-      .select('id, cod_parlamentario, full_name')
+      .select('id, cod_parlamentario, full_name, photo_source_url')
       .eq('active', true)
       .not('cod_parlamentario', 'is', null)
       .is('email', null)
@@ -414,7 +423,10 @@ async function handler(request) {
         // La ficha manda sobre el patrón: si la imagen no está donde la
         // esperábamos, se corrige; si no hay ninguna, se deja lo que ya
         // tuviera en vez de apuntar a un enlace roto.
-        if (r.photo_url) campos.photo_url = r.photo_url;
+        if (r.photo_url && r.photo_url !== d.photo_source_url) {
+          campos.photo_url = r.photo_url;
+          campos.photo_source_url = r.photo_url;
+        }
         // Ni correo ni foto es raro: puede ser que cambiara el marcado.
         if (!r.email && !r.photo_url) sinNada.push(d.full_name);
         filas.push(campos);

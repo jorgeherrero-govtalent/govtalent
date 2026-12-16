@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import { groupColor } from '@/lib/grupos';
 import LogoGrupo from '@/components/LogoGrupo';
 import PestanasCongreso from '@/components/PestanasCongreso';
+import { LEGISLATURA } from '@/lib/legislatura';
 
 export default function GroupsDirectoryPage() {
   const supabase = createClient();
@@ -81,7 +82,7 @@ export default function GroupsDirectoryPage() {
         <div className="card">
           <div className="empty-state">
             <i className="ti ti-flag-off"></i>
-            No hay grupos que coincidan con la búsqueda.
+            {groups.length ? 'No hay grupos que coincidan con la búsqueda.' : `Los grupos de la ${LEGISLATURA.romana} Legislatura todavía no se han constituido.`}
           </div>
         </div>
       ) : (

@@ -28,6 +28,7 @@ export function pedirDiputacionPermanente() {
       .from('es_committee_people')
       .select('deputy_id')
       .eq('committee_name', 'Diputación Permanente')
+      .eq('legislature_code', LEGISLATURA.romana)
       .not('deputy_id', 'is', null)
       .then(({ data }) => new Set((data || []).map((x) => x.deputy_id)))
       .catch(() => new Set());

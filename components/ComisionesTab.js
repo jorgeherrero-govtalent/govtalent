@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { colorSigla, nombreSigla } from '@/lib/grupos';
 import MultiSelectFilter from '@/components/MultiSelectFilter';
+import { LEGISLATURA } from '@/lib/legislatura';
 
 /**
  * Comisiones del Congreso.
@@ -81,6 +82,7 @@ export default function ComisionesTab() {
     supabase
       .from('es_committees_directory')
       .select('*')
+      .eq('vigente', true)
       .order('n_members', { ascending: false })
       .then(({ data }) => setItems(data || []));
   }, []);
@@ -172,7 +174,9 @@ export default function ComisionesTab() {
         <div className="card">
           <div className="empty-state">
             <i className="ti ti-users-off"></i>
-            No hay comisiones con estos filtros.
+            {(items || []).some((c) => c.kind !== 'gobierno')
+              ? 'No hay comisiones con estos filtros.'
+              : `Las comisiones de la ${LEGISLATURA.romana} Legislatura todavía no se han constituido.`}
           </div>
         </div>
       ) : (

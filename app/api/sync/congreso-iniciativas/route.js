@@ -22,7 +22,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
 import { leerDatosAbiertos } from '@/lib/congresoDatosAbiertos';
-import { LEGISLATURA, CODIGO_DATOS_ABIERTOS } from '@/lib/legislatura';
+import { LEGISLATURA, CODIGO_DATOS_ABIERTOS, claveExpediente, gruposVigentes, numeroLegislatura } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -209,6 +209,7 @@ function normalizar(n) {
 function transformar(row, kind) {
   const num = String(row.NUMEXPEDIENTE || '').trim();
   if (!num) return null;
+  const clave = claveExpediente(num);
 
   // SITUACIONACTUAL no dice la fase, dice DÓNDE está el expediente:
   // "Comisión de Hacienda \nEnmiendas". La primera línea es el órgano y
@@ -236,9 +237,9 @@ function transformar(row, kind) {
 
   return {
     fila: {
-      num_expediente: num,
+      num_expediente: clave,
       legislature_code: row.LEGISLATURA || null,
-      slug: `${slugify(row.OBJETO)}-${num.replace(/\//g, '-')}`,
+      slug: `${slugify(row.OBJETO)}-${clave.toLowerCase().replace(/[/:]/g, '-')}`,
       kind,
       tipo: row.TIPO || null,
       objeto: String(row.OBJETO || '').replace(/\s*\n\s*/g, ' ').trim(),
@@ -266,7 +267,7 @@ function transformar(row, kind) {
       raw: row,
       synced_at: new Date().toISOString(),
     },
-    etapas: parsearTramitacion(row.TRAMITACIONSEGUIDA).map((e) => ({ ...e, num_expediente: num })),
+    etapas: parsearTramitacion(row.TRAMITACIONSEGUIDA).map((e) => ({ ...e, num_expediente: clave })),
     ponentes: parsearPonentes(row.PONENTES),
     autor: parsearAutor(row.AUTOR),
   };
@@ -309,8 +310,8 @@ async function handler(request) {
   try {
     // --- Descarga ------------------------------------------------------
     const conjuntos = [
-      { prefijo: 'ProyectosDeLey', kind: 'proyecto', minimo: 50 },
-      { prefijo: 'ProposicionesDeLey', kind: 'proposicion', minimo: 200 },
+      { prefijo: 'ProyectosDeLey', kind: 'proyecto' },
+      { prefijo: 'ProposicionesDeLey', kind: 'proposicion' },
     ];
 
     const filas = [];
@@ -324,24 +325,33 @@ async function handler(request) {
     for (const c of conjuntos) {
       const { fichero, datos } = descargas[c.prefijo];
 
-      // Los expedientes se numeran desde 1 en cada legislatura y la tabla
-      // usa el número como clave: guardar los de otra pisaría los que hay.
-      const otra = Array.isArray(datos) && datos.find((x) => x.LEGISLATURA && x.LEGISLATURA !== CODIGO_DATOS_ABIERTOS);
-      if (otra) {
-        throw new Error(`El Congreso ya publica ${otra.LEGISLATURA} y GovTalent sigue en ${CODIGO_DATOS_ABIERTOS}: no se guarda para no pisar expedientes`);
-      }
+      if (!Array.isArray(datos)) throw new Error(`${c.prefijo} no trae una lista — no se continúa`);
 
-      // Salvaguarda del sync de diputados: si vienen muchos menos
-      // registros de lo esperado, la fuente ha fallado y es mejor no
-      // tocar nada que machacar datos buenos con una descarga parcial.
-      if (!Array.isArray(datos) || datos.length < c.minimo) {
-        throw new Error(
-          `${c.prefijo} trajo ${Array.isArray(datos) ? datos.length : 0} registros, menos del mínimo ${c.minimo} — no se continúa`
-        );
+      // Solo se guarda la legislatura vigente: cada fila lleva en la clave
+      // la suya. Si el Congreso publica una posterior, falta cambiar
+      // lib/legislatura.js; si aún publica la anterior, no hay nada nuevo.
+      const nueva = datos.find((x) => numeroLegislatura(x.LEGISLATURA) > Number(LEGISLATURA.numero));
+      if (nueva) {
+        throw new Error(`El Congreso ya publica ${nueva.LEGISLATURA} y GovTalent sigue en ${CODIGO_DATOS_ABIERTOS}: falta cambiar lib/legislatura.js`);
       }
-      informe.conjuntos[c.prefijo] = { url: fichero, registros: datos.length };
+      const vigentes = datos.filter((x) => x.LEGISLATURA === CODIGO_DATOS_ABIERTOS);
 
-      for (const row of datos) {
+      // Salvaguarda: si vienen muchos menos registros de los que ya hay
+      // de esta legislatura, la fuente ha fallado y es mejor no tocar
+      // nada. Se compara con lo guardado y no con una cifra fija porque
+      // una legislatura empieza con cero leyes.
+      const { count: guardados, error: errorCuenta } = await supabase
+        .from('es_initiatives')
+        .select('num_expediente', { count: 'exact', head: true })
+        .eq('kind', c.kind)
+        .eq('legislature_code', CODIGO_DATOS_ABIERTOS);
+      if (errorCuenta) throw new Error(`No se pudo contar lo guardado: ${errorCuenta.message}`);
+      if (vigentes.length < (guardados || 0) * 0.9) {
+        throw new Error(`${c.prefijo} trajo ${vigentes.length} registros y hay ${guardados} guardados — no se continúa`);
+      }
+      informe.conjuntos[c.prefijo] = { url: fichero, registros: vigentes.length, ...(vigentes.length < datos.length ? { de_otra_legislatura: datos.length - vigentes.length } : {}) };
+
+      for (const row of vigentes) {
         const t = transformar(row, c.kind);
         if (!t) continue;
         filas.push(t.fila);
@@ -372,8 +382,8 @@ async function handler(request) {
       }
     }
 
-    const { data: grupos } = await supabase.from('parliamentary_groups').select('id, name');
-    const porGrupo = new Map((grupos || []).map((g) => [normalizar(g.name), g.id]));
+    const grupos = await gruposVigentes(supabase, 'id, name');
+    const porGrupo = new Map(grupos.map((g) => [normalizar(g.name), g.id]));
     let gruposEnlazados = 0;
     for (const g of gruposFilas) {
       const id = porGrupo.get(normalizar(g.grupo));

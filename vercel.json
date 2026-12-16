@@ -62,7 +62,7 @@
     },
     {
       "path": "/api/sync/congreso-comisiones",
-      "schedule": "0 2 * * *"
+      "schedule": "30 5 * * *"
     },
     {
       "path": "/api/sync/detectar-cambios",

@@ -181,6 +181,7 @@ export default function OrganosGobiernoTab() {
       .from('es_committees_directory')
       .select('id, suborgano_id, name, slug, n_members, fecha_constitucion')
       .eq('kind', 'gobierno')
+      .eq('vigente', true)
       .order('n_members', { ascending: true });
 
     const lista = orgs || [];
