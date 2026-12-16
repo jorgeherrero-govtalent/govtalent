@@ -134,6 +134,8 @@ const TIPOS = {
   // pedir n_asuntos hacía fallar este bloque entero.)
   comision: {
     tabla: 'es_committees_directory',
+    // Las archivadas comparten slug con las vigentes.
+    filtro: (q) => q.eq('vigente', true),
     id: 'slug',
     etiqueta: (r) => r.name,
     columnas: 'slug, name, presidente, n_portavoces, n_members',
@@ -260,9 +262,8 @@ async function handler(request) {
       let filas = [];
       let fallo = null;
       while (true) {
-        const { data, error } = await supabase
-          .from(t.tabla)
-          .select(t.columnas)
+        const base = supabase.from(t.tabla).select(t.columnas);
+        const { data, error } = await (t.filtro ? t.filtro(base) : base)
           .order(t.id, { ascending: true })
           .range(desde, desde + LOTE - 1);
         // Un error aquí tiene que verse: una columna mal escrita hacía

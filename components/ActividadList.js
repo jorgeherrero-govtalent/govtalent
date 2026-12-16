@@ -10,6 +10,7 @@ import MultiSelectFilter from '@/components/MultiSelectFilter';
 import UpgradeModal from '@/components/UpgradeModal';
 import usePlanPro from '@/lib/usePlanPro';
 import { groupColor, grupoCorto } from '@/lib/grupos';
+import { legislaturaDeClave, numeroOficial } from '@/lib/legislatura';
 
 /**
  * Listado de proposiciones no de ley y comparecencias.
@@ -233,7 +234,7 @@ export default function ActividadList({ kind }) {
                   >
                     {subtipoCorto(i.kind_label, i.kind)}
                   </span>
-                  <span style={{ fontSize: 10, color: '#999' }}>{i.num_expediente}</span>
+                  <span style={{ fontSize: 10, color: '#999' }}>{numeroOficial(i.num_expediente)}, {legislaturaDeClave(i.num_expediente)}</span>
                 </div>
 
                 <div

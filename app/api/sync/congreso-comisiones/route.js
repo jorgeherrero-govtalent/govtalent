@@ -20,7 +20,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { conRegistro } from '@/lib/syncLog';
 import { pedirCongreso } from '@/lib/congresoWeb';
-import { LEGISLATURA, AVISO_DISOLUCION, congresoEnPausa, AVISO_BLOQUEO } from '@/lib/legislatura';
+import { LEGISLATURA, AVISO_DISOLUCION, congresoEnPausa, AVISO_BLOQUEO, idLegislaturaVigente } from '@/lib/legislatura';
 
 export const dynamic = 'force-dynamic';
 // Unas 150 peticiones, de una en una y una por segundo: 3-4 minutos.
@@ -448,7 +448,14 @@ async function handler(request) {
       // Disueltas las Cortes no hay comisiones: se conservan las cargadas.
       return NextResponse.json({ ...informe, pausado: AVISO_DISOLUCION });
     }
+    // Al empezar una legislatura las comisiones tardan semanas en
+    // constituirse: mientras no haya ninguna guardada, no es un fallo.
     if (encontradas.length === 0) {
+      const { count: guardadas } = await supabase
+        .from('es_committees')
+        .select('id', { count: 'exact', head: true })
+        .eq('legislature_code', LEGISLATURA.romana);
+      if (guardadas === 0) return NextResponse.json({ ...informe, nota: `Todavía no hay comisiones de la ${LEGISLATURA.romana}` });
       return NextResponse.json({ ...informe, error: 'No se encontró ninguna comisión en el rango' }, { status: 502 });
     }
 
@@ -529,11 +536,13 @@ async function handler(request) {
     );
     const idPorSuborgano = new Map((wCom.filas || []).map((c) => [c.suborgano_id, c.id]));
 
-    // Enlace con el directorio de diputados y con los grupos.
-    const { data: diputados } = await supabase
-      .from('deputies')
-      .select('id, full_name, cod_parlamentario')
-      .eq('active', true);
+    // Enlace con el directorio de diputados. Solo con los de la vigente:
+    // los códigos se reasignan, y con los de la anterior se enlazaría a
+    // otra persona.
+    const legislaturaId = await idLegislaturaVigente(supabase);
+    const { data: diputados } = legislaturaId
+      ? await supabase.from('deputies').select('id, full_name, cod_parlamentario').eq('legislature_id', legislaturaId).eq('active', true)
+      : { data: [] };
     // Se cruza primero por código oficial y solo se cae al nombre si
     // falta: el código es inequívoco y el nombre puede tener variantes.
     const porCodigo = new Map(

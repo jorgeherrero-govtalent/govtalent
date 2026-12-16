@@ -39,12 +39,12 @@ async function handler(request) {
     .single();
 
   try {
-    const stats = await syncDeputiesFase1();
+    const { legislatura_estrenada, ...stats } = await syncDeputiesFase1();
     await supabase
       .from('institutional_sync_runs')
       .update({ status: 'success', finished_at: new Date().toISOString(), ...stats })
       .eq('id', run.id);
-    return NextResponse.json({ ok: true, ...stats });
+    return NextResponse.json({ ok: true, ...stats, ...(legislatura_estrenada ? { legislatura_estrenada } : {}) });
   } catch (error) {
     await supabase
       .from('institutional_sync_runs')

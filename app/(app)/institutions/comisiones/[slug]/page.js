@@ -138,6 +138,10 @@ export default function ComisionDetailPage() {
         .from('es_committees_directory')
         .select('*')
         .eq('slug', slug)
+        // El nombre se repite entre legislaturas: la vigente o, si aún no se
+        // ha constituido, la última que hubo.
+        .order('vigente', { ascending: false })
+        .order('id', { ascending: false })
         .limit(1)
         .maybeSingle();
 
@@ -231,6 +235,7 @@ export default function ComisionDetailPage() {
         <div style={{ fontSize: 11.5, color: '#666', marginTop: 5 }}>
           {[
             TIPOS[comision.kind] || comision.kind,
+            comision.vigente === false ? `${comision.legislature_code} Legislatura, ya concluida` : null,
             `${comision.n_members} miembros`,
             comision.fecha_constitucion ? `constituida el ${fechaCorta(comision.fecha_constitucion)}` : null,
           ]

@@ -9,6 +9,7 @@ import BackLink from '@/components/BackLink';
 import PanelBloqueado, { FILAS_CONGRESO } from '@/components/PanelBloqueado';
 import FollowButton from '@/components/FollowButton';
 import { groupColor, grupoCorto, colorSigla, nombreSigla } from '@/lib/grupos';
+import { legislaturaDeClave, numeroOficial } from '@/lib/legislatura';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -265,7 +266,7 @@ export default function CongresoDetailPage() {
             Congreso
           </Link>
           {' › '}
-          <span style={{ color: '#666' }}>{item.num_expediente}</span>
+          <span style={{ color: '#666' }}>{numeroOficial(item.num_expediente)}, {legislaturaDeClave(item.num_expediente)} Legislatura</span>
         </span>
       </div>
 

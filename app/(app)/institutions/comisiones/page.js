@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import ComisionesTab from '@/components/ComisionesTab';
 import PestanasCongreso from '@/components/PestanasCongreso';
+import { LEGISLATURA } from '@/lib/legislatura';
 
 /**
  * Comisiones del Congreso.
@@ -21,7 +22,7 @@ export default function ComisionesPage() {
       supabase.from('deputies').select('id', { count: 'exact', head: true }).eq('active', true),
       supabase.from('parliamentary_groups').select('id', { count: 'exact', head: true }).eq('active', true),
       // Sin los de gobierno: el titular debe decir lo mismo que muestra la lista.
-      supabase.from('es_committees').select('id', { count: 'exact', head: true }).neq('kind', 'gobierno'),
+      supabase.from('es_committees').select('id', { count: 'exact', head: true }).eq('legislature_code', LEGISLATURA.romana).neq('kind', 'gobierno'),
     ]).then(([d, g, c]) =>
       setCifras({ diputados: d.count ?? null, grupos: g.count ?? null, comisiones: c.count ?? null })
     );

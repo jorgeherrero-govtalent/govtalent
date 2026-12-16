@@ -11,6 +11,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import usePlanPro from '@/lib/usePlanPro';
 import PestanasCongreso from '@/components/PestanasCongreso';
 import { DISUELTA, useDiputacionPermanente, EstadoDiputado } from '@/components/EstadoLegislatura';
+import { LEGISLATURA } from '@/lib/legislatura';
 
 // Color por grupo. Con 9 grupos la sigla sola no basta para reconocerlos
 // de un vistazo; el cuadrito de color sí. Mismo criterio que en el
@@ -266,6 +267,7 @@ function DeputiesDirectoryInner() {
       const { data, error } = await supabase
         .from('es_committee_people')
         .select('deputy_id, committee_name, cargo_norm')
+        .eq('legislature_code', LEGISLATURA.romana)
         .not('deputy_id', 'is', null)
         .range(desde, desde + TAM - 1);
       if (error || !data?.length) break;
