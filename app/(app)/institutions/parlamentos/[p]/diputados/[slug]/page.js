@@ -481,7 +481,7 @@ export default function DiputadoAutonomicoPage() {
         <i className="ti ti-shield-check" style={{ fontSize: 13 }}></i>
         Última actualización: {fechaCorta(d.ficha_leida_at || d.fuente_fecha) || '—'}.{' '}
         {d.url_ficha && (
-          <a href={d.url_ficha.replace('ctyp.asambleamadrid.es/es/web/guest', 'www.asambleamadrid.es')} target="_blank" rel="noreferrer" style={{ color: '#1d6f5c' }}>
+          <a href={d.url_ficha} target="_blank" rel="noreferrer" style={{ color: '#1d6f5c' }}>
             Ver su ficha oficial ↗
           </a>
         )}
