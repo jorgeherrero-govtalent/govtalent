@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 import { toast } from '@/lib/toast';
 import BackLink from '@/components/BackLink';
 import FollowButton from '@/components/FollowButton';
+import { TarjetaVotaciones } from '@/components/VotacionesCongreso';
 import { groupColor, grupoCorto, colorSigla, nombreSigla } from '@/lib/grupos';
 import { LEGISLATURA, legislaturaDeClave, numeroOficial } from '@/lib/legislatura';
 
@@ -218,6 +219,8 @@ export default function ActividadDetailPage() {
           </div>
         )}
       </div>
+
+      <TarjetaVotaciones numExpediente={item.num_expediente} estilo={{ ...CARD, marginBottom: 12 }} />
 
       {(item.autores || []).length > 0 && (
         <div style={{ ...CARD, marginBottom: 12 }}>

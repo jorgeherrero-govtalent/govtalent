@@ -13,6 +13,7 @@ import BackLink from '@/components/BackLink';
 import PanelBloqueado, { FILAS_COLEGAS } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
 import FollowButton from '@/components/FollowButton';
+import VotacionesDiputado from '@/components/VotacionesDiputado';
 
 // El Resumen lleva lo que más se consulta —contacto, portavocías y
 // ponencias— y las otras dos el detalle completo.
@@ -23,6 +24,7 @@ import FollowButton from '@/components/FollowButton';
 // miran.
 const TABS = [
   { id: 'resumen', label: 'Resumen' },
+  { id: 'votaciones', label: 'Votaciones' },
   { id: 'comisiones', label: 'Comisiones' },
   { id: 'biografia', label: 'Biografía' },
 ];
@@ -685,6 +687,8 @@ export default function DeputyProfilePage() {
           )}
         </div>
       )}
+
+      {tab === 'votaciones' && <VotacionesDiputado deputyId={deputy.id} />}
 
       {tab === 'comisiones' && (
         <div className="card" style={{ padding: 18 }}>
