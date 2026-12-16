@@ -10,7 +10,7 @@ import MultiSelectFilter from '@/components/MultiSelectFilter';
 import UpgradeModal from '@/components/UpgradeModal';
 import usePlanPro from '@/lib/usePlanPro';
 import { groupColor, grupoCorto } from '@/lib/grupos';
-import { legislaturaDeClave, numeroOficial } from '@/lib/legislatura';
+import { LEGISLATURA, legislaturaDeClave, numeroOficial } from '@/lib/legislatura';
 
 /**
  * Listado de proposiciones no de ley y comparecencias.
@@ -190,7 +190,25 @@ export default function ActividadList({ kind }) {
         <div className="card">
           <div className="empty-state">
             <i className="ti ti-file-off"></i>
-            No hay resultados con estos filtros.
+            {/* Con las Cortes disueltas no queda ninguna en trámite, que es el
+                filtro de entrada: sin explicarlo parecía que no cargaba. Al
+                empezar la nueva legislatura deja de salir solo. */}
+            {soloVivas && LEGISLATURA.disuelta && items.length > 0 && items.every((i) => i.is_closed) ? (
+              <>
+                No hay {kind === 'pnl' ? 'proposiciones no de ley' : 'comparecencias'} en trámite: las Cortes están disueltas desde el{' '}
+                {LEGISLATURA.disuelta.split('-').reverse().join('/')}.
+                <br />
+                <button
+                  type="button"
+                  onClick={() => setSoloVivas(false)}
+                  style={{ font: 'inherit', border: 'none', background: 'none', padding: 0, marginTop: 8, color: '#1a1a18', textDecoration: 'underline', cursor: 'pointer' }}
+                >
+                  Ver las {items.length.toLocaleString('es-ES', { useGrouping: 'always' })} de la {LEGISLATURA.romana} Legislatura
+                </button>
+              </>
+            ) : (
+              'No hay resultados con estos filtros.'
+            )}
           </div>
         </div>
       ) : (
