@@ -4,7 +4,7 @@
 //
 // Diputados, grupos, comisiones y cargos (sql/91). De momento, la
 // Asamblea de Madrid (lib/ccaa/composicion/madrid.js), leída de
-// ctyp.asambleamadrid.es/es/web/guest/… como GovTalentBot:
+// www.asambleamadrid.es como GovTalentBot:
 //
 //   1. listado , página de grupos (logo, escaños, constitución) y las 7
 //                 páginas del listado de diputados (id, nombre, grupo,
@@ -57,7 +57,7 @@ const FIN_MS = 260000;
 // con 260 s no terminan y la lectura incompleta no se guarda.
 const FIN_MS_CATALUNA = 520000;
 const DIAS_FICHA = 6;
-const CSV_OCUPACIONES = 'https://ctyp.asambleamadrid.es/static/doc/opendata/SGP_ADMIN.OPENDATA_OCUPACIONES_ASAMBLEA.csv';
+const CSV_OCUPACIONES = 'https://www.asambleamadrid.es/static/doc/opendata/SGP_ADMIN.OPENDATA_OCUPACIONES_ASAMBLEA.csv';
 
 function admin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -147,7 +147,7 @@ async function handler(request) {
 // ---------------------------------------------------------------------
 async function pasoListado(db, web, { dry, tiempo }) {
   const ahora = new Date().toISOString();
-  const gruposWeb = madrid.leerGrupos(await web.texto(`${madrid.GUEST}/composicion/grupos-parlamentarios`));
+  const gruposWeb = madrid.leerGrupos(await web.texto(`${madrid.ORIGEN}/composicion/grupos-parlamentarios`));
   const { total, diputados } = await madrid.leerListado(web, { tiempoAgotado: tiempo });
   if (!diputados.length) throw new Error('El listado de diputados ha salido vacío');
   if (total && diputados.length < total * 0.9) throw new Error(`Listado incompleto: ${diputados.length} de ${total}`);

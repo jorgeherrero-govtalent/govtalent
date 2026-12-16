@@ -133,27 +133,27 @@ const FUENTES = {
     ['tramitacion', 'https://www.parlamentodegalicia.gal/Buscador/Expedientes'],
     ['composicion', 'https://www.parlamentodegalicia.gal/Composicion'],
   ],
-  // 09-10-2026: solo el subdominio ctyp (PDF del BOAM); la web principal
-  // sigue detrás de Sucuri y no se usa.
+  // 16-12-2026: la web principal (detrás de Sucuri). El subdominio ctyp,
+  // que se usó del 09-10 al 15-12, ya solo sirve el Consejo de Transparencia.
   madrid: [
-    ['boletin', 'https://ctyp.asambleamadrid.es/static/doc/publicaciones/BOAM_13_00172.pdf'],
+    ['boletin', 'https://www.asambleamadrid.es/static/doc/publicaciones/BOAM_13_00172.pdf'],
     // 09-10-2026: el buscador de iniciativas y las fichas (HTML) en los
     // subdominios de las comisiones, como alternativa al BOAM cifrado.
-    ['tramitacion', 'https://ctyp.asambleamadrid.es/es/web/guest/actividad/iniciativas'],
-    ['datos', 'https://ctyp.asambleamadrid.es/es/web/guest/servicios/datos-abiertos'],
+    ['tramitacion', 'https://www.asambleamadrid.es/actividad/iniciativas'],
+    ['datos', 'https://www.asambleamadrid.es/servicios/datos-abiertos'],
     // Ficheros del catálogo de datos abiertos de la Asamblea (CSV).
-    ['datos', 'https://ctyp.asambleamadrid.es/static/doc/opendata/ARCHIVO.F_PRINCIPALES_OPENDATA_VIEW.csv'],
-    ['datos', 'https://ctyp.asambleamadrid.es/static/doc/opendata/SGP_ADMIN.OPENDATA_BOAM_VIEW.csv'],
+    ['datos', 'https://www.asambleamadrid.es/static/doc/opendata/ARCHIVO.F_PRINCIPALES_OPENDATA_VIEW.csv'],
+    ['datos', 'https://www.asambleamadrid.es/static/doc/opendata/SGP_ADMIN.OPENDATA_BOAM_VIEW.csv'],
     // 12-10-2026: diputados y grupos (datos abiertos y la web de composición).
-    ['composicion', 'https://ctyp.asambleamadrid.es/static/doc/opendata/OAD.OPENDATA_DIPUTADOS_VIEW.csv'],
-    ['composicion', 'https://ctyp.asambleamadrid.es/static/doc/opendata/SGP_ADMIN.OPENDATA_OCUPACIONES_ASAMBLEA.csv'],
-    ['composicion', 'https://ctyp.asambleamadrid.es/es/web/guest/composicion/diputados'],
-    ['composicion', 'https://ctyp.asambleamadrid.es/es/web/guest/composicion/grupos-parlamentarios'],
-    ['ficha', 'https://ctyp.asambleamadrid.es/es/web/guest/composicion/diputados/ficha-del-diputado?diputado=2026&legislatura=13'],
+    ['composicion', 'https://www.asambleamadrid.es/static/doc/opendata/OAD.OPENDATA_DIPUTADOS_VIEW.csv'],
+    ['composicion', 'https://www.asambleamadrid.es/static/doc/opendata/SGP_ADMIN.OPENDATA_OCUPACIONES_ASAMBLEA.csv'],
+    ['composicion', 'https://www.asambleamadrid.es/composicion/diputados'],
+    ['composicion', 'https://www.asambleamadrid.es/composicion/grupos-parlamentarios'],
+    ['ficha', 'https://www.asambleamadrid.es/composicion/diputados/ficha-del-diputado?diputado=2026&legislatura=13'],
     // Versión en texto del BOAM (columna FICHERO_TEXTO del índice): dónde está.
-    ['boletin', 'https://ctyp.asambleamadrid.es/static/doc/opendata/BOAM_13_00172.docx'],
-    ['boletin', 'https://ctyp.asambleamadrid.es/static/doc/publicaciones/BOAM_13_00172.docx'],
-    ['ficha', 'https://ctyp.asambleamadrid.es/actividad/iniciativa?iniciativa=490496'],
+    ['boletin', 'https://www.asambleamadrid.es/static/doc/opendata/BOAM_13_00172.docx'],
+    ['boletin', 'https://www.asambleamadrid.es/static/doc/publicaciones/BOAM_13_00172.docx'],
+    ['ficha', 'https://www.asambleamadrid.es/actividad/iniciativa?iniciativa=490496'],
     ['tramitacion', 'https://presup-xiii.asambleamadrid.es/es/actividad/iniciativas'],
     ['ficha', 'https://presup-xiii.asambleamadrid.es/actividad/iniciativa?iniciativa=490496'],
   ],
