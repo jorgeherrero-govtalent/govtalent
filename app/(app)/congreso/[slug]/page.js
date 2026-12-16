@@ -10,6 +10,7 @@ import PanelBloqueado, { FILAS_CONGRESO } from '@/components/PanelBloqueado';
 import FollowButton from '@/components/FollowButton';
 import { groupColor, grupoCorto, colorSigla, nombreSigla } from '@/lib/grupos';
 import { legislaturaDeClave, numeroOficial } from '@/lib/legislatura';
+import { LeyendaVoto, VotacionesDelDia, fechaVoto, porDias, repartirEnEtapas, useVotaciones } from '@/components/VotacionesCongreso';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -182,6 +183,13 @@ export default function CongresoDetailPage() {
     };
   }, [slug]);
 
+  // Las votaciones del Pleno, cada una en su paso del recorrido.
+  const { votos, cargaCompleta } = useVotaciones(item?.num_expediente);
+  const recorrido = useMemo(() => repartirEnEtapas(etapas, porDias(votos)), [etapas, votos]);
+  const hayVotos = recorrido.some((r) => r.dias.length > 0);
+  // Con competencia legislativa plena la comisión aprueba la ley sin Pleno.
+  const enComision = etapas.some((e) => /competencia legislativa plena/i.test(e.fase || ''));
+
   const ponentes = useMemo(() => personas.filter((p) => p.role === 'ponente'), [personas]);
   const autores = useMemo(() => personas.filter((p) => p.role === 'autor'), [personas]);
 
@@ -202,7 +210,7 @@ export default function CongresoDetailPage() {
 
   const pestanas = useMemo(
     () => [
-      { id: 'recorrido', label: `Recorrido${etapas.length ? ` (${etapas.length})` : ''}`, activa: etapas.length > 0 },
+      { id: 'recorrido', label: `Recorrido${recorrido.length ? ` (${recorrido.length})` : ''}`, activa: recorrido.length > 0 },
       // Sin plan las filas no se piden, así que el número sale del
       // recuento. La pestaña sigue activa: se entra y se ve el panel,
       // que es justo lo que se quiere enseñar.
@@ -214,7 +222,7 @@ export default function CongresoDetailPage() {
       { id: 'plazos', label: 'Plazos', activa: !!item?.texto_plazos },
       { id: 'docs', label: `Documentos${documentos.length ? ` (${documentos.length})` : ''}`, activa: documentos.length > 0 },
     ],
-    [etapas, item, documentos, nActores]
+    [recorrido, item, documentos, nActores]
   );
 
   useEffect(() => {
@@ -472,10 +480,25 @@ export default function CongresoDetailPage() {
 
       {tab === 'recorrido' && (
         <div style={CARD}>
+          {hayVotos && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+              <LeyendaVoto />
+            </div>
+          )}
+          {/* Solo se afirma con la carga terminada: antes sería mentira. */}
+          {votos && !hayVotos && cargaCompleta && (
+            <div style={{ fontSize: 12, color: '#6b6a64', marginBottom: 14 }}>
+              {enComision
+                ? 'Aprobada en comisión, sin votación en el Pleno.'
+                : item.is_closed
+                  ? 'No llegó a votarse en el Pleno del Congreso.'
+                  : 'Todavía no se ha votado en el Pleno del Congreso.'}
+            </div>
+          )}
           <div style={{ position: 'relative', paddingLeft: 20 }}>
             <div style={{ position: 'absolute', left: 4, top: 6, bottom: 6, width: 1.5, background: '#e0dfd8' }}></div>
-            {etapas.map((e, i) => (
-              <div key={e.ord} style={{ position: 'relative', marginBottom: i === etapas.length - 1 ? 0 : 15 }}>
+            {recorrido.map(({ etapa: e, dias }, i) => (
+              <div key={e.ord} style={{ position: 'relative', marginBottom: i === recorrido.length - 1 ? 0 : 15 }}>
                 <div
                   style={{
                     position: 'absolute',
@@ -519,6 +542,12 @@ export default function CongresoDetailPage() {
                     </div>
                   </div>
                 </div>
+                {dias.map((d) => (
+                  <div key={d.fecha} style={{ marginTop: 8 }}>
+                    <div style={{ fontSize: 11.5, color: '#6b6a64' }}>Votado el {fechaVoto(d.fecha)}</div>
+                    <VotacionesDelDia votos={d.votos} />
+                  </div>
+                ))}
               </div>
             ))}
 
