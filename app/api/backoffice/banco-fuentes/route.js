@@ -122,6 +122,7 @@ async function probarPersonas(fuente, personas, tope) {
   const inicio = Date.now();
   const filas = [];
   let gastados = 0;
+  let quedan = null;
   let parada = null;
   for (const p of personas) {
     if (gastados + fuente.COSTE_FICHA > tope) {
@@ -134,15 +135,20 @@ async function probarPersonas(fuente, personas, tope) {
     }
     const base = { grupo: p.grupo, nombre: p.nombre, cargo: p.cargo, institucion: p.institucion, esperado: p.esperado };
     try {
-      const { personas: candidatas } = await fuente.buscarPorNombre({ nombre: p.nombre, organizacion: p.institucion });
-      // Ante la duda no se adivina ni se gasta una ficha.
-      const { elegida, motivo } = elegirCandidata(p, candidatas);
-      if (!elegida) {
-        filas.push({ ...base, encontrada: false, motivo, candidatas: candidatas.length });
+      // Localizar es gratis. Ante la duda no se adivina ni se gasta una ficha.
+      const { id, motivo } = await fuente.localizar({ nombre: p.nombre, organizacion: p.institucion });
+      if (!id) {
+        filas.push({ ...base, encontrada: false, motivo });
         continue;
       }
       gastados += fuente.COSTE_FICHA;
-      const { persona: f } = await fuente.ficha(elegida.id);
+      const { persona: f, cabeceras } = await fuente.ficha(id);
+      quedan = cabeceras['x-credits-remaining'] ?? quedan;
+      const { elegida, motivo: descarte } = elegirCandidata(p, [f]);
+      if (!elegida) {
+        filas.push({ ...base, encontrada: false, motivo: descarte, descartada: { nombre: f.nombre, organizacion: f.organizacion } });
+        continue;
+      }
       filas.push({
         ...base,
         encontrada: true,
@@ -170,7 +176,7 @@ async function probarPersonas(fuente, personas, tope) {
   const medidas = filas.filter((f) => !f.error);
   const resumen = { total: resumirPersonas(medidas) };
   for (const g of Object.keys(GRUPOS)) resumen[g] = resumirPersonas(medidas.filter((f) => f.grupo === g));
-  return { parada, pedidas: personas.length, errores: filas.length - medidas.length, creditos_estimados: gastados, resumen, filas };
+  return { parada, pedidas: personas.length, errores: filas.length - medidas.length, creditos_estimados: gastados, creditos_restantes: quedan, resumen, filas };
 }
 
 export async function GET(request) {
@@ -182,7 +188,7 @@ export async function GET(request) {
   const nombreFuente = sp.get('fuente') || 'coresignal';
   const fuente = Object.hasOwn(FUENTES, nombreFuente) ? FUENTES[nombreFuente] : null;
   if (!fuente) return NextResponse.json({ error: 'Fuente desconocida' }, { status: 400 });
-  if (prueba === 'personas' && !fuente.buscarPorNombre) return NextResponse.json({ error: 'Esta fuente solo tiene la prueba de búsquedas' }, { status: 400 });
+  if (prueba === 'personas' && !fuente.localizar) return NextResponse.json({ error: 'Esta fuente solo tiene la prueba de búsquedas' }, { status: 400 });
 
   try {
     const personas = prueba === 'personas' ? await muestra(createAdminClient(), n) : [];
