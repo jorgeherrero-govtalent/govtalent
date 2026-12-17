@@ -20,7 +20,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { limpiar, pareceNoPersona, DOMINIOS_GENERICOS } from '@/lib/patronesCorreo';
 import { FUENTES } from '@/lib/fuentes';
 import { BUSQUEDAS } from '@/lib/fuentes/busquedasPrueba';
-import { nombreNatural, mismoNombre, parecido, compararCorreo, resumirPersonas } from '@/lib/fuentes/comparar';
+import { nombreNatural, sirveParaLaMuestra, elegirCandidata, parecido, compararCorreo, resumirPersonas } from '@/lib/fuentes/comparar';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -77,7 +77,7 @@ async function muestra(admin, n) {
     const validas = filas
       .map((f) => ({ ...f, email: String(f.email).trim().toLowerCase() }))
       .filter((f) => /^[^@\s,;]+@[^@\s,;]+\.[a-z]{2,}$/.test(f.email))
-      .filter((f) => !DOMINIOS_GENERICOS.has(f.email.split('@')[1]) && !pareceNoPersona(f.nombre) && nominativo(f.nombre, f.email))
+      .filter((f) => !DOMINIOS_GENERICOS.has(f.email.split('@')[1]) && !pareceNoPersona(f.nombre) && sirveParaLaMuestra(f) && nominativo(f.nombre, f.email))
       .sort((a, b) => mezcla(a.id) - mezcla(b.id));
     for (const f of validas) {
       const dom = f.email.split('@')[1];
@@ -134,15 +134,11 @@ async function probarPersonas(fuente, personas, tope) {
     }
     const base = { grupo: p.grupo, nombre: p.nombre, cargo: p.cargo, institucion: p.institucion, esperado: p.esperado };
     try {
-      const { personas: candidatas } = await fuente.buscarPorNombre({ nombre: p.nombre });
-      const iguales = candidatas
-        .filter((c) => mismoNombre(p.nombre, c.nombre))
-        .map((c) => ({ ...c, org: parecido(p.institucion, c.organizacion) }))
-        .sort((a, b) => b.org - a.org);
-      // Con varios homónimos y ninguno de su organización no se adivina ni se gasta una ficha.
-      const elegida = iguales.length === 1 || iguales[0]?.org >= 0.5 ? iguales[0] : null;
+      const { personas: candidatas } = await fuente.buscarPorNombre({ nombre: p.nombre, organizacion: p.institucion });
+      // Ante la duda no se adivina ni se gasta una ficha.
+      const { elegida, motivo } = elegirCandidata(p, candidatas);
       if (!elegida) {
-        filas.push({ ...base, encontrada: false, motivo: iguales.length ? `${iguales.length} homónimos` : 'sin coincidencia' });
+        filas.push({ ...base, encontrada: false, motivo, candidatas: candidatas.length });
         continue;
       }
       gastados += fuente.COSTE_FICHA;
