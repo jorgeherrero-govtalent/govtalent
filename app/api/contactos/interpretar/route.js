@@ -33,8 +33,8 @@ export async function POST(request) {
   }
 
   try {
-    const { filtros, resumen, persona } = await interpretarConDatos(admin, q);
-    return NextResponse.json({ filtros, resumen, persona });
+    const { filtros, resumen, persona, aviso } = await interpretarConDatos(admin, q);
+    return NextResponse.json({ filtros, resumen, persona, aviso });
   } catch (e) {
     console.error('[contactos/interpretar]', e.message);
     return NextResponse.json({
