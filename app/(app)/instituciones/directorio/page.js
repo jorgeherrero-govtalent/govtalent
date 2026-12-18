@@ -11,6 +11,7 @@ import { createClient } from '@/lib/supabase/client';
 import FilterableHeader from '@/components/FilterableHeader';
 import { useTotalDirectorio, masDe } from '@/lib/useTotalDirectorio';
 import NuevaBusquedaContactos, { etiquetasContactos } from '@/components/contactos/NuevaBusquedaContactos';
+import BuscarPersonas from '@/components/buscador/BuscarPersonas';
 import BuscarCorreoModal from '@/components/BuscarCorreoModal';
 import { ModalGuardarLista, ModalEnriquecerVarios, ModalComprar, BarraSeleccion, useEnriquecer, avisarSaldo, ESTILOS_CONTACTOS } from '@/components/ContactosUI';
 import { filtrosVacios } from '@/lib/contactosFiltros';
@@ -418,6 +419,21 @@ function DirectorioInstitucional() {
   const modoInicial = params.get('modo') || 'ia';
   const [nueva, setNueva] = useState(() => qInicial.trim().length >= 3 || modoInicial === 'correo' || modoInicial === 'fuera');
   const cerrarNueva = useCallback(() => setNueva(false), []);
+  // La ventana «Buscar personas» (18-12-2026), de momento solo para quien
+  // diga /api/buscador; los demás siguen con la de siempre. null = aún no se sabe.
+  const [conBuscador, setConBuscador] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    fetch('/api/buscador', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => vivo && setConBuscador(j?.acceso === true))
+      .catch(() => vivo && setConBuscador(false));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  // «El correo de una persona concreta» y «Crear una lista» siguen en la otra.
+  const buscadorNuevo = conBuscador === true && modoInicial !== 'correo' && modoInicial !== 'fuera';
   const [ia, setIa] = useState(null); // { filtros, consulta, origen, persona }
   const [iaIds, setIaIds] = useState(null); // Set de ids, o null sin búsqueda
   const [iaCargando, setIaCargando] = useState(false);
@@ -1512,7 +1528,8 @@ function DirectorioInstitucional() {
         </button>
       </form>
 
-      {nueva && (
+      {nueva && buscadorNuevo && <BuscarPersonas inicial={qInicial} onClose={cerrarNueva} />}
+      {nueva && conBuscador !== null && !buscadorNuevo && (
         <NuevaBusquedaContactos
           inicial={qInicial}
           opcionInicial={modoInicial}
