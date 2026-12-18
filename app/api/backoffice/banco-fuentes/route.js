@@ -20,7 +20,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { limpiar, pareceNoPersona, DOMINIOS_GENERICOS } from '@/lib/patronesCorreo';
 import { FUENTES } from '@/lib/fuentes';
 import { BUSQUEDAS } from '@/lib/fuentes/busquedasPrueba';
-import { nombreNatural, sirveParaLaMuestra, elegirCandidata, parecido, compararCorreo, resumirPersonas } from '@/lib/fuentes/comparar';
+import { nombreNatural, sirveParaLaMuestra, elegirCandidata, mismaOrganizacion, compararCorreo, resumirPersonas } from '@/lib/fuentes/comparar';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -30,6 +30,8 @@ const GRUPOS = {
   Medios: ['medios'],
   Organizaciones: ['sector público', 'agentes sociales', 'tercer sector', 'institucional'],
 };
+// En LinkedIn ponen la institución, no la dirección general en la que trabajan.
+const MATRICES = { 'ec.europa.eu': 'European Commission', 'europarl.europa.eu': 'European Parliament' };
 const MAX_PERSONAS = 90;
 const LIMITE_MS = 270000;
 
@@ -123,6 +125,7 @@ async function probarPersonas(fuente, personas, tope) {
   const filas = [];
   let gastados = 0;
   let quedan = null;
+  let claves = null;
   let parada = null;
   for (const p of personas) {
     if (gastados + fuente.COSTE_FICHA > tope) {
@@ -136,13 +139,14 @@ async function probarPersonas(fuente, personas, tope) {
     const base = { grupo: p.grupo, nombre: p.nombre, cargo: p.cargo, institucion: p.institucion, esperado: p.esperado };
     try {
       // Localizar es gratis. Ante la duda no se adivina ni se gasta una ficha.
-      const { id, motivo } = await fuente.localizar({ nombre: p.nombre, organizacion: p.institucion });
+      const { id, motivo } = await fuente.localizar({ nombre: p.nombre, organizacion: p.institucion, matriz: MATRICES[p.esperado.split('@')[1]] });
       if (!id) {
         filas.push({ ...base, encontrada: false, motivo });
         continue;
       }
       gastados += fuente.COSTE_FICHA;
       const { persona: f, cabeceras } = await fuente.ficha(id);
+      claves = claves || f.claves;
       quedan = cabeceras['x-credits-remaining'] ?? quedan;
       const { elegida, motivo: descarte } = elegirCandidata(p, [f]);
       if (!elegida) {
@@ -154,7 +158,7 @@ async function probarPersonas(fuente, personas, tope) {
         encontrada: true,
         cargo_fuente: f.cargo,
         organizacion_fuente: f.organizacion,
-        misma_organizacion: parecido(p.institucion, f.organizacion) >= 0.5,
+        misma_organizacion: mismaOrganizacion(p, f),
         correo: compararCorreo(p.esperado, f.correos),
         correos_fuente: f.correos,
         foto: !!f.foto,
@@ -176,7 +180,7 @@ async function probarPersonas(fuente, personas, tope) {
   const medidas = filas.filter((f) => !f.error);
   const resumen = { total: resumirPersonas(medidas) };
   for (const g of Object.keys(GRUPOS)) resumen[g] = resumirPersonas(medidas.filter((f) => f.grupo === g));
-  return { parada, pedidas: personas.length, errores: filas.length - medidas.length, creditos_estimados: gastados, creditos_restantes: quedan, resumen, filas };
+  return { parada, pedidas: personas.length, errores: filas.length - medidas.length, creditos_estimados: gastados, creditos_restantes: quedan, campos_ficha: claves, resumen, filas };
 }
 
 export async function GET(request) {
