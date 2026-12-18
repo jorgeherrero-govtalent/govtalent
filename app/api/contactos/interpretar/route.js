@@ -3,7 +3,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { puedeVerContactos } from '@/lib/accesoContactos';
 import { checkAndLogAiUsage } from '@/lib/aiRateLimit';
-import { interpretarConsulta, filtrosDeTexto } from '@/lib/contactos';
+import { filtrosDeTexto } from '@/lib/contactos';
+import { interpretarConDatos } from '@/lib/busquedaDirectorio';
 
 // POST /api/contactos/interpretar  body: { q }
 // La frase del buscador → filtros editables. No gasta créditos.
@@ -32,7 +33,7 @@ export async function POST(request) {
   }
 
   try {
-    const { filtros, resumen, persona } = await interpretarConsulta(q);
+    const { filtros, resumen, persona } = await interpretarConDatos(admin, q);
     return NextResponse.json({ filtros, resumen, persona });
   } catch (e) {
     console.error('[contactos/interpretar]', e.message);

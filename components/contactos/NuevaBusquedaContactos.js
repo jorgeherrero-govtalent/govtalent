@@ -3,7 +3,7 @@
 import { IDEAS } from '@/lib/contactosIdeas';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ESTILOS, Etiqueta, Trabajando } from '@/components/licitaciones/NuevaBusqueda';
-import { BANDAS, FILTROS_VACIOS, TIPO_LABEL, filtrosVacios } from '@/lib/contactosFiltros';
+import { BANDAS, PAPELES, FILTROS_VACIOS, TIPO_LABEL, filtrosVacios } from '@/lib/contactosFiltros';
 import { CREDITOS_BUSCAR_FUERA, CREDITOS_CORREO_FUERA, creditosTexto } from '@/lib/costesCreditos';
 import DescubrirPanel from '@/components/DescubrirPanel';
 
@@ -57,6 +57,8 @@ export function etiquetasContactos(f) {
   lista('cargos_exactos', (v) => `Cargo: ${v}`);
   lista('instituciones', (v) => `Institución: ${v}`);
   lista('unidades', (v) => `Unidad: ${v}`);
+  lista('comisiones', (v) => `Comisión: ${v}`);
+  lista('cargos_comision', (v) => `En la comisión: ${PAPELES[v] || v}`);
   lista('grupos', (v) => `Grupo: ${v}`);
   lista('terminos', (v) => `Con «${v}»`);
   lista('tipos', (v) => TIPO_LABEL[v] || v);

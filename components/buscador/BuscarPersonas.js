@@ -26,6 +26,7 @@ const claveDe = (p) => (p.id ? `d:${p.id}` : `f:${p.idFuera}`);
 const CAMPOS = [
   { campo: 'cargo', nombre: 'Cargo', icono: 'ti-briefcase' },
   { campo: 'especialidad', nombre: 'Tema', icono: 'ti-tag' },
+  { campo: 'comision', nombre: 'Comisión', icono: 'ti-gavel' },
   { campo: 'nivel', nombre: 'Nivel', icono: 'ti-shield', menu: opcionesNivel },
   { campo: 'sector', nombre: 'Sector', icono: 'ti-building-factory-2', menu: opcionesSector },
   { campo: 'zona', nombre: 'Zona', icono: 'ti-map-pin' },
@@ -105,12 +106,19 @@ function Correo({ p, conBoton = false }) {
   if (email) {
     return (
       <span className="gt-bp-correo">
-        <a href={`mailto:${email}`} title={email}>{email}</a>
-        {!p.email && <small>{c.estado === 'verificado' ? 'Verificado' : 'Probable, sin confirmar'}</small>}
+        <span className="gt-bp-dir">
+          <a href={`mailto:${email}`} title={email}>{email}</a>
+          {!p.email && c.estado === 'verificado' && <Verificado />}
+        </span>
+        {!p.email && c.estado !== 'verificado' && <small>Probable, sin confirmar</small>}
       </span>
     );
   }
-  if (c?.estado === 'buscando') return <span className="gt-bp-gris" role="status">Buscando correo…</span>;
+  if (c?.estado === 'buscando') return (
+      <span className="gt-bp-buscando" role="status">
+        <span className="gt-bp-giro" aria-hidden="true" /> <span className="gt-bp-brillo">Buscando correo</span>
+      </span>
+    );
   if (c?.estado === 'no_encontrado') return <span className="gt-bp-gris">Correo no encontrado</span>;
   if (conBoton || c?.estado === 'error') {
     return (
@@ -120,6 +128,17 @@ function Correo({ p, conBoton = false }) {
     );
   }
   return <span className="gt-bp-gris">Correo sin buscar</span>;
+}
+
+// Tick azul de «verificado».
+function Verificado() {
+  return (
+    <svg className="gt-bp-ok" width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="Correo verificado">
+      <title>Correo verificado</title>
+      <path fill="#1d9bf0" d="M12.00 2.80Q15.89 0.02 17.41 4.56Q22.19 4.59 20.75 9.16Q24.60 12.00 20.75 14.84Q22.19 19.41 17.41 19.44Q15.89 23.98 12.00 21.20Q8.11 23.98 6.59 19.44Q1.81 19.41 3.25 14.84Q-0.60 12.00 3.25 9.16Q1.81 4.59 6.59 4.56Q8.11 0.02 12.00 2.80z" />
+      <path fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="m8.2 12.3 2.6 2.6 5-5.4" />
+    </svg>
+  );
 }
 
 function Interruptor({ puesto, onCambio, children }) {
@@ -133,9 +152,9 @@ function Interruptor({ puesto, onCambio, children }) {
 
 /* ---------- Un filtro ---------- */
 
-function Filtro({ def, estado, chips, frase, onCambio, quieto }) {
+function Filtro({ def, estado, chips, frase, onCambio, quieto, alAbrir = false }) {
   const { campo, nombre, icono, menu } = def;
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(alAbrir);
   const [texto, setTexto] = useState('');
   const [todas, setTodas] = useState(false);
   const [ideas, setIdeas] = useState(null); // null | 'cargando' | [valores]
@@ -218,7 +237,7 @@ function Filtro({ def, estado, chips, frase, onCambio, quieto }) {
             }}
             style={{ display: 'flex', gap: 8 }}
           >
-            <input className="gt-bp-in" autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={80} aria-label={`Añadir ${nombre}`} placeholder={{ cargo: 'Director de comunicación', especialidad: 'Parlamentario', zona: 'Madrid', organizacion: 'Nombre de la organización' }[campo]} />
+            <input className="gt-bp-in" autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={80} aria-label={`Añadir ${nombre}`} placeholder={{ cargo: 'Director de comunicación', especialidad: 'Parlamentario', comision: 'Sanidad', zona: 'Madrid', organizacion: 'Nombre de la organización' }[campo]} />
             <button type="submit" className="gt-bp-btn" disabled={quieto || texto.trim().length < 2}>Añadir</button>
           </form>
         ))}
@@ -309,6 +328,43 @@ function Ficha({ p, foto, onClose }) {
   );
 }
 
+/* ---------- Mientras busca ---------- */
+
+const PASOS = ['Entendiendo a quién buscas', 'Buscando en el directorio', 'Buscando perfiles profesionales', 'Cruzando fuentes y quitando repetidos', 'Ordenando a las personas'];
+
+function Trabajando() {
+  const [paso, setPaso] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setPaso((n) => Math.min(n + 1, PASOS.length - 1)), 3200);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="gt-bp-trab">
+      <div className="gt-bp-cab-trab">
+        <span className="gt-bp-orbita" aria-hidden="true">
+          <i className="ti ti-sparkles" />
+        </span>
+        <span role="status">
+          <b key={paso}>{PASOS[paso]}</b>
+          <small>Suele tardar menos de un minuto</small>
+        </span>
+      </div>
+      <div aria-hidden="true" className="gt-bp-huecos">
+        {[0, 1, 2, 3, 4, 5].map((n) => (
+          <div key={n} className="gt-bp-cd" style={{ '--n': n }}>
+            <span className="gt-bp-h" style={{ width: 52, height: 52, borderRadius: '50%' }} />
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 9 }}>
+              <span className="gt-bp-h" style={{ width: `${34 + ((n * 7) % 16)}%`, height: 13 }} />
+              <span className="gt-bp-h" style={{ width: `${48 + ((n * 11) % 22)}%`, height: 11 }} />
+            </span>
+            <span className="gt-bp-h" style={{ width: 150, maxWidth: '24%', height: 11 }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- La ventana ---------- */
 
 export default function BuscarPersonas({ inicial = '', onClose }) {
@@ -322,6 +378,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
   // Los filtros en pantalla, que pueden ir por delante de lo buscado.
   const [estado, setEstado] = useState(previa ? { conPlan: previa.conPlan, plan: previa.plan, filtros: previa.filtros } : { conPlan: true, plan: null, filtros: null });
   const [cambios, setCambios] = useState([]);
+  const [extra, setExtra] = useState([]); // filtros vacíos que se han pedido con «Añadir filtro»
   const [cargando, setCargando] = useState(''); // '' | 'buscar' | 'mas'
   const [error, setError] = useState('');
   const [manual, setManual] = useState(false); // apagado, como en Enginy: van todas
@@ -382,6 +439,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
         setRes({ frase, resumen: conFiltros ? '' : r.resumen, personas: r.personas, avisos: r.avisos, hayMas: r.hayMas, paginaFuera: 1, conPlan, plan, filtros, dentro: r.totales.dentro, hay: r.totales.dentro + r.totales.fuera });
         setEstado({ conPlan, plan, filtros });
         setCambios([]);
+        setExtra([]);
         setMarcadas(new Set());
         setPrimeras(null);
         setPagina(0);
@@ -541,7 +599,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
                   placeholder="Directores de asuntos públicos de energéticas en Madrid"
                 />
                 <button type="submit" aria-label="Buscar" disabled={texto.trim().length < 3 || !!cargando}>
-                  <i className="ti ti-arrow-up" aria-hidden="true" />
+                  {cargando ? <span className="gt-bp-giro claro" aria-hidden="true" /> : <i className="ti ti-arrow-up" aria-hidden="true" />}
                 </button>
               </span>
             </form>
@@ -563,7 +621,20 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
                     Buscas a {[persona.nombre, persona.organizacion].filter(Boolean).join(', ')}. Para afinar, cambia la frase.
                   </div>
                 ) : (
-                  CAMPOS.map((def) => <Filtro key={`${res.frase}${def.campo}`} def={def} estado={estado} chips={chips[def.campo]} frase={res.frase} onCambio={tocar} quieto={!!cargando} />)
+                  <>
+                    {/* Solo los que se usan. Los demás, en «Añadir filtro». */}
+                    {CAMPOS.filter((def) => chips[def.campo].length || extra.includes(def.campo)).map((def) => (
+                      <Filtro key={`${res.frase}${def.campo}`} def={def} estado={estado} chips={chips[def.campo]} frase={res.frase} onCambio={tocar} quieto={!!cargando} alAbrir={extra.includes(def.campo)} />
+                    ))}
+                    <div className="gt-bp-fl">
+                      <select className="gt-bp-mas" value="" aria-label="Añadir filtro" disabled={!!cargando} onChange={(e) => setExtra([...extra, e.target.value])}>
+                        <option value="">Añadir filtro</option>
+                        {CAMPOS.filter((def) => !chips[def.campo].length && !extra.includes(def.campo) && (def.campo !== 'comision' || !estado.conPlan)).map((def) => (
+                          <option key={def.campo} value={def.campo}>{def.nombre}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
                 )}
                 <div className="gt-bp-fl">
                   <Interruptor puesto={soloCorreo} onCambio={(v) => { setSoloCorreo(v); setPagina(0); }}>
@@ -584,11 +655,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
 
           <div className="gt-bp-der">
             {cargando === 'buscar' ? (
-              <div className="gt-bp-vacio" role="status">
-                <div className="spinner" />
-                <b>Buscando personas</b>
-                <span>Suele tardar menos de un minuto.</span>
-              </div>
+              <Trabajando />
             ) : !res ? (
               <div className="gt-bp-vacio">
                 <i className="ti ti-users" aria-hidden="true" />
@@ -656,7 +723,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
                   )}
                   {res.hayMas && pag === paginas - 1 && (
                     <button type="button" className="gt-bp-btn" style={{ alignSelf: 'center' }} disabled={!!cargando} onClick={traerMas}>
-                      {cargando === 'mas' ? 'Buscando más…' : 'Traer más personas'}
+                      {cargando === 'mas' ? <><span className="gt-bp-giro" aria-hidden="true" /> Buscando más</> : 'Traer más personas'}
                     </button>
                   )}
                 </div>
@@ -678,12 +745,12 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
               <span className="gt-bp-gris" role="status">
                 {[
                   elegidas.length ? cuantas(elegidas.length, 'elegida', 'elegidas') : 'Nadie elegido',
-                  buscando ? `buscando ${cuantas(buscando, 'correo', 'correos')}` : '',
+                  buscando ? `Buscando ${cuantas(buscando, 'correo', 'correos')}` : '',
                   noGuardables ? `${noGuardables} aún no se ${noGuardables === 1 ? 'puede' : 'pueden'} guardar: no ${noGuardables === 1 ? 'está' : 'están'} en el directorio` : '',
                 ].filter(Boolean).join('. ')}
               </span>
               <button type="button" className="gt-bp-btn" disabled={!deGolpe} onClick={correosVarios}>
-                <i className="ti ti-mail" aria-hidden="true" /> {deGolpe ? `Buscar ${cuantas(deGolpe, 'correo', 'correos')}` : 'Buscar correos'}
+                {buscando ? <span className="gt-bp-giro" aria-hidden="true" /> : <i className="ti ti-mail" aria-hidden="true" />} {deGolpe ? `Buscar ${cuantas(deGolpe, 'correo', 'correos')}` : 'Buscar correos'}
               </button>
               <button type="button" className="gt-bp-btn ok" disabled={!guardables.length} onClick={() => setGuardar({ modo: 'seleccion', ids: guardables.map((p) => p.id), cuantos: guardables.length })}>
                 <i className="ti ti-list-details" aria-hidden="true" /> {guardables.length ? `Guardar ${guardables.length} en una lista` : 'Guardar en una lista'}
@@ -770,6 +837,27 @@ const ESTILOS = `
 .gt-bp-ce { flex: 0 1 auto; max-width: 260px; min-width: 0; text-align: right; }
 .gt-bp-correo { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
 .gt-bp-correo a { color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gt-bp-dir { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; }
+.gt-bp-dir a { min-width: 0; }
+.gt-bp-ok { flex-shrink: 0; }
+.gt-bp-buscando { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.gt-bp-giro { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #ddd6fd; border-top-color: #6d5aef; animation: gt-bp-gira .7s linear infinite; flex-shrink: 0; display: inline-block; }
+.gt-bp-giro.claro { width: 20px; height: 20px; border-color: rgba(255,255,255,.3); border-top-color: #fff; }
+.gt-bp-brillo { background: linear-gradient(90deg, #5f5c55 30%, #b9aefb 50%, #5f5c55 70%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gt-bp-pasa 1.6s linear infinite; }
+.gt-bp-trab { flex: 1; min-height: 0; overflow: hidden; padding: 22px 20px; display: flex; flex-direction: column; gap: 20px; }
+.gt-bp-cab-trab { display: flex; align-items: center; gap: 16px; }
+.gt-bp-cab-trab b { display: block; font-size: 16px; font-weight: 600; animation: gt-bp-entra .35s ease-out; }
+.gt-bp-cab-trab small { font-size: 13px; color: #5f5c55; }
+.gt-bp-orbita { position: relative; width: 52px; height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #6d5aef; font-size: 22px; }
+.gt-bp-orbita::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(109,90,239,0) 10%, #6d5aef 95%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: gt-bp-gira 1s linear infinite; }
+.gt-bp-orbita i { animation: gt-bp-late 1.6s ease-in-out infinite; }
+.gt-bp-huecos { display: flex; flex-direction: column; gap: 10px; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
+.gt-bp-h { display: block; flex-shrink: 0; border-radius: 6px; background: linear-gradient(90deg, #efeee8 35%, #e3defc 50%, #efeee8 65%) 0 0 / 250% 100%; animation: gt-bp-pasa 1.6s linear infinite; animation-delay: calc(var(--n, 0) * .1s); }
+.gt-bp-mas { appearance: none; height: 34px; padding: 0 30px 0 32px; align-self: flex-start; border: 1px solid #dcdbd4; border-radius: 9px; font: inherit; font-size: 13.5px; font-weight: 500; color: #1a1a18; cursor: pointer; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231a1a18' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") 10px center no-repeat; }
+@keyframes gt-bp-gira { to { transform: rotate(360deg); } }
+@keyframes gt-bp-pasa { from { background-position: 125% 0; } to { background-position: -25% 0; } }
+@keyframes gt-bp-late { 50% { transform: scale(.8); opacity: .6; } }
+@keyframes gt-bp-entra { from { opacity: 0; transform: translateY(5px); } }
 .gt-bp-correo small { color: #5f5c55; font-size: 12px; }
 .gt-bp-grupo { display: flex; align-items: center; gap: 10px; margin: 10px 0 9px; font-size: 15px; font-weight: 600; }
 .gt-bp-grupo small { font-size: 13px; font-weight: 400; color: #5f5c55; white-space: nowrap; }
@@ -808,5 +896,5 @@ const ESTILOS = `
   .gt-bp > footer { padding: 10px 14px; }
   .gt-bp-acc { justify-content: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { .gt-bp-tg, .gt-bp-tg::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gt-bp-h, .gt-bp-brillo, .gt-bp-orbita i, .gt-bp-cab-trab b { animation: none; } .gt-bp-giro, .gt-bp-orbita::before { animation-duration: 2.5s; } .gt-bp-brillo { color: #5f5c55; background: none; } .gt-bp-tg, .gt-bp-tg::after { transition: none; } }
 `;
