@@ -19,6 +19,7 @@ import {
   ESTILOS_CONTACTOS,
   avisarSaldo,
 } from '@/components/ContactosUI';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Buscar el correo de una persona que la fuente no trae (Directorio).
@@ -218,9 +219,9 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
                       {correo ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
                           <i className="ti ti-mail" style={{ fontSize: 15, color: '#6d5aef' }} aria-hidden="true"></i>
-                          <a href={`mailto:${correo}`} style={{ fontSize: 13, color: '#1a1a18', textDecoration: 'none', fontWeight: 600, overflowWrap: 'anywhere' }}>
+                          <ConCopia email={correo}><a href={`mailto:${correo}`} style={{ fontSize: 13, color: '#1a1a18', textDecoration: 'none', fontWeight: 600, overflowWrap: 'anywhere' }}>
                             {correo}
-                          </a>
+                          </a></ConCopia>
                           {!d.email && d.probable ? (
                             <span style={{ fontSize: 10.5, fontWeight: 600, borderRadius: 999, padding: '1px 7px', ...estiloEtiquetaProbable(d.probable) }}>
                               {etiquetaProbable(d.probable)}
@@ -254,9 +255,9 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
                 {email ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <i className="ti ti-mail" style={{ fontSize: 15, color: '#6d5aef' }} aria-hidden="true"></i>
-                    <a href={`mailto:${email}`} style={{ fontSize: 13.5, color: '#1a1a18', textDecoration: 'none', fontWeight: 600, overflowWrap: 'anywhere' }}>
+                    <ConCopia email={email}><a href={`mailto:${email}`} style={{ fontSize: 13.5, color: '#1a1a18', textDecoration: 'none', fontWeight: 600, overflowWrap: 'anywhere' }}>
                       {email}
-                    </a>
+                    </a></ConCopia>
                     <span style={{ fontSize: 10.5, fontWeight: 600, borderRadius: 999, padding: '1px 7px', ...(probable ? estiloEtiquetaProbable(probable) : { color: '#3d2fb3', background: '#efedfd' }) }}>
                       {probable ? etiquetaProbable(probable) : etiquetaEnriquecido(resultado)}
                     </span>
@@ -278,9 +279,9 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
                 ) : null}
                 {respaldo?.email ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12.5 }}>
-                    <a href={`mailto:${respaldo.email}`} style={{ color: '#1a1a18', textDecoration: 'none', overflowWrap: 'anywhere' }}>
+                    <ConCopia email={respaldo.email}><a href={`mailto:${respaldo.email}`} style={{ color: '#1a1a18', textDecoration: 'none', overflowWrap: 'anywhere' }}>
                       {respaldo.email}
-                    </a>
+                    </a></ConCopia>
                     <span style={{ fontSize: 10.5, fontWeight: 600, color: '#3a3a3d', background: '#f1f1f3', borderRadius: 999, padding: '1px 7px' }}>
                       {TIPO_CONTACTO[respaldo.tipo] || 'Contacto'}
                     </span>

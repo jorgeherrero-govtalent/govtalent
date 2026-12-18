@@ -9,6 +9,7 @@ import BackLink from '@/components/BackLink';
 import FollowButton from '@/components/FollowButton';
 import UpgradeModal from '@/components/UpgradeModal';
 import CorreoCargo, { useCorreosCargos } from '@/components/CorreoCargo';
+import ConCopia from '@/components/ConCopia';
 
 // Cartera sin titular («Pendiente de nombramiento»): ver syncGovernment.js.
 const esVacante = (m) => (m?.slug || '').startsWith('vacante-');
@@ -520,9 +521,9 @@ export default function GovernmentMemberProfilePage() {
               {member.ministry_email && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                   <i className="ti ti-mail" style={{ color: '#6d5aef', fontSize: 14 }}></i>
-                  <a href={`mailto:${member.ministry_email}`} style={{ color: '#555', textDecoration: 'none', wordBreak: 'break-all' }}>
+                  <ConCopia email={member.ministry_email}><a href={`mailto:${member.ministry_email}`} style={{ color: '#555', textDecoration: 'none', wordBreak: 'break-all' }}>
                     {member.ministry_email}
-                  </a>
+                  </a></ConCopia>
                 </div>
               )}
               {member.ministry_website && (

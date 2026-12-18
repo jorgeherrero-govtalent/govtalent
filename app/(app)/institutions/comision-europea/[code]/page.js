@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 import BackLink from '@/components/BackLink';
 import FollowButton from '@/components/FollowButton';
 import { cifraPlazo } from '@/lib/plazos';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de una dirección general de la Comisión Europea.
@@ -275,12 +276,12 @@ export default function DgDetailPage() {
                 </div>
               </div>
               {p.email && !p.email_dubious && (
-                <a
+                <ConCopia email={p.email}><a
                   href={`mailto:${p.email}`}
                   style={{ fontSize: 11, color: '#8b8780', flexShrink: 0, textDecoration: 'none' }}
                 >
                   {p.email}
-                </a>
+                </a></ConCopia>
               )}
             </div>
           ))}

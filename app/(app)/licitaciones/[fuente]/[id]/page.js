@@ -20,6 +20,7 @@ import {
   territorio,
 } from '@/lib/contratacion/etiquetas';
 import { ahoraMadrid } from '@/lib/contratacion/consulta';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de una licitación (11-11-2026), maqueta F1 del canvas con la
@@ -507,7 +508,7 @@ export default function FichaLicitacion() {
               {d.contacto?.email && (
                 <span>
                   <small>Correo</small>
-                  <a href={`mailto:${d.contacto.email}`}>{d.contacto.email}</a>
+                  <ConCopia email={d.contacto.email}><a href={`mailto:${d.contacto.email}`}>{d.contacto.email}</a></ConCopia>
                 </span>
               )}
               {d.contacto?.telefono && (

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { BANDAS } from '@/lib/contactosFiltros';
 import { CREDITOS_CORREO, CREDITOS_VERIFICAR, creditosTexto } from '@/lib/costesCreditos';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Piezas comunes de Buscar y enriquecer (Contactos y Listas, sql/75-76):
@@ -517,14 +518,14 @@ export function CeldaContacto({ f, estado, onEnriquecer, puedeEnriquecer = true,
     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
       {email && (
         <span className="gt-ct-cto">
-          <a href={`mailto:${email}`}>{email}</a>
+          <ConCopia email={email}><a href={`mailto:${email}`}>{email}</a></ConCopia>
           <span className="gt-ct-tipo">Directo</span>
         </span>
       )}
       {enr?.estado === 'encontrado' && enrEmail && enrEmail !== email && (
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="gt-ct-cto">
-            <a href={`mailto:${enrEmail}`}>{enrEmail}</a>
+            <ConCopia email={enrEmail}><a href={`mailto:${enrEmail}`}>{enrEmail}</a></ConCopia>
             <span className="gt-ct-tipo" style={{ background: '#efedfd', color: '#3d2fb3' }}>
               {etiquetaEnriquecido(enr)}
             </span>
@@ -536,9 +537,9 @@ export function CeldaContacto({ f, estado, onEnriquecer, puedeEnriquecer = true,
       {!email && !enrEmail && prob?.email && (
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="gt-ct-cto">
-            <a href={`mailto:${prob.email}`} style={{ borderBottom: prob.verificado ? '1px solid #cfc9f8' : '1px dashed #cfc9f8' }}>
+            <ConCopia email={prob.email}><a href={`mailto:${prob.email}`} style={{ borderBottom: prob.verificado ? '1px solid #cfc9f8' : '1px dashed #cfc9f8' }}>
               {prob.email}
-            </a>
+            </a></ConCopia>
             <span className="gt-ct-tipo" style={estiloEtiquetaProbable(prob)}>
               {etiquetaProbable(prob)}
             </span>
@@ -550,7 +551,7 @@ export function CeldaContacto({ f, estado, onEnriquecer, puedeEnriquecer = true,
       )}
       {emailUnidad && emailUnidad !== email && emailUnidad !== enrEmail && (
         <span className="gt-ct-cto">
-          <a href={`mailto:${emailUnidad}`}>{emailUnidad}</a>
+          <ConCopia email={emailUnidad}><a href={`mailto:${emailUnidad}`}>{emailUnidad}</a></ConCopia>
           <span className="gt-ct-tipo">Unidad</span>
         </span>
       )}

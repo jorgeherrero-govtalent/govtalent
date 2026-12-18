@@ -6,13 +6,13 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { toast } from '@/lib/toast';
 import { groupColor } from '@/lib/grupos';
 import { LEGISLATURA } from '@/lib/legislatura';
 import BackLink from '@/components/BackLink';
 import PanelBloqueado, { FILAS_COLEGAS } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
 import FollowButton from '@/components/FollowButton';
+import ConCopia from '@/components/ConCopia';
 
 // El Resumen lleva lo que más se consulta —contacto, portavocías y
 // ponencias— y las otras dos el detalle completo.
@@ -174,19 +174,6 @@ const BARRA_CORREO = {
   marginRight: 4,
 };
 
-const BOTON_ICONO = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: 5,
-  borderRadius: 6,
-  border: 'none',
-  background: 'transparent',
-  color: '#a8a49c',
-  cursor: 'pointer',
-  flexShrink: 0,
-};
-
 export default function DeputyProfilePage() {
   const { slug } = useParams();
   const supabase = createClient();
@@ -316,12 +303,6 @@ export default function DeputyProfilePage() {
     } else {
       setContacto({ estado: 'sin-plan', email: null });
     }
-  }
-
-  function copiarCorreo() {
-    if (!contacto.email) return;
-    navigator.clipboard.writeText(contacto.email);
-    toast('Correo copiado ✓');
   }
 
   if (notFound) {
@@ -457,21 +438,12 @@ export default function DeputyProfilePage() {
 
                   {contacto.estado === 'ok' && (
                     <>
-                      <a
+                      <ConCopia email={contacto.email}><a
                         href={`mailto:${contacto.email}`}
                         style={{ fontSize: 12.5, color: '#555', textDecoration: 'none' }}
                       >
                         {contacto.email}
-                      </a>
-                      <button
-                        type="button"
-                        onClick={copiarCorreo}
-                        aria-label="Copiar el correo"
-                        title="Copiar el correo"
-                        style={BOTON_ICONO}
-                      >
-                        <i className="ti ti-copy" style={{ fontSize: 15 }} aria-hidden="true"></i>
-                      </button>
+                      </a></ConCopia>
                     </>
                   )}
 

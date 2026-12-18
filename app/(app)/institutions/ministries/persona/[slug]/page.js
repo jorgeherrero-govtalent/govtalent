@@ -11,6 +11,7 @@ import FollowButton from '@/components/FollowButton';
 import PanelBloqueado, { FILAS_CONTACTO_UNIDAD } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
 import useDirectorio from '@/lib/useDirectorio';
+import ConCopia from '@/components/ConCopia';
 
 function initials(fullName) {
   const parts = (fullName || '').replace(',', '').trim().split(' ');
@@ -280,20 +281,20 @@ export default function GovernmentOfficialProfilePage() {
               {official.email && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                   <i className="ti ti-mail" style={{ color: '#6d5aef', fontSize: 14 }}></i>
-                  <a href={`mailto:${official.email}`} style={{ color: '#555', textDecoration: 'none', wordBreak: 'break-all' }}>
+                  <ConCopia email={official.email}><a href={`mailto:${official.email}`} style={{ color: '#555', textDecoration: 'none', wordBreak: 'break-all' }}>
                     {official.email}
-                  </a>
+                  </a></ConCopia>
                 </div>
               )}
               {official.unit_email && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                   <i className="ti ti-mail" style={{ color: '#6d5aef', fontSize: 14 }}></i>
-                  <a
+                  <ConCopia email={official.unit_email}><a
                     href={`mailto:${official.unit_email}`}
                     style={{ color: '#555', textDecoration: 'none', wordBreak: 'break-all' }}
                   >
                     {official.unit_email}
-                  </a>
+                  </a></ConCopia>
                 </div>
               )}
               {official.unit_website && (

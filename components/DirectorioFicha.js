@@ -12,6 +12,7 @@ import LogoOrg, { CATEGORIAS_CON_LOGO } from '@/components/LogoOrg';
 import CorreoCargo from '@/components/CorreoCargo';
 import Paginacion, { usePaginacion } from '@/components/Paginacion';
 import { seccionPorSlug } from '@/lib/directorio';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de una organización del directorio (un medio, un partido, una
@@ -61,9 +62,9 @@ function Correos({ valor }) {
   return lista.map((c, i) => (
     <span key={c}>
       {i > 0 ? ', ' : ''}
-      <a href={`mailto:${c}`} style={ENLACE}>
+      <ConCopia email={c}><a href={`mailto:${c}`} style={ENLACE}>
         {c}
-      </a>
+      </a></ConCopia>
     </span>
   ));
 }

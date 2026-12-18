@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from '@/lib/toast';
 import { planLabel, teamSeats, getEffectiveTier, esPlanTeams } from '@/lib/plan';
+import ConCopia from '@/components/ConCopia';
 
 const BOTON = {
   background: '#6d5aef',
@@ -336,7 +337,7 @@ export default function BloquePlanOrganizacion({ org, esAdmin }) {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, color: '#1a1a18' }}>{nombre || p.email}</div>
                       {nombre && (
-                        <div style={{ fontSize: 11.5, color: '#a8a49c' }}>{p.email}</div>
+                        <div style={{ fontSize: 11.5, color: '#a8a49c' }}><ConCopia email={p.email}><span>{p.email}</span></ConCopia></div>
                       )}
                     </div>
                     <span

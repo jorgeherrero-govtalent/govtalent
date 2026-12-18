@@ -10,6 +10,7 @@ import FollowButton from '@/components/FollowButton';
 import PanelBloqueado, { FILAS_GABINETE } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
 import { cifraPlazo } from '@/lib/plazos';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de un comisario europeo.
@@ -292,12 +293,12 @@ export default function ComisarioDetailPage() {
                 <div style={{ fontSize: 10.5, color: '#a8a49c', marginTop: 2 }}>{p.role}</div>
               </div>
               {p.email && !p.email_dubious ? (
-                <a
+                <ConCopia email={p.email}><a
                   href={`mailto:${p.email}`}
                   style={{ fontSize: 11, color: '#8b8780', flexShrink: 0, textDecoration: 'none' }}
                 >
                   {p.email}
-                </a>
+                </a></ConCopia>
               ) : (
                 <BuscarCorreo
                   persona={{ id: `ue-ejecutivo:${p.id}`, nombre: p.full_name, cargo: p.role }}

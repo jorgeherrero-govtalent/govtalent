@@ -9,6 +9,7 @@ import FollowButton from '@/components/FollowButton';
 import UpgradeModal from '@/components/UpgradeModal';
 import useDirectorio from '@/lib/useDirectorio';
 import BuscarCorreo, { useCorreosEncontrados } from '@/components/BuscarCorreo';
+import ConCopia from '@/components/ConCopia';
 
 const GROUP_COLORS = {
   PPE: '#378ADD',
@@ -539,12 +540,12 @@ export default function MepDetailPage() {
                         ) : null}
                       </div>
                       {esPro === true && correosEquipo[e.id] ? (
-                        <a
+                        <ConCopia email={correosEquipo[e.id]}><a
                           href={`mailto:${correosEquipo[e.id]}`}
                           style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' }}
                         >
                           {correosEquipo[e.id]}
-                        </a>
+                        </a></ConCopia>
                       ) : esPro === true && BUSCABLE.has(e.tipo) ? (
                         <BuscarCorreo
                           persona={{ id: idPro, nombre: e.nombre, cargo: `${g.singular} de ${mep.full_name}` }}
@@ -612,12 +613,12 @@ export default function MepDetailPage() {
               >
                 <i className="ti ti-mail" style={{ fontSize: 14, color: '#6d5aef' }}></i>
                 {esPro ? (
-                  <a
+                  <ConCopia email={mep.email}><a
                     href={`mailto:${mep.email}`}
                     style={{ fontSize: 11.5, color: '#555', wordBreak: 'break-all', textDecoration: 'none' }}
                   >
                     {mep.email}
-                  </a>
+                  </a></ConCopia>
                 ) : (
                   /* Lo borroso es una dirección inventada, no la suya con
                      un filtro encima: un blur de CSS no oculta nada y el

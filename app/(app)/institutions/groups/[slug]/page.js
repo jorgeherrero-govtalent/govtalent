@@ -14,6 +14,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import useDirectorio from '@/lib/useDirectorio';
 import { groupColor, grupoCorto } from '@/lib/grupos';
 import LogoGrupo from '@/components/LogoGrupo';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de un grupo parlamentario.
@@ -156,12 +157,12 @@ function CeldaCorreo({ tiene, correo, onUpsell }) {
   }
   if (correo) {
     return (
-      <a
+      <ConCopia email={correo}><a
         href={`mailto:${correo}`}
         style={{ fontSize: 11, color: '#666', flexShrink: 0, textDecoration: 'none', borderBottom: '.5px solid #e0dfd8' }}
       >
         {correo}
-      </a>
+      </a></ConCopia>
     );
   }
   return (

@@ -9,6 +9,7 @@ import FollowButton from '@/components/FollowButton';
 import PanelBloqueado, { FILAS_CONTACTO_UNIDAD } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
 import { CCAA } from '@/lib/ccaa/vista';
+import ConCopia from '@/components/ConCopia';
 
 const CARD = { background: '#fff', border: '.5px solid #e0dfd8', borderRadius: 12, padding: 18 };
 const LABEL = {
@@ -475,9 +476,9 @@ export default function ConsultaDetallePage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12.5, color: '#555' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                 <i className="ti ti-mail" style={{ color: '#6d5aef', fontSize: 14 }}></i>
-                <a href={`mailto:${item.buzon}`} style={{ color: '#555', textDecoration: 'none', wordBreak: 'break-all' }}>
+                <ConCopia email={item.buzon}><a href={`mailto:${item.buzon}`} style={{ color: '#555', textDecoration: 'none', wordBreak: 'break-all' }}>
                   {item.buzon}
-                </a>
+                </a></ConCopia>
               </div>
 
               {/* El asunto no es un detalle: si no coincide, el ministerio

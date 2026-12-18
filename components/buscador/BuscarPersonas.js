@@ -6,6 +6,7 @@ import LogoOrg from '@/components/LogoOrg';
 import { useFotos } from '@/components/FotoPersona';
 import { ModalGuardarLista } from '@/components/ContactosUI';
 import { etiquetas, anadir, borrar, opcionesNivel, opcionesSector, sePuedeBuscar } from '@/lib/buscador/pantalla';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * «Buscar personas» (18-12-2026, maqueta D aprobada por Jorge): a la
@@ -107,7 +108,7 @@ function Correo({ p, conBoton = false }) {
     return (
       <span className="gt-bp-correo">
         <span className="gt-bp-dir">
-          <a href={`mailto:${email}`} title={email}>{email}</a>
+          <ConCopia email={email}><a href={`mailto:${email}`} title={email}>{email}</a></ConCopia>
           {!p.email && c.estado === 'verificado' && <Verificado />}
         </span>
         {!p.email && c.estado !== 'verificado' && <small>Probable, sin confirmar</small>}
