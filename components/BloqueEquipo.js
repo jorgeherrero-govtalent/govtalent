@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { teamSeats, esPlanTeams } from '@/lib/plan';
+import ConCopia from '@/components/ConCopia';
 
 // Etiquetas de rol. De momento son informativas: no restringen el acceso a
 // ningún módulo, y eso se dice explícitamente en la interfaz para que nadie
@@ -110,7 +111,7 @@ export default function BloqueEquipo({ org }) {
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 13, color: '#1a1a18' }}>{nombre || p.email}</div>
-              {nombre && <div style={{ fontSize: 11.5, color: '#a8a49c' }}>{p.email}</div>}
+              {nombre && <div style={{ fontSize: 11.5, color: '#a8a49c' }}><ConCopia email={p.email}><span>{p.email}</span></ConCopia></div>}
             </div>
             <span
               style={{

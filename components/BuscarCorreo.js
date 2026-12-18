@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import BuscarCorreoModal from '@/components/BuscarCorreoModal';
 import { limpiarEmail, etiquetaProbable, estiloEtiquetaProbable, VerificarCorreo } from '@/components/ContactosUI';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * «Buscar correo» en las fichas (Organizaciones, diputados, asesores,
@@ -54,9 +55,9 @@ export function CorreoEncontrado({ r, alinear = 'right' }) {
   if (!email) return null;
   return (
     <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: alinear === 'right' ? 'flex-end' : 'flex-start', gap: 1, minWidth: 0 }}>
-      <a href={`mailto:${email}`} style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' }}>
+      <ConCopia email={email}><a href={`mailto:${email}`} style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' }}>
         {email}
-      </a>
+      </a></ConCopia>
       {r.calidad ? (
         <span style={{ fontSize: 10.5, color: '#a8a49c' }}>{r.calidad === 'verificado' ? 'Verificado' : 'Probable, no verificable en su servidor'}</span>
       ) : null}
@@ -78,9 +79,9 @@ export function CorreoProbable({ id, p: inicial, alinear = 'right', onCambio }) 
       style={{ display: 'inline-flex', flexDirection: 'column', alignItems: alinear === 'right' ? 'flex-end' : 'flex-start', gap: 1, minWidth: 0 }}
     >
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-        <a href={`mailto:${p.email}`} style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: p.verificado ? '1px solid #cfc9f8' : '1px dashed #cfc9f8', overflowWrap: 'anywhere' }}>
+        <ConCopia email={p.email}><a href={`mailto:${p.email}`} style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: p.verificado ? '1px solid #cfc9f8' : '1px dashed #cfc9f8', overflowWrap: 'anywhere' }}>
           {p.email}
-        </a>
+        </a></ConCopia>
         <span style={{ fontSize: 10, fontWeight: 600, borderRadius: 999, padding: '1px 7px', ...estiloEtiquetaProbable(p) }}>{etiquetaProbable(p)}</span>
       </span>
       {id ? (

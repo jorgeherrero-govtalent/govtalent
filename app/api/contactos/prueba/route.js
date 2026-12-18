@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { puedeVerContactos } from '@/lib/accesoContactos';
 import { checkAndLogAiUsage } from '@/lib/aiRateLimit';
-import { interpretarConsulta } from '@/lib/contactos';
+import { interpretarConDatos } from '@/lib/busquedaDirectorio';
 import { normalizarFiltros, filtrosVacios, filtrosDeTexto, FILTROS_VACIOS } from '@/lib/contactosFiltros';
 import { IDEAS } from '@/lib/contactosIdeas';
 import { PRUEBA_BUSQUEDAS, PRUEBA_FILAS } from '@/lib/pruebaAIFinder';
@@ -106,7 +106,7 @@ export async function POST(request) {
   } else {
     const uso = await checkAndLogAiUsage(user.id, 'contactos-busqueda');
     try {
-      filtros = uso.allowed ? normalizarFiltros((await interpretarConsulta(q)).filtros || {}) : filtrosDeTexto(q);
+      filtros = uso.allowed ? normalizarFiltros((await interpretarConDatos(admin, q)).filtros || {}) : filtrosDeTexto(q);
     } catch (e) {
       console.error('[contactos/prueba] interpretar:', e.message);
       filtros = filtrosDeTexto(q);

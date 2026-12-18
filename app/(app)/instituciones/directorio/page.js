@@ -17,6 +17,7 @@ import { ModalGuardarLista, ModalEnriquecerVarios, ModalComprar, BarraSeleccion,
 import { filtrosVacios } from '@/lib/contactosFiltros';
 import FotoPersona, { useFotos } from '@/components/FotoPersona';
 import { CREDITOS_CORREO, CREDITOS_CORREO_FUERA, creditosTexto } from '@/lib/costesCreditos';
+import ConCopia from '@/components/ConCopia';
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100, 200];
 // Lo máximo que admite una lista (lib/listas.js).
@@ -1361,23 +1362,23 @@ function DirectorioInstitucional() {
                 </td>
                 <td style={{ padding: '11px 18px' }}>
                   {limpiarEmail(f.email) ? (
-                    <a
+                    <ConCopia email={limpiarEmail(f.email)}><a
                       href={`mailto:${limpiarEmail(f.email)}`}
                       style={{ color: '#8a897f', textDecoration: 'none' }}
                     >
                       {limpiarEmail(f.email)}
-                    </a>
+                    </a></ConCopia>
                   ) : enr.get(f.id)?.fase === 'buscando' ? (
                     <span style={{ fontSize: 12, color: '#5443d6' }}>Buscando…</span>
                   ) : correoHallado(f) ? (
                     <CorreoEncontrado r={correoHallado(f)} alinear="left" />
                   ) : limpiarEmail(f.email_unidad) ? (
-                    <a
+                    <ConCopia email={limpiarEmail(f.email_unidad)}><a
                       href={`mailto:${limpiarEmail(f.email_unidad)}`}
                       style={{ color: '#8a897f', textDecoration: 'none' }}
                     >
                       {limpiarEmail(f.email_unidad)}
-                    </a>
+                    </a></ConCopia>
                   ) : (
                     <BuscarCorreo
                       persona={{ id: f.id, nombre: f.nombre, cargo: [f.cargo, f.institucion].filter(Boolean).join(', ') }}

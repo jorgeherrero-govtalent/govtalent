@@ -777,3 +777,11 @@ a{color:inherit}
    suspensivos en vez de saltar de línea. */
 a[href^="mailto:"]{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;vertical-align:bottom}
 .gt-correo{white-space:nowrap;flex-shrink:0;word-break:normal}
+
+/* Correo con su botón de copiar (components/ConCopia.js) */
+.gt-copia{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.gt-copia>a,.gt-copia>span{min-width:0}
+.gt-copia>button{width:24px;height:24px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:#8b8780;font-size:15px;cursor:pointer;padding:0}
+.gt-copia>button:hover{background:#efeee8;color:#1a1a18}
+.gt-copia>button:focus-visible{outline:2px solid #6d5aef;outline-offset:1px}
+.gt-copia>button .ti-check{color:#6d5aef}

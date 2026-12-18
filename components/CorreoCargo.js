@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import BuscarCorreo, { useCorreosEncontrados } from '@/components/BuscarCorreo';
 import useDirectorio from '@/lib/useDirectorio';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Datos para CorreoCargo en una lista de cargos de la AGE
@@ -116,9 +117,9 @@ export default function CorreoCargo({ acceso, email, persona, encontrado, probab
     .trim();
   if (limpio) {
     return (
-      <a href={`mailto:${limpio}`} style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' }}>
+      <ConCopia email={limpio}><a href={`mailto:${limpio}`} style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' }}>
         {limpio}
-      </a>
+      </a></ConCopia>
     );
   }
 

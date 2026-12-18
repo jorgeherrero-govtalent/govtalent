@@ -193,6 +193,10 @@
       "schedule": "20 * * * *"
     },
     {
+      "path": "/api/cron/bateria-busquedas",
+      "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/cron/careers-resumen-semanal",
       "schedule": "40 7 * * 1"
     }

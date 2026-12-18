@@ -5,11 +5,11 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import BuscarCorreo, { useCorreosEncontrados } from '@/components/BuscarCorreo';
 import { createClient } from '@/lib/supabase/client';
-import { toast } from '@/lib/toast';
 import BackLink from '@/components/BackLink';
 import UpgradeModal from '@/components/UpgradeModal';
 import { Vacio } from '@/components/ParlamentoAutonomico';
 import { PARLAMENTOS_UI, base, seg, miembro, useComposicion, colorGrupo, limpiarComision, fechaCorta, esComision } from '@/lib/ccaa/composicionUI';
+import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de un diputado autonómico. Copia de la del Congreso: cabecera con
@@ -229,21 +229,9 @@ export default function DiputadoAutonomicoPage() {
 
                   {contacto.estado === 'ok' && (
                     <>
-                      <a href={`mailto:${contacto.email}`} style={{ fontSize: 12.5, color: '#555', textDecoration: 'none' }}>
+                      <ConCopia email={contacto.email}><a href={`mailto:${contacto.email}`} style={{ fontSize: 12.5, color: '#555', textDecoration: 'none' }}>
                         {contacto.email}
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard.writeText(contacto.email);
-                          toast('Correo copiado ✓');
-                        }}
-                        aria-label="Copiar el correo"
-                        title="Copiar el correo"
-                        style={BOTON_ICONO}
-                      >
-                        <i className="ti ti-copy" style={{ fontSize: 15 }} aria-hidden="true"></i>
-                      </button>
+                      </a></ConCopia>
                     </>
                   )}
 
