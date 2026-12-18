@@ -598,7 +598,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
                   }}
                   placeholder="Directores de asuntos públicos de energéticas en Madrid"
                 />
-                <button type="submit" aria-label="Buscar" disabled={texto.trim().length < 3 || !!cargando}>
+                <button type="submit" aria-label="Buscar" className={cargando ? 'activo' : undefined} disabled={texto.trim().length < 3 || !!cargando}>
                   {cargando ? <span className="gt-bp-giro claro" aria-hidden="true" /> : <i className="ti ti-arrow-up" aria-hidden="true" />}
                 </button>
               </span>
@@ -788,7 +788,7 @@ const ESTILOS = `
 .gt-bp-caja textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: none; font: inherit; line-height: 1.5; color: inherit; padding: 0; }
 .gt-bp-caja textarea::placeholder { color: #77736b; }
 .gt-bp-caja button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #1a1a18; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; font-size: 17px; }
-.gt-bp-caja button:disabled { background: #e4e2da; color: #77736b; cursor: default; }
+.gt-bp-caja button:disabled:not(.activo) { background: #e4e2da; color: #77736b; cursor: default; }
 .gt-bp-fl { border-top: 1px solid #e8e7e0; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
 .gt-bp-ft { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .gt-bp-ft > i, .gt-bp-int > i { font-size: 17px; color: #6b6862; }
