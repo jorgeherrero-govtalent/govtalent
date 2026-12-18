@@ -263,14 +263,6 @@ function Ficha({ p, foto, onClose }) {
         <Correo p={p} conBoton />
       </div>
       {p.telefono && <p>{p.telefono}</p>}
-      {p.porQue?.length > 0 && (
-        <section>
-          <h3>Por qué encaja</h3>
-          {p.porQue.map((x) => (
-            <p key={x}>{lugar(x)}</p>
-          ))}
-        </section>
-      )}
       {p.idFuera && !f && !error && <p className="gt-bp-gris" role="status">Cargando foto y trayectoria…</p>}
       {error && (
         <p className="gt-bp-gris">
