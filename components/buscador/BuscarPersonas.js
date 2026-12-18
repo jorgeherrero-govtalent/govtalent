@@ -25,6 +25,7 @@ const cuantas = (n, una, varias) => `${Number(n).toLocaleString('es-ES')} ${n ==
 const claveDe = (p) => (p.id ? `d:${p.id}` : `f:${p.idFuera}`);
 const CAMPOS = [
   { campo: 'cargo', nombre: 'Cargo', icono: 'ti-briefcase' },
+  { campo: 'especialidad', nombre: 'Tema', icono: 'ti-tag' },
   { campo: 'nivel', nombre: 'Nivel', icono: 'ti-shield', menu: opcionesNivel },
   { campo: 'sector', nombre: 'Sector', icono: 'ti-building-factory-2', menu: opcionesSector },
   { campo: 'zona', nombre: 'Zona', icono: 'ti-map-pin' },
@@ -88,7 +89,14 @@ function Cara({ nombre, url, lado }) {
 
 const Logo = ({ p, tam = 22 }) => <LogoOrg key={p.web || p.organizacion} nombre={p.organizacion || ''} logo={p.web ? `/api/buscador/logo?web=${encodeURIComponent(p.web.replace(/^https?:\/\//, '').split(/[/?#]/)[0])}` : null} tam={tam} />;
 
-const lugar = (u) => String(u || '').replace(/\bSpain\b/, 'España');
+// Las zonas llegan en inglés: «Madrid, Community of Madrid, Spain» → «Madrid».
+const EN_INGLES = [[/\bSpain\b/g, 'España'], [/Greater (.+?) Metropolitan Area/g, '$1 y alrededores'], [/Community of Madrid/g, 'Comunidad de Madrid'], [/Valencian Community/g, 'Comunidad Valenciana'], [/Catalonia/g, 'Cataluña'], [/Andalusia/g, 'Andalucía'], [/Basque Country/g, 'País Vasco'], [/Castile and Le[oó]n/g, 'Castilla y León'], [/Castilla-La Mancha|Castile-La Mancha/g, 'Castilla-La Mancha'], [/Balearic Islands/g, 'Islas Baleares'], [/Canary Islands/g, 'Canarias'], [/\bSeville\b/g, 'Sevilla'], [/\bAragon\b/g, 'Aragón'], [/\bNavarre\b/g, 'Navarra'], [/\bBiscay\b/g, 'Bizkaia'], [/Region of Murcia/g, 'Región de Murcia'], [/\bBrussels\b/g, 'Bruselas'], [/\bBelgium\b/g, 'Bélgica']];
+const traducir = (t) => EN_INGLES.reduce((x, [en, es]) => x.replace(en, es), String(t || ''));
+const lugar = (u) => {
+  const partes = [...new Set(traducir(u).split(',').map((x) => x.trim()).filter(Boolean))];
+  const sinPais = partes.length > 1 ? partes.filter((x) => x !== 'España') : partes;
+  return sinPais.filter((x, i) => i === 0 || !x.includes(sinPais[0])).join(', ');
+};
 const esLinkedin = (u) => /^https:\/\/([a-z]+\.)?linkedin\.com\//.test(u || '');
 
 function Correo({ p, conBoton = false }) {
@@ -210,7 +218,7 @@ function Filtro({ def, estado, chips, frase, onCambio, quieto }) {
             }}
             style={{ display: 'flex', gap: 8 }}
           >
-            <input className="gt-bp-in" autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={80} aria-label={`Añadir ${nombre}`} placeholder={{ cargo: 'Director de comunicación', zona: 'Madrid', organizacion: 'Nombre de la organización' }[campo]} />
+            <input className="gt-bp-in" autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={80} aria-label={`Añadir ${nombre}`} placeholder={{ cargo: 'Director de comunicación', especialidad: 'Parlamentario', zona: 'Madrid', organizacion: 'Nombre de la organización' }[campo]} />
             <button type="submit" className="gt-bp-btn" disabled={quieto || texto.trim().length < 2}>Añadir</button>
           </form>
         ))}
@@ -316,7 +324,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
   const [cambios, setCambios] = useState([]);
   const [cargando, setCargando] = useState(''); // '' | 'buscar' | 'mas'
   const [error, setError] = useState('');
-  const [manual, setManual] = useState(true);
+  const [manual, setManual] = useState(false); // apagado, como en Enginy: van todas
   const [marcadas, setMarcadas] = useState(() => new Set());
   const [primeras, setPrimeras] = useState(null); // con manual apagado: cuántas
   const [vista, setVista] = useState('personas');
@@ -371,7 +379,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
         const conPlan = conFiltros ? conFiltros.conPlan : r.plan.fuera || !!r.plan.persona;
         const filtros = r.filtros || conFiltros?.filtros || null;
         const plan = conPlan ? { ...r.plan, fuera: true } : r.plan;
-        setRes({ frase, resumen: conFiltros ? '' : r.resumen, personas: r.personas, avisos: r.avisos, hayMas: r.hayMas, paginaFuera: 1, conPlan, plan, filtros, dentro: r.totales.dentro });
+        setRes({ frase, resumen: conFiltros ? '' : r.resumen, personas: r.personas, avisos: r.avisos, hayMas: r.hayMas, paginaFuera: 1, conPlan, plan, filtros, dentro: r.totales.dentro, hay: r.totales.dentro + r.totales.fuera });
         setEstado({ conPlan, plan, filtros });
         setCambios([]);
         setMarcadas(new Set());
@@ -424,7 +432,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
   const visibles = soloCorreo ? todas.filter(emailDe) : todas;
   const fotoDe = (p) => {
     const f = p.idFuera ? fichas.get(p.idFuera)?.foto : null;
-    return (p.id && fotos[p.id]) || (/^https:\/\//.test(f || '') ? f : null);
+    return (p.id && fotos[p.id]) || (/^https:\/\//.test(f || '') && !/static\.licdn\.com|ghost/.test(f) ? f : null);
   };
 
   const grupos = useMemo(() => {
@@ -592,6 +600,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
                 <div className="gt-bp-barra">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <b style={{ fontSize: 15, fontWeight: 600 }}>{cuantas(visibles.length, 'persona', 'personas')}</b>
+                    {res.hayMas && !soloCorreo && <span className="gt-bp-gris">de unas {Math.max(res.hay, todas.length).toLocaleString('es-ES')}</span>}
                     <button type="button" className="gt-bp-ib" aria-label="Página anterior" disabled={pag === 0} onClick={() => setPagina(pag - 1)}>
                       <i className="ti ti-chevron-left" aria-hidden="true" />
                     </button>
