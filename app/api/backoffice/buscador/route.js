@@ -3,7 +3,7 @@
 // app/api/backoffice/buscador/route.js
 //
 //   GET                                       página de prueba, sin diseño
-//   POST { accion: 'buscar', frase, pagina }  20 créditos de Coresignal por página
+//   POST { accion: 'buscar', frase, pagina }  20 créditos de Coresignal por página (40 con socios y directores)
 //   POST { accion: 'correo', persona }        1 crédito de FullEnrich si lo encuentra
 //   POST { accion: 'recoger', id, persona }   no gasta
 //   POST { accion: 'ficha', id }              20 créditos de Coresignal
@@ -67,9 +67,9 @@ export async function POST(request) {
 
 const PAGINA = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Buscador unificado, prueba</title>
 <style>body{font:15px/1.5 system-ui;max-width:1200px;margin:32px auto;padding:0 16px;color:#111}h1{font-size:22px}textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}button{font:inherit;padding:6px 12px;cursor:pointer}table{border-collapse:collapse;width:100%;margin-top:16px}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}small{color:#555}pre{white-space:pre-wrap;background:#f5f5f5;padding:12px}.c{white-space:nowrap}</style>
-<body><h1>Buscador unificado</h1><p>Página de prueba, sin diseño. Cada búsqueda que sale de GovTalent gasta 20 créditos de Coresignal; cada correo encontrado, 1 de FullEnrich.</p>
+<body><h1>Buscador unificado</h1><p>Página de prueba, sin diseño. Cada búsqueda que sale de GovTalent gasta 20 créditos de Coresignal (40 si pides socios y directores a la vez); cada correo encontrado, 1 de FullEnrich.</p>
 <form id="f"><textarea id="q" rows="2" required minlength="3" maxlength="500" placeholder="Directores de asuntos públicos de energéticas en Madrid"></textarea><p><button id="b">Buscar</button></p></form>
-<p id="estado" role="status"></p><div id="tabla"></div><p><button id="mas" hidden>Cargar 20 más de fuera (20 créditos)</button></p>
+<p id="estado" role="status"></p><div id="tabla"></div><p><button id="mas" hidden>Cargar más de fuera (20 o 40 créditos)</button></p>
 <p><button id="copiar" hidden>Copiar el resultado para Claude</button></p><div id="ficha"></div>
 <script>
 const $=(i)=>document.getElementById(i);let frase='',pagina=1,todo=[],ultimo=null;
