@@ -5,6 +5,7 @@
 //   ?                                  → qué haría y qué fuentes hay, sin llamar a nadie
 //   ?fuente=coresignal&prueba=busquedas&ejecutar=1  → las cinco búsquedas
 //   ?fuente=coresignal&prueba=personas&ejecutar=1   → personas con cargo y correo conocidos
+//   ?prueba=lista  → formulario para pegar una lista propia (nombre | organización | cargo)
 //   &n=40          personas (máximo 90)
 //   &creditos=900  tope de créditos en fichas; al llegar, se para
 //   &solo=energia  una sola búsqueda
@@ -20,7 +21,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { limpiar, pareceNoPersona, DOMINIOS_GENERICOS } from '@/lib/patronesCorreo';
 import { FUENTES } from '@/lib/fuentes';
 import { BUSQUEDAS } from '@/lib/fuentes/busquedasPrueba';
-import { nombreNatural, sirveParaLaMuestra, elegirCandidata, mismaOrganizacion, compararCorreo, resumirPersonas } from '@/lib/fuentes/comparar';
+import { nombreNatural, sirveParaLaMuestra, elegirCandidata, elegirPorOrganizacion, leerLista, mismaOrganizacion, compararCorreo, resumirPersonas } from '@/lib/fuentes/comparar';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -183,9 +184,74 @@ async function probarPersonas(fuente, personas, tope) {
   return { parada, pedidas: personas.length, errores: filas.length - medidas.length, creditos_estimados: gastados, creditos_restantes: quedan, campos_ficha: claves, resumen, filas };
 }
 
+// Lista pegada: localizar gratis y mirar a los candidatos (20 créditos por persona como mucho).
+async function probarLista(fuente, personas, tope) {
+  const inicio = Date.now();
+  const filas = [];
+  let gastados = 0;
+  let quedan = null;
+  let parada = null;
+  for (const p of personas) {
+    if (gastados + fuente.COSTE_FICHA > tope) parada = `Tope de ${tope} créditos`;
+    if (Date.now() - inicio > LIMITE_MS) parada = 'Tiempo agotado';
+    if (parada) break;
+    try {
+      const { motivo, posibles = 0, cuerpo } = await fuente.localizar({ nombre: p.nombre, organizacion: p.institucion, matriz: p.matriz });
+      if (!posibles || posibles > 20) {
+        filas.push({ ...p, encontrada: false, motivo });
+        continue;
+      }
+      gastados += fuente.COSTE_FICHA;
+      const { personas: candidatas, cabeceras } = await fuente.verCandidatas(cuerpo);
+      quedan = cabeceras['x-credits-remaining'] ?? quedan;
+      const { elegida, mismas } = elegirPorOrganizacion(p, candidatas);
+      const corta = (c) => ({ nombre: c.nombre, cargo: c.cargo, organizacion: c.organizacion, linkedin: c.linkedin });
+      filas.push(elegida
+        ? { ...p, encontrada: true, fuente: corta(elegida) }
+        : { ...p, encontrada: false, motivo: 'nadie con ese nombre en esa organización', posibles, candidatas: (mismas.length ? mismas : candidatas).slice(0, 6).map(corta) });
+    } catch (e) {
+      filas.push({ ...p, encontrada: false, motivo: e.message, error: true });
+      if (grave(e)) {
+        parada = e.message;
+        break;
+      }
+    }
+  }
+  const medidas = filas.filter((f) => !f.error);
+  const encontradas = medidas.filter((f) => f.encontrada).length;
+  return { parada, pedidas: personas.length, errores: filas.length - medidas.length, creditos_estimados: gastados, creditos_restantes: quedan, medidas: medidas.length, encontradas, cobertura_pct: medidas.length ? Math.round((encontradas / medidas.length) * 100) : null, filas };
+}
+
+const FORMULARIO = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Prueba con lista</title>
+<body style="font:16px/1.5 system-ui;max-width:760px;margin:40px auto;padding:0 16px">
+<h1 style="font-size:22px">Prueba con lista</h1>
+<p>Una persona por línea: <b>nombre | organización | cargo</b>. Sin correos. Máximo 40.</p>
+<form method="post" onsubmit="b.disabled=true;b.textContent='Buscando, no cierres la pestaña…'">
+<textarea name="lista" required rows="18" style="width:100%;box-sizing:border-box;font:14px/1.5 monospace"></textarea>
+<p><label>Tope de créditos <input name="creditos" type="number" value="700" min="20" max="700"></label></p>
+<button id="b" style="font:inherit;padding:8px 16px">Lanzar la prueba</button></form></body></html>`;
+
+export async function POST(request) {
+  const origen = request.headers.get('origin');
+  if (!origen || new URL(origen).host !== request.headers.get('host')) return NextResponse.json({ error: 'Origen no válido' }, { status: 403 });
+  if (!(await requireSuperadmin())) return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
+  const fuente = FUENTES.coresignal;
+  if (!fuente.hay()) return NextResponse.json({ error: 'Falta la clave de Coresignal en Vercel' }, { status: 500 });
+  const datos = await request.formData();
+  const { buenas, malas } = leerLista(datos.get('lista'));
+  // Si hay líneas mal escritas no se gasta nada: se corrigen antes.
+  if (malas.length || !buenas.length || buenas.length > 40) {
+    return NextResponse.json({ error: malas.length ? 'Corrige estas líneas: nombre | organización | cargo, sin correos' : 'La lista tiene que tener entre 1 y 40 personas', lineas: malas }, { status: 400 });
+  }
+  const tope = Math.min(700, Math.max(0, Number(datos.get('creditos')) || 0));
+  const r = await probarLista(fuente, buenas, tope);
+  return NextResponse.json({ fuente: 'coresignal', prueba: 'lista', ...r }, { headers: { 'Cache-Control': 'private, no-store' } });
+}
+
 export async function GET(request) {
   if (!(await requireSuperadmin())) return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
   const sp = new URL(request.url).searchParams;
+  if (sp.get('prueba') === 'lista') return new NextResponse(FORMULARIO, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' } });
   const prueba = sp.get('prueba') === 'personas' ? 'personas' : 'busquedas';
   const n = Math.min(MAX_PERSONAS, Math.max(3, Number(sp.get('n')) || 40));
   const tope = Math.max(0, Number(sp.get('creditos')) || 900);
