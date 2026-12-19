@@ -760,7 +760,9 @@ export function exportarExcel(filas, nombreArchivo = 'contactos', estado = null)
         'Estado del email deducido': !limpiarEmail(f.email) && !ok && f.probable?.email
           ? f.probable.verificado
             ? 'Verificado en el servidor'
-            : etiquetaProbable(f.probable)
+            : f.probable.noConfirmado
+              ? 'No confirmado'
+              : 'Probable'
           : '',
         'Teléfono enriquecido': ok ? enr.telefono || '' : '',
         'Tipo de contacto enriquecido': ok ? etiquetaEnriquecido(enr) : '',
