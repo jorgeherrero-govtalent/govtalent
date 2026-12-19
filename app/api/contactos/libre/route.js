@@ -87,7 +87,7 @@ export async function POST(request) {
 
     const f = body.filtros || {};
     const filtros = {
-      bloque: BLOQUES.some((b) => b.value === f.bloque) ? f.bloque : 'instituciones',
+      bloque: BLOQUES.some((b) => b.value === f.bloque) ? f.bloque : 'todas',
       niveles: textos(f.niveles, 30),
       instituciones: textos(f.instituciones, 200),
       areas: textos(f.areas, 50),
