@@ -1,6 +1,6 @@
 'use client';
 
-import BuscarCorreo, { useCorreosEncontrados } from '@/components/BuscarCorreo';
+import TablaPersonas from '@/components/TablaPersonas';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -10,7 +10,6 @@ import FollowButton from '@/components/FollowButton';
 import PanelBloqueado, { FILAS_DIRECCION_DG } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
 import { cifraPlazo } from '@/lib/plazos';
-import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de una dirección general de la Comisión Europea.
@@ -161,15 +160,9 @@ export default function DgDetailPage() {
   // grande son seis o siete y obligaban a desplazar mucho.
   const direccion = useMemo(() => personas.filter((p) => p.orden_cargo <= 3), [personas]);
   const resto = useMemo(() => personas.filter((p) => p.orden_cargo > 3), [personas]);
-  const idsSinCorreo = useMemo(
-    () => personas.filter((p) => !(p.email && !p.email_dubious)).map((p) => `ue-ejecutivo:${p.id}`),
-    [personas]
-  );
-  const { encontrados, probables, apuntar } = useCorreosEncontrados(idsSinCorreo, esPro === true);
-
   if (dg === undefined) {
     return (
-      <div className="sec" style={{ maxWidth: 860 }}>
+      <div className="sec" style={{ maxWidth: 900 }}>
         <div className="spinner"></div>
       </div>
     );
@@ -177,7 +170,7 @@ export default function DgDetailPage() {
 
   if (dg === null) {
     return (
-      <div className="sec" style={{ maxWidth: 860 }}>
+      <div className="sec" style={{ maxWidth: 900 }}>
         <div className="card">
           <div className="empty-state">
             <i className="ti ti-building-off"></i>
@@ -196,7 +189,7 @@ export default function DgDetailPage() {
     : [...direccion, ...personas.filter((p) => p.orden_cargo === 4).slice(0, 4)];
 
   return (
-    <div className="sec" style={{ maxWidth: 860 }}>
+    <div className="sec" style={{ maxWidth: 900 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
         <BackLink fallbackHref="/institutions/eu-commission" fallbackLabel="Comisión Europea" />
         <span style={{ fontSize: 11.5, color: '#e0dfd8' }}>|</span>
@@ -321,35 +314,11 @@ export default function DgDetailPage() {
             )}
           </div>
 
-          {mostradas.map((p) => (
-            <div
-              key={p.id}
-              style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0', borderTop: '.5px solid #f2f0ec' }}
-            >
-              <Avatar nombre={p.full_name} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.full_name}</div>
-                <div style={{ fontSize: 10.5, color: '#a8a49c', marginTop: 2 }}>
-                  {[p.role, p.directorate || p.unit].filter(Boolean).join(', ')}
-                </div>
-              </div>
-              {p.email && !p.email_dubious ? (
-                <ConCopia email={p.email}><a
-                  href={`mailto:${p.email}`}
-                  style={{ fontSize: 11, color: '#8b8780', flexShrink: 0, textDecoration: 'none' }}
-                >
-                  {p.email}
-                </a></ConCopia>
-              ) : (
-                <BuscarCorreo
-                  persona={{ id: `ue-ejecutivo:${p.id}`, nombre: p.full_name, cargo: [p.role, dg.code].filter(Boolean).join(', ') }}
-                  encontrado={encontrados[`ue-ejecutivo:${p.id}`]}
-                      probable={probables[`ue-ejecutivo:${p.id}`]}
-                  onResultado={(r) => apuntar(`ue-ejecutivo:${p.id}`, r)}
-                />
-              )}
-            </div>
-          ))}
+          <TablaPersonas
+            dentro
+            acceso
+            filas={mostradas.map((p) => ({ id: `ue-ejecutivo:${p.id}`, nombre: p.full_name, cargo: p.role, cargoSub: p.directorate || p.unit }))}
+          />
         </div>
       )}
 

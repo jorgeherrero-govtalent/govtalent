@@ -126,7 +126,7 @@ function Correo({ p, conBoton = false }) {
     const correo = <ConCopia email={email}><a href={`mailto:${email}`} title={email}>{email}</a></ConCopia>;
     return (
       <span className="gt-bp-correo">
-        {p.email ? correo : <CorreoConMarca verificado={c.estado === 'verificado'}>{correo}</CorreoConMarca>}
+        {p.email && !p.verificado ? correo : <CorreoConMarca verificado={p.verificado || c?.estado === 'verificado'}>{correo}</CorreoConMarca>}
       </span>
     );
   }

@@ -22,6 +22,10 @@ export function useCorreosEncontrados(ids, activo = true) {
   const [encontrados, setEncontrados] = useState({});
   // Correos probables por el patrón del organismo (sql/86).
   const [probables, setProbables] = useState({});
+  // Los de la fuente: el suyo, el general y el teléfono.
+  const [publicados, setPublicados] = useState({});
+  // Por quién ya se ha preguntado: sin nada aquí, es que aún está en camino.
+  const [listos, setListos] = useState(() => new Set());
   const clave = activo ? (ids || []).filter(Boolean).join('|') : '';
 
   useEffect(() => {
@@ -36,8 +40,10 @@ export function useCorreosEncontrados(ids, activo = true) {
       .then((j) => {
         if (vivo && j?.resultados) setEncontrados((prev) => ({ ...prev, ...j.resultados }));
         if (vivo && j?.probables) setProbables((prev) => ({ ...prev, ...j.probables }));
+        if (vivo && j?.publicados) setPublicados((prev) => ({ ...prev, ...j.publicados }));
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => vivo && setListos((prev) => new Set([...prev, ...clave.split('|')])));
     return () => {
       vivo = false;
     };
@@ -47,10 +53,10 @@ export function useCorreosEncontrados(ids, activo = true) {
     if (r?.estado === 'encontrado' && r.email) setEncontrados((prev) => ({ ...prev, [id]: r }));
   }
 
-  return { encontrados, probables, apuntar };
+  return { encontrados, probables, publicados, listos, apuntar };
 }
 
-const ENLACE = { fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' };
+const ENLACE = { fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', whiteSpace: 'nowrap' };
 
 /** El correo encontrado: verificado, probable o el genérico de su organismo. */
 export function CorreoEncontrado({ r }) {

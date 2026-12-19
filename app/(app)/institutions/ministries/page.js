@@ -9,15 +9,13 @@ import MultiSelectFilter from '@/components/MultiSelectFilter';
 import UpgradeModal from '@/components/UpgradeModal';
 import usePlanPro from '@/lib/usePlanPro';
 import useDirectorio from '@/lib/useDirectorio';
-import CorreoCargo, { useCorreosCargos } from '@/components/CorreoCargo';
+import TablaPersonas from '@/components/TablaPersonas';
 
 // Deriva un "tipo de cargo" a partir del texto libre del cargo, para poder
 // filtrar sin depender de una lista cerrada mantenida a mano.
-const PAGE_SIZES = [20, 50, 100, 200];
 
 // La misma proporción que la tabla de personas de la Comisión Europea.
 // El contacto ocupa columna propia: se enseña entero, no como icono.
-const GRID_PERSONAS = '1.7fr 1fr 1.2fr 1.4fr';
 
 const VERDE = '#1d6f5c';
 const MORADO = '#6d5aef';
@@ -519,104 +517,27 @@ function OrganigramaTab({ members, officials }) {
   );
 }
 
-/**
- * Una celda de la tabla de personas que puede estar bloqueada.
- *
- * Misma pieza que en la Comisión Europea. Con plan enseña el valor; sin
- * él, texto de relleno difuminado que se puede pulsar.
- *
- * El relleno es inventado a propósito: difuminar el valor real con CSS
- * no lo oculta, solo lo despeina, y aquí hay correos y teléfonos de
- * unidades de la Administración.
- *
- * Mientras esPro es null no se pinta nada en el hueco. Son unas
- * décimas, y evita que a un usuario Pro le parpadee un candado.
- */
-function CeldaContacto({ valor, esPro, onUpsell }) {
-  const base = { fontSize: 11.5, color: '#666', minWidth: 0, textAlign: 'center' };
-
-  if (esPro === null) return <div style={base}></div>;
-  if (esPro) return <div style={base}>{valor || '—'}</div>;
-
-  // Sin contacto real no hay nada que vender: se deja la raya y no se
-  // promete un correo que tampoco aparece pagando.
-  if (!valor) return <div style={base}>—</div>;
-
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onUpsell();
-      }}
-      style={{
-        ...base,
-        border: 'none',
-        background: 'none',
-        padding: 0,
-        cursor: 'pointer',
-        fontFamily: 'inherit',
-        filter: 'blur(3.5px)',
-        userSelect: 'none',
-        width: '100%',
-      }}
-      aria-label="Ver el contacto con el Directorio"
-    >
-      buzon.unidad@ministerio.gob.es
-    </button>
-  );
-}
-
 function BuscarTab({ members, officials }) {
   const esPro = usePlanPro();
   // Los contactos son del Directorio, que se contrata aparte (sql/73).
   const conDirectorio = useDirectorio();
-  // Contactos por slug. Con plan llega el dato; sin plan solo `true` donde
-  // hay algo que desbloquear. Las columnas ya no se piden a la tabla desde
-  // el navegador: antes llegaban para todos y el candado solo las tapaba.
-  const [contactos, setContactos] = useState({});
-  useEffect(() => {
-    let cancelado = false;
-    fetch('/api/instituciones/contactos', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (!cancelado && json?.contactos) setContactos(json.contactos);
-      })
-      .catch(() => {});
-    return () => {
-      cancelado = true;
-    };
-  }, []);
   // Objeto y no booleano: esta pestaña tiene dos motivos de venta —el
   // filtro de tipo de cargo y el contacto— y cada uno dice lo suyo.
   const [upsell, setUpsell] = useState(null);
   const [search, setSearch] = useState('');
   const [ministryFilter, setMinistryFilter] = useState(new Set());
   const [typeFilter, setTypeFilter] = useState(new Set());
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-
-  // El tamaño de página se comparte con el resto de directorios: quien
-  // lo pone en 100 en eurodiputados lo encuentra igual aquí.
-  useEffect(() => {
-    const saved = parseInt(window.localStorage.getItem('gt_page_size') || '20', 10);
-    if (PAGE_SIZES.includes(saved)) setPageSize(saved);
-  }, []);
-
-  function changePageSize(n) {
-    setPageSize(n);
-    setPage(1); // sin esto, estar en la página 12 con 20 filas y saltar a 200 deja la tabla vacía
-    try {
-      window.localStorage.setItem('gt_page_size', String(n));
-    } catch {}
-  }
 
   // Unimos ministros + resto del equipo en una sola lista para poder buscar
   // a cualquiera, sin importar su nivel.
   const allPeople = useMemo(() => {
     // Una cartera vacante no es una persona: fuera del buscador.
+    // El ministro también está entre los cargos: de ahí sale su id, para su
+    // correo y para poder guardarlo en una lista.
+    const idPorNombre = new Map(officials.map((o) => [normalizePerson(nameDisplay(o.full_name)), o.id]));
     const fromMembers = members.filter((m) => !esVacante(m) && !esEncargo(m)).map((m) => ({
+      id: idPorNombre.get(normalizePerson(m.full_name)) || null,
+      foto: m.photo_url || null,
       full_name_display: m.full_name,
       role: m.role,
       ministry_name: m.ministry_name || m.role,
@@ -644,10 +565,6 @@ function BuscarTab({ members, officials }) {
       }));
     return [...fromMembers, ...fromOfficials];
   }, [members, officials]);
-
-  // Correo de cada persona de la página: difuminado sin el Directorio;
-  // con él, el correo (personal o de la unidad) o «Buscar correo».
-  const correos = useCorreosCargos(allPeople.filter((p) => !p.isMember));
 
   const ministryOptions = useMemo(() => {
     const unique = [...new Set(allPeople.map((p) => p.ministry_name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -681,25 +598,19 @@ function BuscarTab({ members, officials }) {
     });
   }, [allPeople, search, ministryFilter, typeFilter]);
 
-  // Al filtrar o buscar, volver a la primera página: si no, filtrar
-  // estando en la 8 deja la tabla vacía sin explicación.
-  useEffect(() => {
-    setPage(1);
-  }, [search, ministryFilter, typeFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, totalPages);
-  const slice = filtered.slice((current - 1) * pageSize, current * pageSize);
-  const from = filtered.length === 0 ? 0 : (current - 1) * pageSize + 1;
-  const to = Math.min(current * pageSize, filtered.length);
-
-  const pageNumbers = useMemo(() => {
-    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
-    if (current <= 3) return [1, 2, 3, '…', totalPages];
-    if (current >= totalPages - 2) return [1, '…', totalPages - 2, totalPages - 1, totalPages];
-    return [1, '…', current, '…', totalPages];
-  }, [current, totalPages]);
-
+  const filas = useMemo(
+    () =>
+      filtered.map((p) => ({
+        id: p.id ? `es-ejecutivo:${p.id}` : null,
+        nombre: p.full_name_display,
+        foto: p.foto,
+        href: p.isMember ? `/institutions/ministries/${p.slug}` : `/institutions/ministries/persona/${p.slug}`,
+        cargo: p.role,
+        cargoSub: p.unit_name,
+        casa: p.ministry_name,
+      })),
+    [filtered]
+  );
 
   function clearFilters() {
     setSearch('');
@@ -733,195 +644,20 @@ function BuscarTab({ members, officials }) {
 
       <ChipsFiltros grupos={[[...ministryFilter], [...typeFilter]]} onLimpiar={clearFilters} />
 
-      {filtered.length === 0 ? (
-        <div className="card">
-          <div className="empty-state">
-            <i className="ti ti-user-off"></i>
-            No hay nadie con estos filtros.
-          </div>
-        </div>
-      ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          {/* Cuatro columnas sin filetes intermedios, avatar con
-              iniciales y contacto a la derecha: la misma tabla que la de
-              personas de la Comisión Europea. Antes tenía separadores
-              verticales de medio píxel entre columnas, que no usa
-              ninguna otra tabla de la aplicación. */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: GRID_PERSONAS,
-              padding: '10px 14px',
-              borderBottom: '.5px solid #f0f0eb',
-              fontSize: 10.5,
-              fontWeight: 700,
-              color: '#999',
-              textTransform: 'uppercase',
-            }}
-          >
-            <div>Persona</div>
-            <div>Cargo</div>
-            <div>Ministerio</div>
-            <div style={{ textAlign: 'center' }}>Contacto</div>
-          </div>
-
-          {slice.map((p) => (
-            <Link
-              key={p.slug}
-              href={p.isMember ? `/institutions/ministries/${p.slug}` : `/institutions/ministries/persona/${p.slug}`}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: GRID_PERSONAS,
-                padding: '11px 14px',
-                borderBottom: '.5px solid #f0f0eb',
-                alignItems: 'center',
-                gap: 8,
-                textDecoration: 'none',
-                color: 'inherit',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                <div
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
-                    background: '#ece9e2',
-                    color: '#8d8b83',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    flexShrink: 0,
-                  }}
-                  aria-hidden="true"
-                >
-                  {initials(p.full_name_display)}
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.full_name_display}</div>
-                  {p.unit_name && <div style={{ fontSize: 10.5, color: '#999' }}>{p.unit_name}</div>}
-                </div>
-              </div>
-
-              <div style={{ fontSize: 12, color: '#666', minWidth: 0 }}>{p.role}</div>
-              <div style={{ fontSize: 11.5, color: '#888', minWidth: 0 }}>{p.ministry_name}</div>
-
-              {p.isMember ? (
-                <CeldaContacto
-                  valor={null}
-                  esPro={conDirectorio}
-                  onUpsell={() => {}}
-                />
-              ) : (
-                <span
-                  style={{ minWidth: 0, textAlign: 'center', fontSize: 11.5 }}
-                  onClick={(e) => {
-                    // La fila es un enlace: el clic en el correo no navega.
-                    // Los del modal (en un portal) no están dentro del
-                    // enlace, así que solo se corta su propagación.
-                    e.stopPropagation();
-                    if (e.currentTarget.contains(e.target)) e.preventDefault();
-                  }}
-                >
-                  <CorreoCargo
-                    {...correos.props(p, p.full_name_display, [p.role, p.ministry_name].filter(Boolean).join(', '))}
-                    email={
-                      typeof contactos[p.slug] === 'object'
-                        ? contactos[p.slug].email || contactos[p.slug].unit_email || null
-                        : null
-                    }
-                    alinear="center"
-                    onUpsell={() =>
-                      setUpsell({
-                        title: 'El correo de cada cargo',
-                        message:
-                          'El correo y el teléfono de cada cargo y de su unidad, y «Buscar correo» para quien no lo tenga publicado. Disponible con el Directorio.',
-                      })
-                    }
-                  />
-                </span>
-              )}
-            </Link>
-          ))}
-
-          {/* Mismo patrón que en eurodiputados: con 239 personas y sin
-              paginar, la lista era una tirada interminable. */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '11px 14px',
-              background: '#fcfbf8',
-              flexWrap: 'wrap',
-              gap: 10,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-              <span style={{ fontSize: 11.5, color: '#888' }}>Filas</span>
-              <div style={{ display: 'flex', gap: 2, background: '#fff', border: '.5px solid #e0dfd8', borderRadius: 7, padding: 2 }}>
-                {PAGE_SIZES.map((n) => (
-                  <span
-                    key={n}
-                    onClick={() => changePageSize(n)}
-                    style={{
-                      fontSize: 11,
-                      padding: '3px 8px',
-                      borderRadius: 5,
-                      cursor: 'pointer',
-                      background: pageSize === n ? '#ecebe5' : 'transparent',
-                      color: pageSize === n ? '#1a1a18' : '#666',
-                    }}
-                  >
-                    {n}
-                  </span>
-                ))}
-              </div>
-              <span style={{ fontSize: 11.5, color: '#888' }}>
-                {from}–{to} de {filtered.length}
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span
-                onClick={() => setPage(Math.max(1, current - 1))}
-                style={{ border: '.5px solid #e0dfd8', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: current === 1 ? '#ccc' : '#555' }}
-              >
-                <i className="ti ti-chevron-left" style={{ fontSize: 13 }}></i>
-              </span>
-              {pageNumbers.map((n, i) =>
-                n === '…' ? (
-                  <span key={`e${i}`} style={{ fontSize: 11.5, color: '#aaa', padding: '0 3px' }}>…</span>
-                ) : (
-                  <span
-                    key={n}
-                    onClick={() => setPage(n)}
-                    style={{
-                      borderRadius: 6,
-                      padding: '4px 10px',
-                      fontSize: 11.5,
-                      cursor: 'pointer',
-                      background: n === current ? '#ecebe5' : 'transparent',
-                      color: n === current ? '#1a1a18' : '#555',
-                      border: n === current ? 'none' : '.5px solid #e0dfd8',
-                    }}
-                  >
-                    {n}
-                  </span>
-                )
-              )}
-              <span
-                onClick={() => setPage(Math.min(totalPages, current + 1))}
-                style={{ border: '.5px solid #e0dfd8', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: current === totalPages ? '#ccc' : '#555' }}
-              >
-                <i className="ti ti-chevron-right" style={{ fontSize: 13 }}></i>
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      <TablaPersonas
+        filas={filas}
+        titulos={{ casa: 'Ministerio' }}
+        acceso={conDirectorio}
+        onUpsell={() =>
+          setUpsell({
+            title: 'El correo de cada cargo',
+            message:
+              'El correo y el teléfono de cada cargo y de su unidad, y «Buscar correo» para quien no lo tenga publicado. Disponible con el Directorio.',
+          })
+        }
+        reinicio={[search, ministryFilter, typeFilter]}
+        vacio="No hay nadie con estos filtros."
+      />
       {upsell && (
         <UpgradeModal title={upsell.title} message={upsell.message} onClose={() => setUpsell(null)} />
       )}

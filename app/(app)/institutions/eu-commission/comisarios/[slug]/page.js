@@ -1,6 +1,6 @@
 'use client';
 
-import BuscarCorreo, { useCorreosEncontrados } from '@/components/BuscarCorreo';
+import TablaPersonas from '@/components/TablaPersonas';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -10,7 +10,6 @@ import FollowButton from '@/components/FollowButton';
 import PanelBloqueado, { FILAS_GABINETE } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
 import { cifraPlazo } from '@/lib/plazos';
-import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de un comisario europeo.
@@ -95,11 +94,6 @@ export default function ComisarioDetailPage() {
   const [direcciones, setDirecciones] = useState([]);
   const [expedientes, setExpedientes] = useState([]);
 
-  const { encontrados, probables, apuntar } = useCorreosEncontrados(
-    gabinete.filter((p) => !(p.email && !p.email_dubious)).map((p) => `ue-ejecutivo:${p.id}`),
-    esPro === true
-  );
-
   useEffect(() => {
     if (!slug) return;
     let cancelled = false;
@@ -179,7 +173,7 @@ export default function ComisarioDetailPage() {
 
   if (c === undefined) {
     return (
-      <div className="sec" style={{ maxWidth: 860 }}>
+      <div className="sec" style={{ maxWidth: 900 }}>
         <div className="spinner"></div>
       </div>
     );
@@ -187,7 +181,7 @@ export default function ComisarioDetailPage() {
 
   if (c === null) {
     return (
-      <div className="sec" style={{ maxWidth: 860 }}>
+      <div className="sec" style={{ maxWidth: 900 }}>
         <div className="card">
           <div className="empty-state">
             <i className="ti ti-user-off"></i>
@@ -200,7 +194,7 @@ export default function ComisarioDetailPage() {
   }
 
   return (
-    <div className="sec" style={{ maxWidth: 860 }}>
+    <div className="sec" style={{ maxWidth: 900 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
         <BackLink fallbackHref="/institutions/eu-commission" fallbackLabel="Comisión Europea" />
         <span style={{ fontSize: 11.5, color: '#e0dfd8' }}>|</span>
@@ -282,33 +276,7 @@ export default function ComisarioDetailPage() {
           <div style={{ fontSize: 11.5, color: '#8b8780', marginBottom: 14 }}>
             Quien lleva su agenda y prepara sus decisiones.
           </div>
-          {gabinete.map((p) => (
-            <div
-              key={p.id}
-              style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0', borderTop: '.5px solid #f2f0ec' }}
-            >
-              <Avatar nombre={p.full_name} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.full_name}</div>
-                <div style={{ fontSize: 10.5, color: '#a8a49c', marginTop: 2 }}>{p.role}</div>
-              </div>
-              {p.email && !p.email_dubious ? (
-                <ConCopia email={p.email}><a
-                  href={`mailto:${p.email}`}
-                  style={{ fontSize: 11, color: '#8b8780', flexShrink: 0, textDecoration: 'none' }}
-                >
-                  {p.email}
-                </a></ConCopia>
-              ) : (
-                <BuscarCorreo
-                  persona={{ id: `ue-ejecutivo:${p.id}`, nombre: p.full_name, cargo: p.role }}
-                  encontrado={encontrados[`ue-ejecutivo:${p.id}`]}
-                      probable={probables[`ue-ejecutivo:${p.id}`]}
-                  onResultado={(r) => apuntar(`ue-ejecutivo:${p.id}`, r)}
-                />
-              )}
-            </div>
-          ))}
+          <TablaPersonas dentro acceso filas={gabinete.map((p) => ({ id: `ue-ejecutivo:${p.id}`, nombre: p.full_name, cargo: p.role }))} />
         </div>
       )}
 

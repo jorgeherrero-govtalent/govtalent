@@ -8,7 +8,7 @@ import BackLink from '@/components/BackLink';
 import FollowButton from '@/components/FollowButton';
 import UpgradeModal from '@/components/UpgradeModal';
 import useDirectorio from '@/lib/useDirectorio';
-import BuscarCorreo, { useCorreosEncontrados } from '@/components/BuscarCorreo';
+import TablaPersonas from '@/components/TablaPersonas';
 import ConCopia from '@/components/ConCopia';
 
 const GROUP_COLORS = {
@@ -262,27 +262,6 @@ export default function MepDetailPage() {
   // eurodiputado. Los nombres los ve cualquiera; «Buscar correo», con el
   // Directorio.
   const [equipo, setEquipo] = useState([]);
-  const [verAgrupacion, setVerAgrupacion] = useState({});
-  const idsEquipo = useMemo(
-    () => equipo.filter((e) => BUSCABLE.has(e.tipo)).map((e) => `ue-legislativo-asistente:${e.id}`),
-    [equipo]
-  );
-  const { encontrados, probables, apuntar } = useCorreosEncontrados(idsEquipo, esPro === true && tab === 'equipo');
-  // Correos que ya tenemos (sql/80), solo con el Directorio.
-  const [correosEquipo, setCorreosEquipo] = useState({});
-  useEffect(() => {
-    if (esPro !== true || tab !== 'equipo' || !mep?.id) return;
-    let vivo = true;
-    fetch(`/api/instituciones/asistentes-contacto?mep=${encodeURIComponent(mep.id)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (vivo && j?.correos) setCorreosEquipo(j.correos);
-      })
-      .catch(() => {});
-    return () => {
-      vivo = false;
-    };
-  }, [esPro, tab, mep?.id]);
 
   useEffect(() => {
     if (!slug) return;
@@ -370,7 +349,7 @@ export default function MepDetailPage() {
 
   if (mep === undefined) {
     return (
-      <div className="sec" style={{ maxWidth: 720 }}>
+      <div className="sec" style={{ maxWidth: 900 }}>
         <div className="spinner"></div>
       </div>
     );
@@ -378,7 +357,7 @@ export default function MepDetailPage() {
 
   if (mep === null) {
     return (
-      <div className="sec" style={{ maxWidth: 720 }}>
+      <div className="sec" style={{ maxWidth: 900 }}>
         <div className="card">
           <div className="empty-state">
             <i className="ti ti-user-off"></i>
@@ -402,7 +381,7 @@ export default function MepDetailPage() {
   ];
 
   return (
-    <div className="sec" style={{ maxWidth: 720 }}>
+    <div className="sec" style={{ maxWidth: 900 }}>
       {/* A esta ficha se llega desde cuatro sitios: el directorio del PE,
           una comisión, los actores de un expediente y los ponentes de un
           procedimiento. El atrás devuelve a donde estabas; la miga de pan
@@ -507,68 +486,26 @@ export default function MepDetailPage() {
 
       {tab === 'equipo' && (
         <div style={{ ...CARD, marginBottom: 12 }}>
-          {GRUPOS_EQUIPO.map((g) => {
-            const gente = equipo.filter((e) => e.tipo === g.tipo);
-            if (gente.length === 0) return null;
-            const plegable = gente.length > 8;
-            const visibles = plegable && !verAgrupacion[g.tipo] ? gente.slice(0, 8) : gente;
-            return (
-              <div key={g.tipo} style={{ marginBottom: 18 }}>
-                <div style={LABEL}>
-                  {g.titulo} ({gente.length})
-                </div>
-                {g.nota ? <div style={{ fontSize: 11.5, color: '#a8a49c', margin: '-6px 0 8px' }}>{g.nota}</div> : null}
-                {visibles.map((e) => {
-                  const idPro = `ue-legislativo-asistente:${e.id}`;
-                  return (
-                    <div
-                      key={`${g.tipo}-${e.id}`}
-                      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '.5px solid #f2f0ec', flexWrap: 'wrap' }}
-                    >
-                      <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 7 }}>
-                        {e.nombre}
-                        {e.linkedin ? (
-                          <a
-                            href={e.linkedin}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`LinkedIn de ${e.nombre}`}
-                            style={{ color: '#a8a49c', display: 'flex' }}
-                          >
-                            <i className="ti ti-brand-linkedin" style={{ fontSize: 15 }} aria-hidden="true"></i>
-                          </a>
-                        ) : null}
-                      </div>
-                      {esPro === true && correosEquipo[e.id] ? (
-                        <ConCopia email={correosEquipo[e.id]}><a
-                          href={`mailto:${correosEquipo[e.id]}`}
-                          style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' }}
-                        >
-                          {correosEquipo[e.id]}
-                        </a></ConCopia>
-                      ) : esPro === true && BUSCABLE.has(e.tipo) ? (
-                        <BuscarCorreo
-                          persona={{ id: idPro, nombre: e.nombre, cargo: `${g.singular} de ${mep.full_name}` }}
-                          encontrado={encontrados[idPro]}
-                      probable={probables[idPro]}
-                          onResultado={(r) => apuntar(idPro, r)}
-                        />
-                      ) : null}
-                    </div>
-                  );
-                })}
-                {plegable ? (
-                  <button
-                    type="button"
-                    onClick={() => setVerAgrupacion((v) => ({ ...v, [g.tipo]: !v[g.tipo] }))}
-                    style={{ fontSize: 12, color: '#8b8780', background: 'none', border: 'none', cursor: 'pointer', padding: '8px 0 0' }}
-                  >
-                    {verAgrupacion[g.tipo] ? 'Ver menos' : `Ver los ${gente.length}`}
-                  </button>
-                ) : null}
-              </div>
-            );
-          })}
+          <TablaPersonas
+            dentro
+            titulos={{ cargo: 'Tipo' }}
+            acceso={esPro}
+            filas={GRUPOS_EQUIPO.flatMap((g) =>
+              equipo
+                .filter((e) => e.tipo === g.tipo)
+                .map((e) => ({
+                  id: BUSCABLE.has(e.tipo) ? `ue-legislativo-asistente:${e.id}` : null,
+                  nombre: e.nombre,
+                  cargo: g.singular || g.titulo,
+                  cargoSub: g.nota,
+                  extra: e.linkedin ? (
+                    <a href={e.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn de ${e.nombre}`} style={{ display: 'inline-flex', color: '#77736b' }}>
+                      <i className="ti ti-brand-linkedin" style={{ fontSize: 15 }} aria-hidden="true"></i>
+                    </a>
+                  ) : null,
+                }))
+            )}
+          />
         </div>
       )}
 

@@ -3,7 +3,8 @@
 import PruebaAIFinder from '@/components/contactos/PruebaAIFinder';
 import CampoBusqueda from '@/components/CampoBusqueda';
 
-import BuscarCorreo, { useCorreosEncontrados, CorreoEncontrado } from '@/components/BuscarCorreo';
+import { useCorreosEncontrados } from '@/components/BuscarCorreo';
+import CorreoPersona from '@/components/CorreoPersona';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import * as XLSX from 'xlsx';
@@ -13,12 +14,10 @@ import { useTotalDirectorio, masDe } from '@/lib/useTotalDirectorio';
 import NuevaBusquedaContactos, { etiquetasContactos } from '@/components/contactos/NuevaBusquedaContactos';
 import BuscarPersonas from '@/components/buscador/BuscarPersonas';
 import BuscarCorreoModal from '@/components/BuscarCorreoModal';
-import { ModalGuardarLista, ModalEnriquecerVarios, ModalComprar, BarraSeleccion, useEnriquecer, avisarSaldo, ESTILOS_CONTACTOS, PASOS_CORREO } from '@/components/ContactosUI';
-import EnCurso from '@/components/EnCurso';
+import { ModalGuardarLista, ModalEnriquecerVarios, ModalComprar, BarraSeleccion, useEnriquecer, avisarSaldo, ESTILOS_CONTACTOS } from '@/components/ContactosUI';
 import { filtrosVacios } from '@/lib/contactosFiltros';
 import FotoPersona, { useFotos } from '@/components/FotoPersona';
 import { CREDITOS_CORREO, CREDITOS_CORREO_FUERA, creditosTexto } from '@/lib/costesCreditos';
-import ConCopia from '@/components/ConCopia';
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100, 200];
 // Lo máximo que admite una lista (lib/listas.js).
@@ -45,10 +44,12 @@ const memoria = { userId: null, filas: null, en: 0 };
 // tenerlo todo bajo «instituciones» mezclaba alcaldes con periodistas. La
 // jurisdicción ya la dice el nivel (Comisión y Parlamento Europeo son la UE).
 const BLOQUES = [
-  { value: 'todas', label: 'Todo', entidad: 'Institución u organización' },
   { value: 'instituciones', label: 'Instituciones', nivel: 'Nivel', entidad: 'Institución' },
   { value: 'organizaciones', label: 'Organizaciones', nivel: 'Tipo de organización', entidad: 'Organización' },
   { value: 'medios', label: 'Medios y actores sociales', nivel: 'Tipo de medio', entidad: 'Medio u organización' },
+  // El último (Jorge, 19-12-2026): se entra por Instituciones, que es donde
+  // más aporta GovTalent, y no por «20 minutos», que era el primero de «Todo».
+  { value: 'todas', label: 'Todo', entidad: 'Institución u organización' },
 ];
 
 // Orden de los niveles dentro de cada bloque en el filtro.
@@ -69,6 +70,8 @@ const NIVELES = {
   organizaciones: ['Patronales', 'Sociedades estatales', 'Corporaciones de Derecho Público'],
   medios: ['Prensa', 'Radio y televisión', 'Partidos políticos', 'Sindicatos', 'ONG', 'Organismos internacionales'],
 };
+
+const ORDEN_NIVELES = Object.values(NIVELES).flat();
 
 // Las filas de la Agenda de la Comunicación (sql/69-71) traen su categoría de
 // origen en categoria_unidad.
@@ -447,6 +450,8 @@ function DirectorioInstitucional() {
 
   const aplicarBusqueda = useCallback((b) => {
     iaRegistrada.current = null;
+    setBloque('todas');
+    setNivelFilter(new Set());
     setIa({ filtros: b.filtros, consulta: b.consulta || '', origen: b.origen || 'filtros', persona: b.persona || null });
   }, []);
 
@@ -503,7 +508,8 @@ function DirectorioInstitucional() {
   // para abrir a una persona en Base de datos).
   const [search, setSearch] = useState(() => params.get('b') || '');
   const fotos = useFotos();
-  const [bloque, setBloque] = useState('todas');
+  // Con algo ya buscado (?b=, ?q=) se abre en «Todo»: puede estar en cualquier bloque.
+  const [bloque, setBloque] = useState(() => (params.get('b') || qInicial ? 'todas' : 'instituciones'));
   const [nivelFilter, setNivelFilter] = useState(new Set());
   const [institucionFilter, setInstitucionFilter] = useState(new Set());
   const [areaFilter, setAreaFilter] = useState(new Set());
@@ -550,6 +556,10 @@ function DirectorioInstitucional() {
         const totalP = fetch('/api/instituciones/directorio/total')
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null);
+        // Los ya verificados, para ordenar y exportar con ellos. Sin ellos se sigue.
+        const verificadosP = fetch('/api/contactos/verificados')
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
         const inicialesP = Promise.all(Array.from({ length: BLOQUES_INICIALES }, (_, i) => pedirBloque(i)));
         inicialesP.catch(() => {});
         // Si el directorio ha crecido por encima de lo que cubren los
@@ -561,12 +571,14 @@ function DirectorioInstitucional() {
         const extra = [];
         for (let i = BLOQUES_INICIALES; i < nBloques; i += 1) extra.push(pedirBloque(i));
         const bloques = [...(await inicialesP), ...(await Promise.all(extra))];
+        const verificados = (await verificadosP)?.correos || {};
         const acumulado = [];
         for (const { c = [], f = [] } of bloques) {
           for (const valores of f) {
             const fila = {};
             for (let k = 0; k < c.length; k += 1) fila[c[k]] = valores[k];
             [fila.bloque, fila.nivel] = clasificar(fila);
+            fila.verificado = verificados[fila.id] || null;
             acumulado.push(fila);
           }
         }
@@ -656,12 +668,17 @@ function DirectorioInstitucional() {
   // Las instituciones u organizaciones del bloque y los niveles elegidos: no
   // tiene sentido ofrecer los medios cuando estás mirando ministerios.
   const institucionValues = useMemo(() => {
-    const set = new Set();
+    const puesto = new Map(); // institución → el puesto de su nivel
     base.forEach((f) => {
-      if (!enBloque(f) || !enNivel(f)) return;
-      if (f.institucion) set.add(f.institucion);
+      if (!enBloque(f) || !enNivel(f) || !f.institucion) return;
+      const n = ORDEN_NIVELES.indexOf(f.nivel);
+      if (n < (puesto.get(f.institucion) ?? 99)) puesto.set(f.institucion, n);
     });
-    return [...set].sort((a, b) => a.localeCompare(b, 'es')).map((v) => ({ value: v, label: v }));
+    // Primero las instituciones (ministerios, Congreso, Senado…), luego las
+    // organizaciones y al final los medios; dentro de cada nivel, por nombre.
+    return [...puesto.entries()]
+      .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], 'es'))
+      .map(([v]) => ({ value: v, label: v }));
   }, [base, bloque, nivelFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const areaValues = useMemo(() => {
@@ -735,7 +752,7 @@ function DirectorioInstitucional() {
       // Se queda el de mayor rango; a igualdad, el que tenga correo.
       const mejor =
         (f.orden ?? 99) < (prev.orden ?? 99) ||
-        ((f.orden ?? 99) === (prev.orden ?? 99) && f.email && !prev.email);
+        ((f.orden ?? 99) === (prev.orden ?? 99) && (f.email || f.verificado) && !(prev.email || prev.verificado));
       const base = mejor ? { ...f } : prev;
       porPersona.set(k, { ...base, otrosCargos: (prev.otrosCargos || 0) + 1 });
     });
@@ -748,8 +765,8 @@ function DirectorioInstitucional() {
     // natural de la tabla enterraba los contactos utiles.
     if (!sortConfig.key) {
       out.sort((a, b) => {
-        const ea = a.email ? 1 : 0;
-        const eb = b.email ? 1 : 0;
+        const ea = a.email || a.verificado ? 1 : 0;
+        const eb = b.email || b.verificado ? 1 : 0;
         if (ea !== eb) return eb - ea;
         return (b.contactabilidad || 0) - (a.contactabilidad || 0);
       });
@@ -864,7 +881,7 @@ function DirectorioInstitucional() {
   //    el navegador y la lista no podría repetirlos.
   const hayFiltrosTabla =
     !!search.trim() ||
-    bloque !== 'todas' ||
+    (ia ? bloque !== 'todas' : !['todas', 'instituciones'].includes(bloque)) ||
     nivelFilter.size + institucionFilter.size + areaFilter.size + paisFilter.size + bandaFilter.size + contactoFilter.size > 0;
   const puedeGuardarLista = !iaCargando && filtered.length > 0 && (selectedIds.size > 0 || !!ia || hayFiltrosTabla);
   function abrirGuardarLista() {
@@ -937,7 +954,7 @@ function DirectorioInstitucional() {
         Poder: f.tipo_institucion || '',
         Área: f.area || '',
         Titular: f.es_titular ? 'Sí' : 'No',
-        Email: limpiarEmail(f.email) || '',
+        Email: limpiarEmail(f.email) || correoHallado(f)?.email || f.verificado || '',
         'Email de la unidad': limpiarEmail(f.email_unidad) || '',
         Teléfono: f.telefono || '',
         'Dirección postal': f.direccion_postal || '',
@@ -1368,33 +1385,16 @@ function DirectorioInstitucional() {
                   <ScoreBarras score={f.contactabilidad} />
                 </td>
                 <td style={{ padding: '11px 18px' }}>
-                  {limpiarEmail(f.email) ? (
-                    <ConCopia email={limpiarEmail(f.email)}><a
-                      href={`mailto:${limpiarEmail(f.email)}`}
-                      style={{ color: '#8a897f', textDecoration: 'none' }}
-                    >
-                      {limpiarEmail(f.email)}
-                    </a></ConCopia>
-                  ) : enr.get(f.id)?.fase === 'buscando' ? (
-                    <EnCurso pasos={PASOS_CORREO} icono="ti-mail-search" onDetener={() => detener(f.id)} />
-                  ) : correoHallado(f) ? (
-                    <CorreoEncontrado r={correoHallado(f)} />
-                  ) : limpiarEmail(f.email_unidad) ? (
-                    <ConCopia email={limpiarEmail(f.email_unidad)}><a
-                      href={`mailto:${limpiarEmail(f.email_unidad)}`}
-                      style={{ color: '#8a897f', textDecoration: 'none' }}
-                    >
-                      {limpiarEmail(f.email_unidad)}
-                    </a></ConCopia>
-                  ) : (
-                    <BuscarCorreo
-                      persona={{ id: f.id, nombre: f.nombre, cargo: [f.cargo, f.institucion].filter(Boolean).join(', ') }}
-                      encontrado={hallado(f) || undefined}
-                      probable={probables[f.id]}
-                      onResultado={(r) => apuntar(f.id, r)}
-                      alinear="left"
-                    />
-                  )}
+                  <CorreoPersona
+                    persona={{ id: f.id, nombre: f.nombre, cargo: [f.cargo, f.institucion].filter(Boolean).join(', ') }}
+                    email={f.email}
+                    general={f.email_unidad}
+                    encontrado={hallado(f) || undefined}
+                    probable={probables[f.id]}
+                    onResultado={(r) => apuntar(f.id, r)}
+                    buscando={enr.get(f.id)?.fase === 'buscando'}
+                    onDetener={() => detener(f.id)}
+                  />
                 </td>
               </tr>
             ))}
@@ -1402,6 +1402,14 @@ function DirectorioInstitucional() {
               <tr>
                 <td colSpan={6} style={{ padding: 30, textAlign: 'center', color: '#999' }}>
                   No hay personas que coincidan con estos filtros.
+                  {bloque !== 'todas' && (
+                    <>
+                      {' '}
+                      <button type="button" className="gt-vertodo" onClick={() => setBloque('todas')}>
+                        Buscar en todo
+                      </button>
+                    </>
+                  )}
                 </td>
               </tr>
             )}

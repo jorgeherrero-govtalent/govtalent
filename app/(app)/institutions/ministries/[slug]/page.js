@@ -7,8 +7,8 @@ import { createClient } from '@/lib/supabase/client';
 import { toast } from '@/lib/toast';
 import BackLink from '@/components/BackLink';
 import FollowButton from '@/components/FollowButton';
-import UpgradeModal from '@/components/UpgradeModal';
-import CorreoCargo, { useCorreosCargos } from '@/components/CorreoCargo';
+import TablaPersonas from '@/components/TablaPersonas';
+import useDirectorio from '@/lib/useDirectorio';
 import ConCopia from '@/components/ConCopia';
 
 // Cartera sin titular («Pendiente de nombramiento»): ver syncGovernment.js.
@@ -235,10 +235,7 @@ export default function GovernmentMemberProfilePage() {
     });
   }, [member, officials, vicepresidents]);
 
-  // Correo de cada cargo del equipo: difuminado sin el Directorio; con él,
-  // el correo o «Buscar correo».
-  const correos = useCorreosCargos(team);
-  const [upsell, setUpsell] = useState(false);
+  const conDirectorio = useDirectorio();
 
 
   if (notFound) {
@@ -280,7 +277,7 @@ export default function GovernmentMemberProfilePage() {
   ];
 
   return (
-    <div className="sec" style={{ maxWidth: 800 }}>
+    <div className="sec" style={{ maxWidth: 900 }}>
       {/* El atrás va antes de la miga: la miga dice DÓNDE estás, el atrás
           de dónde VIENES. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
@@ -411,55 +408,16 @@ export default function GovernmentMemberProfilePage() {
               No hay cargos registrados para este ministerio.
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              {team.map((o, i) => (
-                <div
-                  key={o.slug}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    padding: '9px 0',
-                    borderBottom: i === team.length - 1 ? 'none' : '.5px solid #f0f0eb',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                <Link
-                  href={`/institutions/ministries/persona/${o.slug}`}
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 260px', minWidth: 0, textDecoration: 'none', color: 'inherit' }}
-                >
-                  <div
-                    style={{
-                      width: 30,
-                      height: 30,
-                      borderRadius: '50%',
-                      background: '#ece9e2',
-                      color: '#8d8b83',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 10,
-                      fontWeight: 700,
-                      flexShrink: 0,
-                    }}
-                    aria-hidden="true"
-                  >
-                    {initials(nameDisplay(o.full_name))}
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12.5, fontWeight: 600 }}>{nameDisplay(o.full_name)}</div>
-                    <div style={{ fontSize: 11, color: '#999' }}>{cargoExacto(o)}</div>
-                  </div>
-                </Link>
-                <div style={{ marginLeft: 'auto', textAlign: 'right', minWidth: 0 }}>
-                  <CorreoCargo
-                    {...correos.props(o, nameDisplay(o.full_name), [cargoExacto(o), o.ministry_name].filter(Boolean).join(', '))}
-                    onUpsell={() => setUpsell(true)}
-                  />
-                </div>
-                </div>
-              ))}
-            </div>
+            <TablaPersonas
+              dentro
+              acceso={conDirectorio}
+              filas={team.map((o) => ({
+                id: `es-ejecutivo:${o.id}`,
+                nombre: nameDisplay(o.full_name),
+                href: `/institutions/ministries/persona/${o.slug}`,
+                cargo: cargoExacto(o),
+              }))}
+            />
           )}
           <div style={{ fontSize: 11, color: '#aaa', marginTop: 14, paddingTop: 11, borderTop: '.5px solid #f0f0eb' }}>
             Datos obtenidos de La Moncloa, DIR3, organigrama y fuentes oficiales.
@@ -548,14 +506,6 @@ export default function GovernmentMemberProfilePage() {
         <i className="ti ti-shield-check" style={{ fontSize: 13 }}></i>
         Datos obtenidos de La Moncloa, DIR3, organigrama y fuentes oficiales.
       </div>
-      {upsell && (
-        <UpgradeModal
-          title="Disponible con suscripción"
-          message="El correo y el teléfono de cada cargo, y «Buscar correo» para quien no lo tenga publicado. Con el Directorio."
-          href="/precios"
-          onClose={() => setUpsell(false)}
-        />
-      )}
     </div>
   );
 }

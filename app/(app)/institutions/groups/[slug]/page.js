@@ -2,7 +2,7 @@
 
 import CampoBusqueda from '@/components/CampoBusqueda';
 
-import BuscarCorreo, { useCorreosEncontrados } from '@/components/BuscarCorreo';
+import TablaPersonas from '@/components/TablaPersonas';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -14,7 +14,6 @@ import UpgradeModal from '@/components/UpgradeModal';
 import useDirectorio from '@/lib/useDirectorio';
 import { groupColor, grupoCorto } from '@/lib/grupos';
 import LogoGrupo from '@/components/LogoGrupo';
-import ConCopia from '@/components/ConCopia';
 
 /**
  * Ficha de un grupo parlamentario.
@@ -148,47 +147,6 @@ function Avatar({ nombre, url, size = 28, plano = false }) {
   );
 }
 
-// La píldora de la derecha en cada fila de asesor. Dice si hay correo,
-// nunca cuál: el correo solo llega si /api/instituciones/asesores/contacto
-// ha dicho que sí, y esa decisión se toma en el servidor.
-function CeldaCorreo({ tiene, correo, onUpsell }) {
-  if (!tiene) {
-    return <span style={{ fontSize: 11, color: '#a8a49c', flexShrink: 0 }}>sin correo</span>;
-  }
-  if (correo) {
-    return (
-      <ConCopia email={correo}><a
-        href={`mailto:${correo}`}
-        style={{ fontSize: 11, color: '#666', flexShrink: 0, textDecoration: 'none', borderBottom: '.5px solid #e0dfd8' }}
-      >
-        {correo}
-      </a></ConCopia>
-    );
-  }
-  return (
-    <span
-      onClick={onUpsell}
-      style={{
-        fontSize: 10,
-        fontWeight: 600,
-        background: '#f0eefe',
-        color: '#6d5aef',
-        padding: '3px 9px',
-        borderRadius: 10,
-        whiteSpace: 'nowrap',
-        flexShrink: 0,
-        cursor: 'pointer',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 4,
-      }}
-    >
-      <i className="ti ti-bolt" style={{ fontSize: 11 }}></i>
-      Correo con el Directorio
-    </span>
-  );
-}
-
 export default function GroupDetailPage() {
   const supabase = createClient();
   const { slug } = useParams();
@@ -209,12 +167,9 @@ export default function GroupDetailPage() {
   const [asesores, setAsesores] = useState([]);
   const [buscarAsesor, setBuscarAsesor] = useState('');
   const [categoriaAsesor, setCategoriaAsesor] = useState('');
-  const [correos, setCorreos] = useState(null);
   const [upsell, setUpsell] = useState(null);
   // Los correos de asesores son del Directorio (sql/73).
   const esPro = useDirectorio();
-  const idsSinCorreo = useMemo(() => asesores.filter((a) => !a.tiene_email).map((a) => `es-legislativo-asesor:${a.id}`), [asesores]);
-  const { encontrados, probables, apuntar } = useCorreosEncontrados(idsSinCorreo, esPro === true && tab === 'equipo');
 
   useEffect(() => {
     if (!slug) return;
@@ -317,32 +272,6 @@ export default function GroupDetailPage() {
       // Sin window o con una query rara, se queda en Resumen.
     }
   }, []);
-
-  // Los correos se piden una sola vez por grupo, y solo cuando hay plan
-  // y alguien ha abierto la pestaña. Mientras tanto la lista se pinta
-  // igual: lo único que cambia es si la píldora vende Pro o enseña la
-  // dirección.
-  useEffect(() => {
-    if (esPro !== true || tab !== 'equipo' || correos !== null) return;
-    if (!grupo?.group_id || asesores.length === 0) return;
-    let cancelado = false;
-
-    (async () => {
-      try {
-        const res = await fetch(`/api/instituciones/asesores/contacto?grupo=${grupo.group_id}`);
-        const json = await res.json();
-        if (!cancelado) setCorreos(res.ok ? json.correos || {} : {});
-      } catch {
-        // Un fallo de red no debe romper la pestaña: se queda con el
-        // candado puesto, que es el estado seguro.
-        if (!cancelado) setCorreos({});
-      }
-    })();
-
-    return () => {
-      cancelado = true;
-    };
-  }, [esPro, tab, correos, grupo, asesores.length]);
 
   const comisionesConPortavoz = useMemo(
     () => [...new Set(portavoces.map((p) => p.committee_name))].sort((a, b) => a.localeCompare(b)),
@@ -848,48 +777,29 @@ export default function GroupDetailPage() {
                   : 'Ningún asesor con estos filtros.'}
               </div>
             ) : (
-              asesoresFiltrados.map((a) => (
-                <div key={a.id} style={FILA} title={a.cargo}>
-                  <Avatar nombre={a.full_name} size={32} plano />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12.5, fontWeight: 600 }}>{a.full_name}</div>
-                    <div style={{ fontSize: 10.5, color: '#999', marginTop: 1 }}>
-                      {[a.categoria, desdeCuando(a.fecha_alta)].filter(Boolean).join(', ')}
-                    </div>
-                  </div>
-                  {a.linkedin_url && (
-                    <a
-                      href={a.linkedin_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`LinkedIn de ${a.full_name}`}
-                      style={{ color: '#a8a49c', flexShrink: 0, display: 'flex' }}
-                    >
-                      <i className="ti ti-brand-linkedin" style={{ fontSize: 15 }}></i>
+              <TablaPersonas
+                dentro
+                acceso={esPro}
+                onUpsell={() =>
+                  setUpsell({
+                    title: 'El correo de los asesores',
+                    message:
+                      'La dirección de cada asesor del grupo, para escribir a quien prepara el expediente y no solo a quien lo defiende. Disponible con el Directorio.',
+                  })
+                }
+                reinicio={[buscarAsesor, categoriaAsesor]}
+                filas={asesoresFiltrados.map((a) => ({
+                  id: `es-legislativo-asesor:${a.id}`,
+                  nombre: a.full_name,
+                  cargo: a.categoria,
+                  cargoSub: desdeCuando(a.fecha_alta),
+                  extra: a.linkedin_url ? (
+                    <a href={a.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn de ${a.full_name}`} style={{ display: 'inline-flex', color: '#77736b' }}>
+                      <i className="ti ti-brand-linkedin" style={{ fontSize: 15 }} aria-hidden="true"></i>
                     </a>
-                  )}
-                  {esPro === true && !a.tiene_email ? (
-                    <BuscarCorreo
-                      persona={{ id: `es-legislativo-asesor:${a.id}`, nombre: a.full_name, cargo: [a.cargo || a.categoria, grupo?.name].filter(Boolean).join(', ') }}
-                      encontrado={encontrados[`es-legislativo-asesor:${a.id}`]}
-                      probable={probables[`es-legislativo-asesor:${a.id}`]}
-                      onResultado={(r) => apuntar(`es-legislativo-asesor:${a.id}`, r)}
-                    />
-                  ) : (
-                  <CeldaCorreo
-                    tiene={a.tiene_email}
-                    correo={correos?.[a.slug]}
-                    onUpsell={() =>
-                      setUpsell({
-                        title: 'El correo de los asesores',
-                        message:
-                          'La dirección de cada asesor del grupo, para escribir a quien prepara el expediente y no solo a quien lo defiende. Disponible con el Directorio.',
-                      })
-                    }
-                  />
-                  )}
-                </div>
-              ))
+                  ) : null,
+                }))}
+              />
             )}
             {asesoresFiltrados.length > 0 && asesoresFiltrados.length < asesores.length && (
               <div style={{ fontSize: 11.5, color: '#888', paddingTop: 12 }}>

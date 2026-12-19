@@ -5,7 +5,7 @@ import BackLink from '@/components/BackLink';
 import CampoBusqueda from '@/components/CampoBusqueda';
 import BanderaCcaa from '@/components/BanderaCcaa';
 import MultiSelectFilter from '@/components/MultiSelectFilter';
-import Paginacion, { usePaginacion } from '@/components/Paginacion';
+import TablaPersonas from '@/components/TablaPersonas';
 import UpgradeModal from '@/components/UpgradeModal';
 import CorreoCargo from '@/components/CorreoCargo';
 import { useCorreosEncontrados } from '@/components/BuscarCorreo';
@@ -121,7 +121,7 @@ export default function GobiernoAutonomicoPage({ params }) {
 
   // «Buscar correo» para quien no lo tiene publicado (con el Directorio).
   const sinCorreo = useMemo(
-    () => (acceso === true && datos ? datos.personas.filter((p) => !p.email).map((p) => p.id) : []),
+    () => (acceso === true && datos ? [datos.presidente, ...datos.vicepresidentes, ...datos.consejeros].filter((p) => p && !p.email).map((p) => p.id) : []),
     [acceso, datos]
   );
   const { encontrados, probables, apuntar } = useCorreosEncontrados(sinCorreo, acceso === true);
@@ -174,7 +174,10 @@ export default function GobiernoAutonomicoPage({ params }) {
         (!t || norm(`${p.nombre} ${p.cargo} ${p.unidad || ''} ${p.departamento || ''}`).includes(t))
     );
   }, [datos, q, niveles, consejerias]);
-  const pag = usePaginacion(personas.length, [q, niveles, consejerias]);
+  const filas = useMemo(
+    () => personas.map((p) => ({ id: p.id, nombre: p.nombre, foto: p.foto, cargo: p.cargo, cargoSub: p.unidad !== p.departamento ? p.unidad : null, casa: p.departamento || datos?.gobierno?.nombre })),
+    [personas, datos]
+  );
 
   if (error) {
     return (
@@ -402,43 +405,7 @@ export default function GobiernoAutonomicoPage({ params }) {
             </div>
           ) : null}
 
-          <div style={{ fontSize: 11.5, color: '#999', marginBottom: 10 }}>
-            {personas.length.toLocaleString('es-ES')} {personas.length === 1 ? 'persona' : 'personas'}
-          </div>
-
-          {personas.length === 0 ? (
-            <div className="card">
-              <div className="empty-state">
-                <i className="ti ti-search-off" aria-hidden="true"></i>
-                Nadie con esos criterios.
-              </div>
-            </div>
-          ) : (
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ overflowX: 'auto' }}>
-                <div style={{ minWidth: 760 }}>
-                  <div style={{ ...FILA, background: '#fcfbf8', fontSize: 10.5, fontWeight: 600, color: '#8a8780', textTransform: 'uppercase', letterSpacing: '.3px' }}>
-                    <div>Nombre</div>
-                    <div>Cargo</div>
-                    <div>Unidad</div>
-                    <div>Contacto</div>
-                  </div>
-                  {personas.slice(pag.desde, pag.hasta).map((p) => (
-                    <div key={p.id} style={FILA}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                        <Foto nombre={p.nombre} url={p.foto} size={28} radius={7} />
-                        <div style={{ fontSize: 12.5, fontWeight: 600, minWidth: 0 }}>{p.nombre}</div>
-                      </div>
-                      <div style={{ fontSize: 12, color: '#3d3a35', minWidth: 0 }}>{p.cargo}</div>
-                      <div style={{ fontSize: 11.5, color: '#8a8780', minWidth: 0 }}>{p.unidad || p.departamento || ''}</div>
-                      <div style={{ minWidth: 0 }}>{correoDe(p)}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <Paginacion pag={pag} dentro />
-            </div>
-          )}
+          <TablaPersonas filas={filas} titulos={{ casa: 'Consejería' }} acceso={acceso} onUpsell={() => setUpsell(true)} reinicio={[q, niveles, consejerias]} vacio="Nadie con esos criterios." />
         </>
       )}
 
@@ -455,14 +422,5 @@ export default function GobiernoAutonomicoPage({ params }) {
     </div>
   );
 }
-
-const FILA = {
-  display: 'grid',
-  gridTemplateColumns: '1.5fr 1.6fr 1.3fr 1.4fr',
-  gap: 12,
-  alignItems: 'center',
-  padding: '10px 16px',
-  borderBottom: '.5px solid #f0f0eb',
-};
 
 const CHIP = { fontSize: 11, padding: '3px 10px', borderRadius: 12, background: '#f5f4f1', color: '#666', border: 'none', cursor: 'pointer' };

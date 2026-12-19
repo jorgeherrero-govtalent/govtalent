@@ -10,6 +10,7 @@ import BuscarCorreo, { useCorreosEncontrados } from '@/components/BuscarCorreo';
 import FotoPersona, { useFotos } from '@/components/FotoPersona';
 import LogoOrg, { CATEGORIAS_CON_LOGO } from '@/components/LogoOrg';
 import CorreoCargo from '@/components/CorreoCargo';
+import TablaPersonas from '@/components/TablaPersonas';
 import Paginacion, { usePaginacion } from '@/components/Paginacion';
 import { seccionPorSlug } from '@/lib/directorio';
 import ConCopia from '@/components/ConCopia';
@@ -340,9 +341,13 @@ export default function DirectorioFicha({ slug, id, volverA, volverEtiqueta }) {
         {equipo.length === 0 ? (
           <div style={{ fontSize: 12.5, color: '#999', lineHeight: 1.6 }}>No tenemos todavía las personas de esta sede.</div>
         ) : (
-          equipo.map((p, i) => (
-            <Persona key={i} p={p} contacto={contacto} ultima={i === equipo.length - 1} encontrados={encontrados} probables={probables} apuntar={apuntar} onUpsell={contacto ? null : () => setUpsell(true)} />
-          ))
+          <TablaPersonas
+            dentro
+            acceso={contacto}
+            onUpsell={() => setUpsell(true)}
+            // Sin el Directorio no llega el id: uno de relleno, para que salga el candado.
+            filas={equipo.map((p, i) => ({ id: p.id || (contacto ? null : `x:${i}`), nombre: p.nombre, cargo: p.cargo }))}
+          />
         )}
       </div>
 
