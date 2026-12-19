@@ -150,7 +150,7 @@ export default function PruebaAIFinder({ qInicial = '', cuantos = '' }) {
 
       {buscando && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '26px 4px', color: GRIS, fontSize: 14 }}>
-          <div className="spinner" style={{ margin: 0 }}></div>
+          <span className="gt-girito" aria-hidden="true"></span>
           Buscando en el directorio
         </div>
       )}

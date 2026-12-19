@@ -13,7 +13,8 @@ import { useTotalDirectorio, masDe } from '@/lib/useTotalDirectorio';
 import NuevaBusquedaContactos, { etiquetasContactos } from '@/components/contactos/NuevaBusquedaContactos';
 import BuscarPersonas from '@/components/buscador/BuscarPersonas';
 import BuscarCorreoModal from '@/components/BuscarCorreoModal';
-import { ModalGuardarLista, ModalEnriquecerVarios, ModalComprar, BarraSeleccion, useEnriquecer, avisarSaldo, ESTILOS_CONTACTOS } from '@/components/ContactosUI';
+import { ModalGuardarLista, ModalEnriquecerVarios, ModalComprar, BarraSeleccion, useEnriquecer, avisarSaldo, ESTILOS_CONTACTOS, PASOS_CORREO } from '@/components/ContactosUI';
+import EnCurso from '@/components/EnCurso';
 import { filtrosVacios } from '@/lib/contactosFiltros';
 import FotoPersona, { useFotos } from '@/components/FotoPersona';
 import { CREDITOS_CORREO, CREDITOS_CORREO_FUERA, creditosTexto } from '@/lib/costesCreditos';
@@ -160,11 +161,11 @@ function nivelContacto(score) {
 
 // Barras monocromas: las activas en morado corporativo, el resto en gris.
 function ScoreBarras({ score }) {
-  const { barras, label, apagado } = nivelContacto(score || 0);
+  const { barras, label } = nivelContacto(score || 0);
   const alturas = [6, 9, 12];
   return (
-    <span style={{ whiteSpace: 'nowrap' }} title={`${score || 0} / 100`}>
-      <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 2, marginRight: 9, verticalAlign: -1 }}>
+    <span style={{ whiteSpace: 'nowrap' }} role="img" aria-label={`Contacto: ${label.toLowerCase()}`} title={`${score || 0} / 100`}>
+      <span style={{ display: 'inline-flex', alignItems: 'flex-end', gap: 2, verticalAlign: -1 }}>
         {alturas.map((h, i) => (
           <span
             key={h}
@@ -177,7 +178,6 @@ function ScoreBarras({ score }) {
           ></span>
         ))}
       </span>
-      <span style={{ color: apagado ? '#8a897f' : '#3a3a36' }}>{label}</span>
     </span>
   );
 }
@@ -787,7 +787,7 @@ function DirectorioInstitucional() {
   const [packsEnr, setPacksEnr] = useState([]);
   const [confirmarEnr, setConfirmarEnr] = useState(null); // ids
   const [comprarEnr, setComprarEnr] = useState(false);
-  const { estado: enr, enMarcha, enriquecerVarios } = useEnriquecer({
+  const { estado: enr, enMarcha, enriquecerVarios, detener } = useEnriquecer({
     onSaldo: (sal) => {
       setSaldoEnr(sal);
       avisarSaldo(sal);
@@ -1172,7 +1172,14 @@ function DirectorioInstitucional() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minHeight: 26, marginBottom: 8 }}>
             <span style={{ fontSize: 12, color: '#999', marginRight: 4 }}>
               {iaCargando ? 'Buscando…' : `${filtered.length.toLocaleString('es-ES')} resultados`}
-              {enMarcha > 0 && <span style={{ color: '#5443d6' }}>, enriqueciendo {enMarcha.toLocaleString('es-ES')}…</span>}
+              {enMarcha > 0 && (
+                <>
+                  <span style={{ color: '#5443d6' }}>, enriqueciendo {enMarcha.toLocaleString('es-ES')} </span>
+                  <button type="button" className="gt-detener" onClick={() => detener()}>
+                    <span className="gt-cuadro" aria-hidden="true" /> Detener
+                  </button>
+                </>
+              )}
             </span>
             {chips.map((c) => (
               <ChipFiltro key={c.k} texto={c.t} onQuitar={c.f} ia={c.ia} />
@@ -1369,9 +1376,9 @@ function DirectorioInstitucional() {
                       {limpiarEmail(f.email)}
                     </a></ConCopia>
                   ) : enr.get(f.id)?.fase === 'buscando' ? (
-                    <span style={{ fontSize: 12, color: '#5443d6' }}>Buscando…</span>
+                    <EnCurso pasos={PASOS_CORREO} icono="ti-mail-search" onDetener={() => detener(f.id)} />
                   ) : correoHallado(f) ? (
-                    <CorreoEncontrado r={correoHallado(f)} alinear="left" />
+                    <CorreoEncontrado r={correoHallado(f)} />
                   ) : limpiarEmail(f.email_unidad) ? (
                     <ConCopia email={limpiarEmail(f.email_unidad)}><a
                       href={`mailto:${limpiarEmail(f.email_unidad)}`}

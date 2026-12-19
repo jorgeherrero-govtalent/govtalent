@@ -112,7 +112,7 @@ export default function NewOrganizationPage() {
   return (
     <div className="sec">
       {checkingMembership ? (
-        <div className="spinner" style={{ margin: '60px auto' }}></div>
+        <div className="spinner"></div>
       ) : existingOrg ? (
         <div className="modal-box" style={{ maxWidth: 460, margin: '60px auto', textAlign: 'center', padding: '32px 28px' }}>
           <div

@@ -188,7 +188,7 @@ export default function PermisoPage() {
         </div>
 
         <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {estado === 'cargando' && <div style={{ fontSize: 14, color: GRIS }}>Cargando</div>}
+          {estado === 'cargando' && <div className="spinner" role="status" aria-label="Cargando"></div>}
 
           {estado === 'error' && (
             <>

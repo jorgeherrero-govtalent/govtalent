@@ -354,7 +354,7 @@ export default function TareasPage() {
         )}
 
         {filas === null ? (
-          <div style={{ padding: 40, textAlign: 'center', color: GRIS, fontSize: 13 }}>Cargando…</div>
+          <div className="spinner" role="status" aria-label="Cargando"></div>
         ) : visibles.length === 0 ? (
           <div style={{ padding: '70px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
             <span style={{ width: 44, height: 44, borderRadius: 10, border: `.5px solid ${BORDE}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>

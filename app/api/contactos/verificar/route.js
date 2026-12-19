@@ -8,6 +8,7 @@ import { hayVerificador } from '@/lib/verificarCorreo';
 import { aplicarPatron, DESCRIPCION, limpiar } from '@/lib/patronesCorreo';
 import { saldoCreditos, consumirCreditos } from '@/lib/creditos';
 import { CREDITOS_VERIFICAR } from '@/lib/costesCreditos';
+import { estaDetenida } from '@/lib/detener';
 
 // POST /api/contactos/verificar
 //   body: { id }                                  (id de directorio_pro)
@@ -21,6 +22,8 @@ import { CREDITOS_VERIFICAR } from '@/lib/costesCreditos';
 // - No existe ninguna → se deja la más probable como «No confirmado». Sin coste.
 // - No se pudo (servidor lento, acepta cualquier dirección…) → sigue
 //   probable. Sin coste.
+// - El usuario la detiene (body.operacion, lib/detener.js) → ni se guarda ni
+//   se cobra.
 // Solo con el Directorio.
 
 export const dynamic = 'force-dynamic';
@@ -101,6 +104,7 @@ export async function POST(request) {
 
   // En paralelo: cada comprobación puede tardar 15–20 s.
   const resultados = await Promise.all(variantes.map((v) => comprobar(admin, v.email).catch(() => 'error')));
+  if (await estaDetenida(admin, userId, body.operacion)) return NextResponse.json({ resultado: 'detenida', cobrado: false });
   const probados = variantes.map((v, i) => ({ ...v, resultado: resultados[i] }));
   const guardar = (fila) =>
     admin.from('correos_verificados').upsert({ persona_id: id, dominio: p.dominio, probados, actualizado: new Date().toISOString(), ...fila });

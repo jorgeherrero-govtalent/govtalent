@@ -332,7 +332,7 @@ export default function FichaParlamentoAutonomico() {
     })();
   }, [slug]);
 
-  if (e === undefined) return <div className="sec" style={{ maxWidth: 920, fontSize: 13, color: GRIS }}>Cargando…</div>;
+  if (e === undefined) return <div className="spinner" role="status" aria-label="Cargando"></div>;
   if (e === null) {
     return (
       <div className="sec" style={{ maxWidth: 920 }}>

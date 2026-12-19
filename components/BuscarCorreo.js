@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import BuscarCorreoModal from '@/components/BuscarCorreoModal';
-import { limpiarEmail, etiquetaProbable, estiloEtiquetaProbable, VerificarCorreo } from '@/components/ContactosUI';
+import { limpiarEmail, VerificarCorreo } from '@/components/ContactosUI';
+import { CorreoConMarca } from '@/components/CorreoMarcas';
 import ConCopia from '@/components/ConCopia';
 
 /**
@@ -49,24 +50,23 @@ export function useCorreosEncontrados(ids, activo = true) {
   return { encontrados, probables, apuntar };
 }
 
-/** El correo encontrado, con su fuente. */
-export function CorreoEncontrado({ r, alinear = 'right' }) {
+const ENLACE = { fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' };
+
+/** El correo encontrado: verificado, probable o el genérico de su organismo. */
+export function CorreoEncontrado({ r }) {
   const email = limpiarEmail(r?.email);
   if (!email) return null;
+  const correo = <ConCopia email={email}><a href={`mailto:${email}`} style={ENLACE}>{email}</a></ConCopia>;
+  if (!r.calidad) return correo;
   return (
-    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: alinear === 'right' ? 'flex-end' : 'flex-start', gap: 1, minWidth: 0 }}>
-      <ConCopia email={email}><a href={`mailto:${email}`} style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: '1px solid #e0dfd8', overflowWrap: 'anywhere' }}>
-        {email}
-      </a></ConCopia>
-      {r.calidad ? (
-        <span style={{ fontSize: 10.5, color: '#a8a49c' }}>{r.calidad === 'verificado' ? 'Verificado' : 'Probable, no verificable en su servidor'}</span>
-      ) : null}
-    </span>
+    <CorreoConMarca verificado={r.calidad === 'verificado'} debajo={<span style={{ fontSize: 11.5, color: '#6b6b70' }}>Su servidor no permite verificar</span>}>
+      {correo}
+    </CorreoConMarca>
   );
 }
 
 /** Un correo probable: deducido del patrón del organismo, con «Verificar». */
-export function CorreoProbable({ id, p: inicial, alinear = 'right', onCambio }) {
+export function CorreoProbable({ id, p: inicial, onCambio }) {
   const [p, setP] = useState(inicial || null);
   useEffect(() => setP(inicial || null), [inicial]);
   const cambiar = (n) => {
@@ -75,21 +75,9 @@ export function CorreoProbable({ id, p: inicial, alinear = 'right', onCambio }) 
   };
   if (!p?.email) return null;
   return (
-    <span
-      style={{ display: 'inline-flex', flexDirection: 'column', alignItems: alinear === 'right' ? 'flex-end' : 'flex-start', gap: 1, minWidth: 0 }}
-    >
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-        <ConCopia email={p.email}><a href={`mailto:${p.email}`} style={{ fontSize: 12, color: '#3d3a35', textDecoration: 'none', borderBottom: p.verificado ? '1px solid #cfc9f8' : '1px dashed #cfc9f8', overflowWrap: 'anywhere' }}>
-          {p.email}
-        </a></ConCopia>
-        <span style={{ fontSize: 10, fontWeight: 600, borderRadius: 999, padding: '1px 7px', ...estiloEtiquetaProbable(p) }}>{etiquetaProbable(p)}</span>
-      </span>
-      {id ? (
-        <span style={{ marginTop: 4 }}>
-          <VerificarCorreo id={id} p={p} onCambio={cambiar} alinear={alinear} />
-        </span>
-      ) : null}
-    </span>
+    <CorreoConMarca verificado={p.verificado} debajo={id ? <VerificarCorreo id={id} p={p} onCambio={cambiar} /> : null}>
+      <ConCopia email={p.email}><a href={`mailto:${p.email}`} style={ENLACE}>{p.email}</a></ConCopia>
+    </CorreoConMarca>
   );
 }
 
@@ -110,11 +98,11 @@ export default function BuscarCorreo({ persona, encontrado, probable, onResultad
   // 11-11-2026; antes salía también con un probable no verificable o con
   // un correo genérico).
   const conBuscar = !prob && !generico;
-  if (encontrado && !generico) return <CorreoEncontrado r={encontrado} alinear={alinear} />;
+  if (encontrado && !generico) return <CorreoEncontrado r={encontrado} />;
   return (
     <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: alinear === 'right' ? 'flex-end' : 'flex-start', gap: 6 }}>
-      {generico ? <CorreoEncontrado r={encontrado} alinear={alinear} /> : null}
-      {probable ? <CorreoProbable id={persona.id} p={probable} alinear={alinear} onCambio={setProb} /> : null}
+      {generico ? <CorreoEncontrado r={encontrado} /> : null}
+      {probable ? <CorreoProbable id={persona.id} p={probable} onCambio={setProb} /> : null}
       {conBuscar ? (
         <button
         type="button"

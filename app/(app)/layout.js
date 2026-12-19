@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import Toast from '@/components/Toast';
+import PantallaCarga from '@/components/PantallaCarga';
 import OnboardingModal from '@/components/OnboardingModal';
 import PublicHeader from '@/components/PublicHeader';
 import Footer from '@/components/Footer';
@@ -29,6 +30,12 @@ export default function AppLayout({ children }) {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
+  // La pantalla de carga no puede quedarse puesta si la sesión no contesta.
+  const [tarde, setTarde] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setTarde(true), 8000);
+    return () => clearTimeout(t);
+  }, []);
   const [misOrgs, setMisOrgs] = useState([]);
   const [tieneOfertas, setTieneOfertas] = useState(false);
   const [novedades, setNovedades] = useState(0);
@@ -240,6 +247,7 @@ export default function AppLayout({ children }) {
 
   return (
     <div className="gt-app">
+      {!authChecked && !tarde && <PantallaCarga />}
       <MenuLateral
         user={user}
         organizaciones={misOrgs}

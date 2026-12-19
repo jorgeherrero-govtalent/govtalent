@@ -333,7 +333,7 @@ export default function ParlamentosAutonomicosPage() {
       )}
 
       {expedientes === null ? (
-        <div style={{ ...CARD, padding: 24, fontSize: 13, color: GRIS }}>Cargando…</div>
+        <div className="spinner" role="status" aria-label="Cargando"></div>
       ) : visibles.length === 0 ? (
         <div style={{ ...CARD, padding: 24, fontSize: 13, color: GRIS }}>
           No hay leyes que coincidan.
