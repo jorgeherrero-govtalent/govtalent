@@ -105,6 +105,12 @@ const SECCIONES = [
   },
 ];
 
+// Sin el Directorio se entra por él (19-12-2026): AI Finder, que ahí son
+// tres búsquedas de prueba, baja detrás de la Base de datos.
+const SECCIONES_GRATIS = SECCIONES.map((s) =>
+  s.clave === 'directorio' ? { ...s, items: [s.items[0], s.items[1], PRINCIPALES[0], ...s.items.slice(2)] } : s
+);
+
 /** El anillo de la tarjeta del plan: créditos usados (o alarmas en Free) sobre el total. */
 function Anillo({ usadas, limite, tam = 40 }) {
   const r = 16;
@@ -159,6 +165,7 @@ function Entrada({ item, pathname, plegado, novedades, onAgente }) {
 }
 
 export default function MenuLateral({
+  conDirectorio = null, // false: AI Finder va después de la Base de datos
   user,
   organizaciones = [],
   enOrganizacion = null,
@@ -262,13 +269,13 @@ export default function MenuLateral({
       </div>
 
       <nav className="gt-lat-scroll">
-        {PRINCIPALES.map((it, i) => (
+        {conDirectorio !== false && PRINCIPALES.map((it, i) => (
           <div key={it.href} className={i === 0 ? 'gt-lat-principal' : undefined}>
             <Entrada item={it} pathname={pathname} plegado={plegado} novedades={novedades} />
           </div>
         ))}
-        {SECCIONES.map((s) => (
-          <div key={s.titulo || s.clave} className="gt-lat-grupo" style={s.titulo ? undefined : { marginTop: -6 }}>
+        {(conDirectorio === false ? SECCIONES_GRATIS : SECCIONES).map((s) => (
+          <div key={s.titulo || s.clave} className="gt-lat-grupo" style={s.titulo || conDirectorio === false ? undefined : { marginTop: -6 }}>
             {s.titulo && <div className="gt-lat-sec">{s.titulo}</div>}
             {s.items.map((it) => (
               <Entrada key={it.href} item={it} pathname={pathname} plegado={plegado} novedades={novedades} onAgente={abrirAgente} />
