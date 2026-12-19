@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 import TextoCreciente, { enviarConIntro } from '@/components/TextoCreciente';
 import HistorialBusquedas from '@/components/HistorialBusquedas';
 import { URL_EXTENSION } from '@/lib/extension';
+import useDirectorio from '@/lib/useDirectorio';
 
 /**
  * Home: «AI Finder» en el menú lateral, calcada de la de Enginy.
@@ -54,12 +55,28 @@ export default function Home() {
   const [nombre, setNombre] = useState('');
   const [texto, setTexto] = useState('');
   const [historial, setHistorial] = useState(false);
+  // Sin el Directorio: cuántas búsquedas de prueba quedan (tres en total).
+  const conDirectorio = useDirectorio();
+  const [prueba, setPrueba] = useState(null); // { quedan, de }
+  useEffect(() => {
+    if (conDirectorio !== false) return;
+    let vivo = true;
+    fetch('/api/contactos/prueba', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => vivo && j && setPrueba(j))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [conDirectorio]);
   // El saludo depende de la hora del navegador: se calcula tras montar
   // para que el primer render coincida con el del servidor.
   const [hola, setHola] = useState('Hola');
 
   useEffect(() => {
     setHola(saludo());
+    // Se llega para escribir. En el móvil no: abriría el teclado.
+    if (window.matchMedia('(min-width: 721px)').matches) cajaRef.current?.focus();
     let activo = true;
     (async () => {
       const { data } = await supabase.auth.getUser();
@@ -106,9 +123,13 @@ export default function Home() {
           box-shadow: 0 1px 2px rgba(26,26,24,.04), 0 10px 30px rgba(26,26,24,.06);
           padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 14px;
         }
+        .gt-home-prueba { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e0dfd8; border-radius: 9px; padding: 8px 14px; font-size: 13px; }
+        .gt-home-prueba span { display: flex; gap: 4px; }
+        .gt-home-prueba i { width: 18px; height: 6px; border-radius: 3px; background: #dedcd4; }
+        .gt-home-prueba i.on { background: ${MORADO}; }
         .gt-home-caja:focus-within { border-color: #d8d3f5; }
         .gt-home-entrada { display: flex; gap: 12px; align-items: flex-start; }
-        .gt-home-entrada > i { font-size: 20px; color: #a8a49c; margin-top: 1px; flex-shrink: 0; }
+        .gt-home-entrada i { font-size: 20px; color: #a8a49c; margin-top: 1px; flex-shrink: 0; }
         .gt-home-entrada textarea {
           flex: 1; min-width: 0; min-height: 76px; border: none; outline: none; background: transparent;
           font-family: inherit; font-size: 15px; line-height: 1.55; color: #1a1a18; padding: 0;
@@ -150,10 +171,12 @@ export default function Home() {
           <img src="/extension/google.png" alt="" width={15} height={15} style={{ width: 15, height: 15, objectFit: 'contain' }} />
           Extensión de Chrome
         </a>
-        <Link href={CORREO} className="gt-accion">
-          <i className="ti ti-mail-search" aria-hidden="true"></i>
-          El correo de una persona concreta
-        </Link>
+        {conDirectorio ? (
+          <Link href={CORREO} className="gt-accion">
+            <i className="ti ti-mail-search" aria-hidden="true"></i>
+            El correo de una persona concreta
+          </Link>
+        ) : null}
         <span className="gt-accion-sep" aria-hidden="true"></span>
         <button
           type="button"
@@ -169,6 +192,16 @@ export default function Home() {
       </div>
 
       <div className="gt-home-centro">
+        {prueba ? (
+          <span className="gt-home-prueba">
+            <span aria-hidden="true">
+              {Array.from({ length: prueba.de }, (_, i) => (
+                <i key={i} className={i < prueba.quedan ? 'on' : undefined}></i>
+              ))}
+            </span>
+            {prueba.quedan === 0 ? 'Has usado tus búsquedas gratis' : prueba.quedan === 1 ? 'Te queda 1 búsqueda gratis' : `Te quedan ${prueba.quedan} búsquedas gratis`}
+          </span>
+        ) : null}
         <h1>
           {hola}
           {nombre ? `, ${nombre}` : ''}, describe a quién buscas.
@@ -214,6 +247,11 @@ export default function Home() {
             </button>
           ))}
         </div>
+        {prueba ? (
+          <Link href={BASE_DE_DATOS} style={{ fontSize: 13.5, fontWeight: 500, color: '#1a1a18', textUnderlineOffset: 3 }}>
+            Explorar la Base de datos
+          </Link>
+        ) : null}
       </div>
     </div>
     {historial && <HistorialBusquedas onElegir={buscar} onCerrar={() => setHistorial(false)} />}

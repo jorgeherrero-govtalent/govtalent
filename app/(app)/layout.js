@@ -16,6 +16,7 @@ import BuscadorGlobal from '@/components/BuscadorGlobal';
 import Logo from '@/components/Logo';
 import { limitesDe } from '@/lib/alarmas';
 import PageViewTracker from '@/components/PageViewTracker';
+import useDirectorio from '@/lib/useDirectorio';
 
 // Saldo de /api/creditos → lo que pinta la tarjeta del plan: usados sobre
 // el total (los del mes más los comprados que quedan).
@@ -218,7 +219,35 @@ export default function AppLayout({ children }) {
     return () => window.removeEventListener('gt-alarmas-vistas', poner);
   }, []);
 
+  // Quien no tiene el Directorio entra por él y no por AI Finder, que ahí
+  // son tres búsquedas de prueba (Jorge, 19-12-2026). Solo al llegar: la
+  // marca de la pestaña deja entrar después en AI Finder desde el menú.
+  const tieneDirectorio = useDirectorio();
+  const [conDirectorio, setConDirectorio] = useState(null);
+  useEffect(() => {
+    try {
+      const antes = window.localStorage.getItem('gt.directorio');
+      if (antes) setConDirectorio(antes === '1');
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (tieneDirectorio === null || !user) return;
+    setConDirectorio(tieneDirectorio);
+    let llegada = false;
+    try {
+      window.localStorage.setItem('gt.directorio', tieneDirectorio ? '1' : '0');
+      llegada = !window.sessionStorage.getItem('gt.dentro');
+      window.sessionStorage.setItem('gt.dentro', '1');
+    } catch {}
+    if (llegada && !tieneDirectorio && window.location.pathname === '/') router.replace('/directorio');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tieneDirectorio, user?.id]);
+
   async function signOut() {
+    try {
+      window.sessionStorage.removeItem('gt.dentro');
+      window.localStorage.removeItem('gt.directorio');
+    } catch {}
     await supabase.auth.signOut();
     router.push('/login');
   }
@@ -253,6 +282,7 @@ export default function AppLayout({ children }) {
         organizaciones={misOrgs}
         enOrganizacion={enOrganizacion}
         tieneOfertas={tieneOfertas}
+        conDirectorio={conDirectorio}
         novedades={novedades}
         alarmas={alarmas}
         onSignOut={signOut}

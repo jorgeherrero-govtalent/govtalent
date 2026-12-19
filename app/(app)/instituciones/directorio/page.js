@@ -1,6 +1,9 @@
 'use client';
 
-import PruebaAIFinder from '@/components/contactos/PruebaAIFinder';
+import Link from 'next/link';
+import BaseLibre from '@/components/contactos/BaseLibre';
+import FiltroBarra from '@/components/contactos/FiltroBarra';
+import { BLOQUES, NIVELES, ORDEN_NIVELES, clasificar } from '@/lib/directorioBloques';
 import CampoBusqueda from '@/components/CampoBusqueda';
 
 import { useCorreosEncontrados } from '@/components/BuscarCorreo';
@@ -10,7 +13,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import * as XLSX from 'xlsx';
 import { createClient } from '@/lib/supabase/client';
 import FilterableHeader from '@/components/FilterableHeader';
-import { useTotalDirectorio, masDe } from '@/lib/useTotalDirectorio';
 import NuevaBusquedaContactos, { etiquetasContactos } from '@/components/contactos/NuevaBusquedaContactos';
 import BuscarPersonas from '@/components/buscador/BuscarPersonas';
 import BuscarCorreoModal from '@/components/BuscarCorreoModal';
@@ -43,98 +45,6 @@ const memoria = { userId: null, filas: null, en: 0 };
 // pestañas España / UE: desde que entraron los medios y los ayuntamientos,
 // tenerlo todo bajo «instituciones» mezclaba alcaldes con periodistas. La
 // jurisdicción ya la dice el nivel (Comisión y Parlamento Europeo son la UE).
-const BLOQUES = [
-  { value: 'instituciones', label: 'Instituciones', nivel: 'Nivel', entidad: 'Institución' },
-  { value: 'organizaciones', label: 'Organizaciones', nivel: 'Tipo de organización', entidad: 'Organización' },
-  { value: 'medios', label: 'Medios y actores sociales', nivel: 'Tipo de medio', entidad: 'Medio u organización' },
-  // El último (Jorge, 19-12-2026): se entra por Instituciones, que es donde
-  // más aporta GovTalent, y no por «20 minutos», que era el primero de «Todo».
-  { value: 'todas', label: 'Todo', entidad: 'Institución u organización' },
-];
-
-// Orden de los niveles dentro de cada bloque en el filtro.
-const NIVELES = {
-  instituciones: [
-    'Administración General del Estado',
-    'Congreso de los Diputados',
-    'Senado',
-    'Comunidades autónomas',
-    'Administración local',
-    'Altas instituciones del Estado',
-    'Otros organismos públicos',
-    'Comisión Europea',
-    'Parlamento Europeo',
-    'Agencias y órganos de la UE',
-    'Cuerpo diplomático',
-  ],
-  organizaciones: ['Patronales', 'Sociedades estatales', 'Corporaciones de Derecho Público'],
-  medios: ['Prensa', 'Radio y televisión', 'Partidos políticos', 'Sindicatos', 'ONG', 'Organismos internacionales'],
-};
-
-const ORDEN_NIVELES = Object.values(NIVELES).flat();
-
-// Las filas de la Agenda de la Comunicación (sql/69-71) traen su categoría de
-// origen en categoria_unidad.
-const POR_CATEGORIA = {
-  ministerio: ['instituciones', 'Administración General del Estado'],
-  organismo_age: ['instituciones', 'Administración General del Estado'],
-  delegacion_gobierno: ['instituciones', 'Administración General del Estado'],
-  ccaa: ['instituciones', 'Comunidades autónomas'],
-  local: ['instituciones', 'Administración local'],
-  alta_institucion: ['instituciones', 'Altas instituciones del Estado'],
-  entidad_publica: ['instituciones', 'Otros organismos públicos'],
-  investigacion: ['instituciones', 'Otros organismos públicos'],
-  universidad: ['instituciones', 'Otros organismos públicos'],
-  camara_comercio: ['organizaciones', 'Corporaciones de Derecho Público'],
-  corporacion_derecho_publico: ['organizaciones', 'Corporaciones de Derecho Público'],
-  consejo_audiovisual: ['instituciones', 'Otros organismos públicos'],
-  patronal: ['organizaciones', 'Patronales'],
-  sociedad_estatal: ['organizaciones', 'Sociedades estatales'],
-  prensa: ['medios', 'Prensa'],
-  radio_tv: ['medios', 'Radio y televisión'],
-  partido: ['medios', 'Partidos políticos'],
-  sindicato: ['medios', 'Sindicatos'],
-  ong: ['medios', 'ONG'],
-  religiosa: ['medios', 'ONG'],
-  organismo_internacional: ['medios', 'Organismos internacionales'],
-};
-
-/** Bloque y nivel de una fila de directorio_pro. */
-// Fuentes cargadas en bloque (sql/78): Lista del Cuerpo Diplomático,
-// embajadores de España y EU Whoiswho. Se clasifican por su categoría.
-const POR_FUENTE = {
-  embajada: ['instituciones', 'Cuerpo diplomático'],
-  organismo_internacional: ['medios', 'Organismos internacionales'],
-  embajada_espana: ['instituciones', 'Administración General del Estado'],
-  parlamento_europeo: ['instituciones', 'Parlamento Europeo'],
-  comision_europea: ['instituciones', 'Comisión Europea'],
-  organo_ue: ['instituciones', 'Agencias y órganos de la UE'],
-};
-
-function clasificar(f) {
-  if (String(f.id || '').startsWith('fuente:')) {
-    if (POR_FUENTE[f.categoria_unidad]) return POR_FUENTE[f.categoria_unidad];
-    // Altos cargos y directorios autonómicos o locales cargados como fuente
-    // (Generalitat, 13-10-2026; búsquedas fuera de GovTalent): por su tipo.
-    if (f.tipo_institucion === 'autonómico') return ['instituciones', 'Comunidades autónomas'];
-    if (f.tipo_institucion === 'local') return ['instituciones', 'Administración local'];
-    return ['instituciones', 'Otros organismos públicos'];
-  }
-  if (f.jurisdiccion === 'UE') {
-    return ['instituciones', f.tipo_institucion === 'legislativo' ? 'Parlamento Europeo' : 'Comisión Europea'];
-  }
-  const id = String(f.id || '');
-  if (id.startsWith('agenda:')) {
-    return POR_CATEGORIA[f.categoria_unidad] || ['instituciones', 'Otros organismos públicos'];
-  }
-  // Parlamentos autonómicos (sql/92): diputados y técnicos de grupo.
-  // El Senado comparte tablas con ellos (sql/118): sus ids son 'ccaa-legislativo:senado:…'.
-  if (id.startsWith('ccaa-legislativo:senado:')) return ['instituciones', 'Senado'];
-  if (id.startsWith('ccaa-legislativo')) return ['instituciones', 'Comunidades autónomas'];
-  if (id.startsWith('es-legislativo')) return ['instituciones', 'Congreso de los Diputados'];
-  return ['instituciones', 'Administración General del Estado'];
-}
-
 // Solo los que hacen falta para el filtro de nacionalidad del
 // Parlamento Europeo. El resto se muestra con su codigo ISO.
 const PAISES = {
@@ -213,152 +123,6 @@ function iniciales(nombre) {
   const partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return '?';
   return (partes[0][0] + (partes[1] ? partes[1][0] : '')).toUpperCase();
-}
-
-// Desplegable multi-selección para la barra superior. Comparte estilo con
-// FilterableHeader pero vive fuera de la tabla.
-function FiltroBarra({ icono, label, values, selected, onApply }) {
-  const [abierto, setAbierto] = useState(false);
-  const [draft, setDraft] = useState(selected);
-  const [busqueda, setBusqueda] = useState('');
-
-  useEffect(() => {
-    if (abierto) {
-      setDraft(new Set(selected));
-      setBusqueda('');
-    }
-  }, [abierto]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const visibles = (values || []).filter((v) =>
-    v.label.toLowerCase().includes(busqueda.toLowerCase())
-  );
-
-  return (
-    <div style={{ position: 'relative' }}>
-      <button
-        type="button"
-        onClick={() => setAbierto((v) => !v)}
-        className={`gt-filtro${selected.size > 0 ? ' on' : ''}`}
-      >
-        <i className={`ti ${icono}`} style={{ fontSize: 15, color: '#a8a79c' }}></i>
-        {label}
-        {selected.size > 0 && (
-          <span
-            style={{
-              background: '#eeecfd',
-              color: '#6d5aef',
-              borderRadius: 20,
-              padding: '1px 7px',
-              fontSize: 11,
-              fontWeight: 700,
-            }}
-          >
-            {selected.size}
-          </span>
-        )}
-        <i className="ti ti-chevron-down" style={{ fontSize: 14, color: '#a8a79c' }}></i>
-      </button>
-
-      {abierto && (
-        <>
-          <div onClick={() => setAbierto(false)} style={{ position: 'fixed', inset: 0, zIndex: 300 }}></div>
-          <div
-            style={{
-              position: 'absolute',
-              top: 'calc(100% + 6px)',
-              left: 0,
-              zIndex: 301,
-              width: 280,
-              background: '#fff',
-              borderRadius: 12,
-              boxShadow: '0 8px 28px rgba(0,0,0,.15)',
-              border: '.5px solid #e0dfd8',
-              overflow: 'hidden',
-            }}
-          >
-            <div style={{ padding: 10, borderBottom: '.5px solid #e0dfd8' }}>
-              <CampoBusqueda atajo={false} autoFocus placeholder={`Buscar ${label.toLowerCase()}...`} value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
-              <div style={{ display: 'flex', gap: 10, marginTop: 6, fontSize: 11 }}>
-                <button
-                  type="button"
-                  onClick={() => setDraft(new Set(values.map((v) => v.value)))}
-                  style={{ background: 'none', border: 'none', color: '#1a1a18', cursor: 'pointer', padding: 0 }}
-                >
-                  Seleccionar todos
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDraft(new Set())}
-                  style={{ background: 'none', border: 'none', color: '#999', cursor: 'pointer', padding: 0 }}
-                >
-                  Ninguno
-                </button>
-              </div>
-            </div>
-
-            <div style={{ maxHeight: 260, overflowY: 'auto', padding: 6 }}>
-              {visibles.length === 0 && (
-                <div style={{ padding: 10, fontSize: 12, color: '#999', textAlign: 'center' }}>Sin resultados</div>
-              )}
-              {visibles.map((v) => (
-                <label
-                  key={v.value}
-                  title={v.label}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '7px 8px',
-                    borderRadius: 7,
-                    fontSize: 12.5,
-                    color: '#333',
-                    cursor: 'pointer',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f7f7f4')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <input
-                    type="checkbox"
-                    checked={draft.has(v.value)}
-                    onChange={() =>
-                      setDraft((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(v.value)) next.delete(v.value);
-                        else next.add(v.value);
-                        return next;
-                      })
-                    }
-                    style={{ cursor: 'pointer', flexShrink: 0 }}
-                  />
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}</span>
-                </label>
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', gap: 8, padding: 10, borderTop: '.5px solid #e0dfd8' }}>
-              <button
-                type="button"
-                onClick={() => setAbierto(false)}
-                style={{ flex: 1, padding: '7px 8px', borderRadius: 7, border: '.5px solid #e0dfd8', background: '#fff', fontSize: 12.5, color: '#666' }}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onApply(draft);
-                  setAbierto(false);
-                }}
-                style={{ flex: 1, padding: '7px 8px', borderRadius: 7, border: 'none', background: '#1a1a18', color: '#fff', fontSize: 12.5, fontWeight: 600 }}
-              >
-                Aplicar
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
 }
 
 // Cifra de la cabecera, del total real redondeado al millar: «+27.000»
@@ -523,8 +287,6 @@ function DirectorioInstitucional() {
   const [pageSize, setPageSize] = useState(50);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
-  const totalDirectorio = useTotalDirectorio();
-  const cuantosDirectorio = masDe(totalDirectorio);
   const [showExportConfirm, setShowExportConfirm] = useState(false);
   const [exportUsage, setExportUsage] = useState(null);
   const [exportBusy, setExportBusy] = useState(false);
@@ -981,9 +743,9 @@ function DirectorioInstitucional() {
   // así que no tiene por qué esperar a que lleguen.
   if (!planChecked) return <div className="spinner"></div>;
 
-  // Sin el Directorio: la prueba de AI Finder (18-11-2026). Unas pocas
-  // búsquedas reales sin correos y, al agotarlas, la tabla de demostración.
-  if (!planAllowed) return <PruebaAIFinder qInicial={qInicial} cuantos={cuantosDirectorio || ''} />;
+  // Sin el Directorio: la misma tabla con las primeras personas de cada
+  // filtro, los correos cerrados y tres contactos gratis (19-12-2026).
+  if (!planAllowed) return <BaseLibre qInicial={qInicial} />;
 
   if (filas === null) return <div className="spinner"></div>;
 
@@ -998,10 +760,11 @@ function DirectorioInstitucional() {
       <style>{ESTILOS_CONTACTOS}</style>
       <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <h1 style={{ fontSize: 19, fontWeight: 700, margin: 0 }}>Base de datos</h1>
-        {/* Morado: lo que hace la plataforma. Se llama como la home (18-11-2026). */}
-        <button type="button" className="btn-ai" onClick={() => setNueva(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+        {/* Morado: lo que hace la plataforma. Lleva a la home, que es AI Finder
+            (19-12-2026): antes abría la ventana, vacía o con la última búsqueda. */}
+        <Link href="/" className="btn-ai" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
           <i className="ti ti-sparkles" aria-hidden="true"></i> AI Finder
-        </button>
+        </Link>
       </div>
 
       {loadError && (

@@ -6,6 +6,7 @@ import { checkAndLogAiUsage } from '@/lib/aiRateLimit';
 import { interpretarConDatos } from '@/lib/busquedaDirectorio';
 import { normalizarFiltros, filtrosVacios, filtrosDeTexto, FILTROS_VACIOS } from '@/lib/contactosFiltros';
 import { IDEAS } from '@/lib/contactosIdeas';
+import { genteLibre } from '@/lib/directorioLibre';
 import { PRUEBA_BUSQUEDAS, PRUEBA_FILAS } from '@/lib/pruebaAIFinder';
 
 // La prueba de AI Finder para las cuentas sin el Directorio (18-11-2026).
@@ -16,7 +17,7 @@ import { PRUEBA_BUSQUEDAS, PRUEBA_FILAS } from '@/lib/pruebaAIFinder';
 // Son PRUEBA_BUSQUEDAS búsquedas en total, no al mes. De cada una salen
 // las primeras PRUEBA_FILAS personas con nombre, cargo, unidad e
 // institución, el total y cuántas tienen correo. El correo NO sale de
-// aquí: solo se dice si lo hay (tiene_correo), que es lo que se enseña con
+// aquí: solo se dice si lo hay (tiene), que es lo que se enseña con
 // un candado. Lo que protege el dato es que no viaja.
 //
 // Las búsquedas se cuentan en contactos_busquedas (sql/114): quien no
@@ -129,13 +130,20 @@ export async function POST(request) {
     if (!r.error) conCorreo = Number(r.data?.total) || 0;
   }
 
+  // La foto y el nivel, de la misma memoria que la Base de datos gratuita.
+  const extra = await genteLibre(admin)
+    .then((g) => new Map(g.map((x) => [x.id, x])))
+    .catch(() => new Map());
   const filas = (data?.filas || []).map((f) => ({
     id: f.id,
     nombre: f.nombre || null,
     cargo: f.cargo || null,
     unidad: f.unidad || null,
     institucion: f.institucion || null,
-    tiene_correo: Boolean(f.email),
+    nivel: extra.get(f.id)?.nivel || null,
+    foto: extra.get(f.id)?.foto || null,
+    logo: extra.get(f.id)?.logo || null,
+    tiene: { propio: Boolean(f.email), general: Boolean(f.email_unidad), telefono: Boolean(f.telefono) },
   }));
 
   if (!repetida) {
@@ -146,7 +154,7 @@ export async function POST(request) {
       filtros,
       total,
       en_pagina: filas.length,
-      con_correo: filas.filter((f) => f.tiene_correo).length,
+      con_correo: filas.filter((f) => f.tiene.propio).length,
     });
     if (e2) console.error('[contactos/prueba] registrar:', e2.message);
   }
