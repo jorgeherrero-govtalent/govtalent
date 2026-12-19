@@ -4,40 +4,65 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
 /**
- * Las caras de la ilustración de Instituciones en la portada de Directorio:
- * los cinco primeros miembros del Gobierno en orden de protocolo, leídos de
- * government_members para que cambien solos con cada remodelación. Mientras
- * cargan (o si alguno no tiene foto) se ve un círculo gris.
+ * Cinco caras en círculos solapados para la portada de Directorio, leídas en
+ * vivo para que cambien solas. Mientras cargan, o si una foto falta o falla,
+ * se ve un círculo gris.
+ *   gobierno:  los cinco primeros por orden de protocolo.
+ *   ministros: los cinco siguientes, para no repetir las mismas caras.
+ *   mesa:      la Mesa del Congreso, por orden de cargo.
  */
 const TONOS = ['#d9d6cc', '#c9c5b9', '#e1ded5', '#bfbbae', '#d2cec3'];
 
-export default function DirectorioCaras() {
-  const [miembros, setMiembros] = useState(null);
-
-  useEffect(() => {
-    const supabase = createClient();
-    supabase
-      .from('government_members')
-      .select('full_name, photo_url, foto_storage_url, order_index')
-      .eq('active', true)
-      .order('order_index', { ascending: true })
+function pedir(supabase, de) {
+  if (de === 'mesa') {
+    return supabase
+      .from('es_committee_people')
+      .select('nombre, photo_url, orden_cargo')
+      .eq('committee_slug', 'mesa-del-congreso')
+      .is('fecha_baja', null)
+      .order('orden_cargo', { ascending: true })
       .limit(5)
-      .then(({ data }) => setMiembros(data || []));
-  }, []);
+      .then(({ data }) => (data || []).map((m) => ({ nombre: m.nombre, foto: m.photo_url })));
+  }
+  return supabase
+    .from('government_members')
+    .select('full_name, photo_url, foto_storage_url, order_index')
+    .eq('active', true)
+    .order('order_index', { ascending: true })
+    .limit(15)
+    .then(({ data }) => {
+      // Quien lleva dos carteras sale dos veces.
+      const unicos = [...new Map((data || []).map((m) => [m.full_name, m])).values()];
+      const desde = de === 'ministros' ? 5 : 0;
+      return unicos.slice(desde, desde + 5).map((m) => ({ nombre: m.full_name, foto: m.foto_storage_url || m.photo_url }));
+    });
+}
 
-  const lista = miembros && miembros.length ? miembros : TONOS.map(() => null);
+function Cara({ persona, tono, tam }) {
+  const [fallo, setFallo] = useState(false);
+  const estilo = { width: tam, height: tam, borderRadius: '50%', border: '2px solid #fff', marginLeft: -7, flexShrink: 0, background: tono };
+  if (!persona?.foto || fallo) return <span style={estilo} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={persona.foto} alt={persona.nombre} title={persona.nombre} loading="lazy" onError={() => setFallo(true)} style={{ ...estilo, objectFit: 'cover', objectPosition: 'center top' }} />
+  );
+}
+
+export default function DirectorioCaras({ de = 'gobierno', tam = 30 }) {
+  const [personas, setPersonas] = useState([]);
+  useEffect(() => {
+    let vivo = true;
+    pedir(createClient(), de).then((l) => vivo && setPersonas(l));
+    return () => {
+      vivo = false;
+    };
+  }, [de]);
+
   return (
     <span style={{ display: 'flex', paddingLeft: 7 }}>
-      {lista.map((m, i) => {
-        const foto = m && (m.foto_storage_url || m.photo_url);
-        const estilo = { width: 30, height: 30, borderRadius: '50%', border: '2px solid #fff', marginLeft: -7, flexShrink: 0, background: TONOS[i % TONOS.length] };
-        return foto ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} src={foto} alt={m.full_name} title={m.full_name} loading="lazy" style={{ ...estilo, objectFit: 'cover', objectPosition: 'center top' }} />
-        ) : (
-          <span key={i} style={estilo} />
-        );
-      })}
+      {TONOS.map((tono, i) => (
+        <Cara key={personas[i]?.nombre || i} persona={personas[i]} tono={tono} tam={tam} />
+      ))}
     </span>
   );
 }
