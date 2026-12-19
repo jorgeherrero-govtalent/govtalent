@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import PruebaAIFinder from '@/components/contactos/PruebaAIFinder';
 import CampoBusqueda from '@/components/CampoBusqueda';
 
@@ -998,10 +999,11 @@ function DirectorioInstitucional() {
       <style>{ESTILOS_CONTACTOS}</style>
       <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <h1 style={{ fontSize: 19, fontWeight: 700, margin: 0 }}>Base de datos</h1>
-        {/* Morado: lo que hace la plataforma. Se llama como la home (18-11-2026). */}
-        <button type="button" className="btn-ai" onClick={() => setNueva(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+        {/* Morado: lo que hace la plataforma. Lleva a la home, que es AI Finder
+            (19-12-2026): antes abría la ventana, vacía o con la última búsqueda. */}
+        <Link href="/" className="btn-ai" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
           <i className="ti ti-sparkles" aria-hidden="true"></i> AI Finder
-        </button>
+        </Link>
       </div>
 
       {loadError && (

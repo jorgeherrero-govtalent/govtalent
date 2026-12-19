@@ -60,6 +60,8 @@ export default function Home() {
 
   useEffect(() => {
     setHola(saludo());
+    // Se llega para escribir. En el móvil no: abriría el teclado.
+    if (window.matchMedia('(min-width: 721px)').matches) cajaRef.current?.focus();
     let activo = true;
     (async () => {
       const { data } = await supabase.auth.getUser();
