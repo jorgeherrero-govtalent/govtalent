@@ -319,9 +319,9 @@ export default function MenuLateral({
                     </b>
                     {contacto ? (
                       <small>
-                        Alarmas: {miles(disponibles(alarmas.creditos, alarmas.creditosUsados))} disponibles
+                        Alarmas: {miles(disponibles(alarmas.creditos, alarmas.creditosUsados))}
                         <br />
-                        Contactos: {miles(disponibles(contacto.total, contacto.usados))} disponibles
+                        Contactos: {miles(disponibles(contacto.total, contacto.usados))}
                       </small>
                     ) : (
                       <small>

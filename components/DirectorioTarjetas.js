@@ -33,11 +33,15 @@ export function Grande({ href, icono, titulo, texto, cifra, etiqueta, children }
   );
 }
 
-export function Pequena({ href, icono, titulo, texto, cifra, etiqueta }) {
+/** muestra: caras, banderas o logos, a la derecha del icono. */
+export function Pequena({ href, icono, titulo, texto, cifra, etiqueta, muestra = null }) {
   return (
     <Link href={href} className="gt-dir-peq">
-      <span className="gt-dir-ico">
-        <i className={`ti ${icono}`} style={{ fontSize: 18, color: '#6d5aef' }} aria-hidden="true" />
+      <span className="gt-dir-cab">
+        <span className="gt-dir-ico">
+          <i className={`ti ${icono}`} style={{ fontSize: 18, color: '#6d5aef' }} aria-hidden="true" />
+        </span>
+        {muestra}
       </span>
       <b style={{ fontSize: 15.5 }}>{titulo}</b>
       <span style={{ color: '#55524c', fontSize: 13.5, lineHeight: 1.45 }}>{texto}</span>
@@ -47,6 +51,24 @@ export function Pequena({ href, icono, titulo, texto, cifra, etiqueta }) {
 }
 
 const LOGOS = 'https://ozerphqxzpinqedlxwvs.supabase.co/storage/v1/object/public/directorio-logos/';
+
+/** Círculos solapados, como las caras: nodos de 28 px. */
+export function Circulos({ children }) {
+  return (
+    <span style={{ display: 'flex', paddingLeft: 7 }} aria-hidden="true">
+      {children.map((c, i) => (
+        <span key={i} style={{ width: 28, height: 28, borderRadius: '50%', border: '2px solid #fff', marginLeft: -7, background: '#fff', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 0 0 .5px #e0dfd8' }}>
+          {c}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** logos: [[nombre, fichero]]. */
+export function CirculosLogos({ logos }) {
+  return <Circulos>{logos.map(([n, f]) => <LogoOrg key={n} nombre={n} logo={`${LOGOS}${f}`} tam={24} />)}</Circulos>;
+}
 
 /** filas: [[nombre, tipo, fichero del logo]], ejemplos reales del directorio. */
 export function IlustracionLogos({ filas }) {

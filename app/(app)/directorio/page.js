@@ -1,5 +1,6 @@
 import DirectorioCaras from '@/components/DirectorioCaras';
-import { Grande, Pequena, IlustracionLogos } from '@/components/DirectorioTarjetas';
+import BanderaCcaa from '@/components/BanderaCcaa';
+import { Grande, Pequena, IlustracionLogos, Circulos, CirculosLogos } from '@/components/DirectorioTarjetas';
 
 /**
  * Portada de Directorio (10-11-2026; canvas «GovTalent: navegación con
@@ -14,10 +15,10 @@ import { Grande, Pequena, IlustracionLogos } from '@/components/DirectorioTarjet
  */
 
 const MAS_CONSULTADOS = [
-  { href: '/institutions/comisiones', icono: 'ti-building-community', titulo: 'Congreso de los Diputados', texto: 'Diputados, grupos, comisiones y asesores.' },
-  { href: '/institutions/ministries', icono: 'ti-building-bank', titulo: 'Ministerios', texto: 'Organigramas y altos cargos de cada ministerio.' },
-  { href: '/institutions/comunidades', icono: 'ti-map', titulo: 'Comunidades autónomas', texto: 'Gobiernos y parlamentos de las 17 comunidades.' },
-  { href: '/directorio/organizaciones/patronales', icono: 'ti-building-factory-2', titulo: 'Patronales y asociaciones', texto: 'Quién representa a cada sector.' },
+  { href: '/institutions/comisiones', icono: 'ti-building-community', titulo: 'Congreso de los Diputados', texto: 'Diputados, grupos, comisiones y asesores.', muestra: <DirectorioCaras de="mesa" tam={28} /> },
+  { href: '/institutions/ministries', icono: 'ti-building-bank', titulo: 'Ministerios', texto: 'Organigramas y altos cargos de cada ministerio.', muestra: <DirectorioCaras de="ministros" tam={28} /> },
+  { href: '/institutions/comunidades', icono: 'ti-map', titulo: 'Comunidades autónomas', texto: 'Gobiernos y parlamentos de las 17 comunidades.', muestra: <Circulos>{['Andalucía', 'Cataluña', 'Galicia', 'Madrid', 'País Vasco'].map((c) => <BanderaCcaa key={c} ccaa={c} ancho={42} />)}</Circulos> },
+  { href: '/directorio/organizaciones/patronales', icono: 'ti-building-factory-2', titulo: 'Patronales y asociaciones', texto: 'Quién representa a cada sector.', muestra: <CirculosLogos logos={[['CEOE', '2669.png'], ['CEPYME', '2670.png'], ['Farmaindustria', '3343.png']]} /> },
 ];
 
 function IlustracionInstituciones() {
