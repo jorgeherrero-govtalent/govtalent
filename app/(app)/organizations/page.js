@@ -5,6 +5,7 @@ import CampoBusqueda from '@/components/CampoBusqueda';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
+import { COLUMNAS_ORG_PUBLICAS } from '@/lib/organizacionPrivada';
 import { TYPE_LABELS, ORG_TYPES, SECTOR_LABELS, SECTORS } from '@/lib/orgTaxonomy';
 import UpgradeModal from '@/components/UpgradeModal';
 import HoverTooltip from '@/components/HoverTooltip';
@@ -53,7 +54,7 @@ export default function OrganizationsDirectory() {
   }, []);
 
   async function load() {
-    const { data } = await supabase.from('organizations').select('*').order('created_at', { ascending: false }).limit(5000);
+    const { data } = await supabase.from('organizations').select(COLUMNAS_ORG_PUBLICAS).order('created_at', { ascending: false }).limit(5000);
     setOrgs(data || []);
   }
 

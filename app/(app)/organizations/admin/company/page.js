@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { COLUMNAS_ORG_PUBLICAS, organizacionPrivada } from '@/lib/organizacionPrivada';
 import { toast } from '@/lib/toast';
 import { useDragPosition, parsePosition } from '@/lib/useDragPosition';
 import { SECTORS } from '@/lib/orgTaxonomy';
@@ -93,13 +94,13 @@ export default function CompanyPagePage() {
 
     const { data: membership } = await supabase
       .from('organization_members')
-      .select('organizations(*)')
+      .select(`organizations(${COLUMNAS_ORG_PUBLICAS})`)
       .eq('user_id', uid)
       .limit(1)
       .maybeSingle();
 
     if (!membership) return setLoading(false);
-    setOrg(membership.organizations);
+    setOrg({ ...membership.organizations, ...(await organizacionPrivada(supabase, membership.organizations?.id)) });
     setLoading(false);
   }
 
@@ -174,6 +175,8 @@ export default function CompanyPagePage() {
       bio: f.get('bio') || null,
       notification_email: f.get('notification_email') || null,
     };
+    // Si no se pudo leer y se deja vacío, no se toca: podría haber uno.
+    if (org.notification_email === undefined && !updates.notification_email) delete updates.notification_email;
     const { error } = await supabase.from('organizations').update(updates).eq('id', org.id);
     setSaving(false);
     if (error) {

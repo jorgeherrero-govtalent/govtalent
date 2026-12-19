@@ -19,7 +19,7 @@ export async function POST(request) {
   // La candidatura y la oferta son legibles por el propio candidato bajo RLS.
   const { data: application } = await supabase
     .from('job_applications')
-    .select('id, candidate_id, job_id, jobs(title, organization_id, organizations(name, contact_email, notification_email))')
+    .select('id, candidate_id, job_id, jobs(title, organization_id, organizations(name))')
     .eq('id', applicationId)
     .eq('candidate_id', authData.user.id)
     .single();
@@ -52,21 +52,26 @@ export async function POST(request) {
     // 2) Notificación a la organización. Prioridad:
     //    a) notification_email configurado explícitamente por la organización (exclusivo)
     //    b) si no está configurado, emails de los admins vinculados + contact_email (histórico)
+    // Requiere service role: el candidato no puede leer los correos de la
+    // organización (sql/154) ni los de otros usuarios.
+    const admin = createAdminClient();
+    const { data: org } = await admin
+      .from('organizations')
+      .select('contact_email, notification_email')
+      .eq('id', application.jobs.organization_id)
+      .maybeSingle();
     let orgEmails;
-    if (application.jobs.organizations?.notification_email) {
-      orgEmails = new Set([application.jobs.organizations.notification_email]);
+    if (org?.notification_email) {
+      orgEmails = new Set([org.notification_email]);
     } else {
-      // Requiere service role, ya que el candidato no tiene permisos para leer
-      // los emails de otros usuarios.
-      const admin = createAdminClient();
       const { data: members } = await admin
         .from('organization_members')
         .select('users(email)')
         .eq('organization_id', application.jobs.organization_id);
 
       orgEmails = new Set((members || []).map((m) => m.users?.email).filter(Boolean));
-      if (application.jobs.organizations?.contact_email) {
-        orgEmails.add(application.jobs.organizations.contact_email);
+      if (org?.contact_email) {
+        orgEmails.add(org.contact_email);
       }
     }
 

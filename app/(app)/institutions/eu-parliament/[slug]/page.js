@@ -223,6 +223,11 @@ const LABEL = {
 };
 
 // Tipos de asistente, en el orden en que importan para contactar.
+// Sin el correo: la columna está cerrada al navegador (sql/154) y llega por
+// /api/instituciones/ue-contacto, solo con el Directorio.
+const COLUMNAS_FICHA =
+  'id, slug, full_name, country_code, political_group_code, photo_url, birth_date, place_of_birth, office_brussels, phone_brussels, office_strasbourg, phone_strasbourg, socials, mandate_start';
+
 const GRUPOS_EQUIPO = [
   { tipo: 'acreditado', titulo: 'Asistentes acreditados', singular: 'Asistente acreditado' },
   { tipo: 'local', titulo: 'Asistentes locales', singular: 'Asistente local' },
@@ -252,6 +257,18 @@ export default function MepDetailPage() {
   // El correo es del Directorio (sql/73).
   const esPro = useDirectorio();
   const [upsell, setUpsell] = useState(false);
+  const [email, setEmail] = useState(undefined); // undefined = sin pedir
+  useEffect(() => {
+    if (esPro !== true || !slug) return;
+    let vivo = true;
+    fetch(`/api/instituciones/ue-contacto?mep=${encodeURIComponent(slug)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => vivo && setEmail(j?.email || null))
+      .catch(() => vivo && setEmail(null));
+    return () => {
+      vivo = false;
+    };
+  }, [esPro, slug]);
   const [mep, setMep] = useState(undefined); // undefined = cargando, null = no existe
   const [memberships, setMemberships] = useState([]);
   const [tab, setTab] = useState('actividad');
@@ -270,7 +287,7 @@ export default function MepDetailPage() {
     (async () => {
       const { data: m } = await supabase
         .from('eu_meps')
-        .select('*, national_party:eu_bodies!eu_meps_national_party_id_fkey(code, name_es)')
+        .select(`${COLUMNAS_FICHA}, national_party:eu_bodies!eu_meps_national_party_id_fkey(code, name_es)`)
         .eq('slug', slug)
         .limit(1)
         .maybeSingle();
@@ -537,7 +554,7 @@ export default function MepDetailPage() {
               </div>
             )}
 
-            {mep.email && esPro !== null && (
+            {(esPro === false || email) && (
               <div
                 style={{
                   display: 'flex',
@@ -550,11 +567,11 @@ export default function MepDetailPage() {
               >
                 <i className="ti ti-mail" style={{ fontSize: 14, color: '#6d5aef' }}></i>
                 {esPro ? (
-                  <ConCopia email={mep.email}><a
-                    href={`mailto:${mep.email}`}
+                  <ConCopia email={email}><a
+                    href={`mailto:${email}`}
                     style={{ fontSize: 11.5, color: '#555', wordBreak: 'break-all', textDecoration: 'none' }}
                   >
-                    {mep.email}
+                    {email}
                   </a></ConCopia>
                 ) : (
                   /* Lo borroso es una dirección inventada, no la suya con
