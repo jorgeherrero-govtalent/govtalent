@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Pequena } from '@/components/DirectorioTarjetas';
 import DirectorioPestanasMovil from '@/components/DirectorioPestanasMovil';
 
 /**
@@ -8,8 +9,7 @@ import DirectorioPestanasMovil from '@/components/DirectorioPestanasMovil';
  *
  * Directorio institucional.
  *
- * Mismo lenguaje que el regulatorio: rejilla de dos columnas, todas las
- * piezas del mismo tamaño. (La tarjeta negra de la Base de datos pasó al
+ * Las tarjetas son las de la portada del Directorio (19-12-2026). (La tarjeta negra de la Base de datos pasó al
  * menú el 05-10-2026.)
  *
  * Dos cambios respecto a la lista anterior.
@@ -28,8 +28,6 @@ import DirectorioPestanasMovil from '@/components/DirectorioPestanasMovil';
  * algo que se mueve; un directorio es estático y una curva sugeriría una
  * actividad que no existe.
  */
-
-const MORADO = '#6d5aef';
 
 /**
  * CIFRAS FIJAS. HAY QUE MANTENERLAS A MANO.
@@ -79,19 +77,6 @@ const CIFRAS = {
   comisionUe: { n: 27, etiqueta: 'comisarios, 2.096 cargos y funcionarios en DG' },
 };
 
-const CARD = {
-  background: '#fff',
-  borderRadius: 16,
-  boxShadow: '0 1px 2px rgba(0,0,0,.04)',
-  padding: '22px 24px',
-  minHeight: 150,
-  textDecoration: 'none',
-  color: 'inherit',
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-};
-
 const ESTRELLAS = [
   [9, 3], [10.5, 3.4], [11.6, 4.5], [12, 6], [11.6, 7.5], [10.5, 8.6],
   [9, 9], [7.5, 8.6], [6.4, 7.5], [6, 6], [6.4, 4.5], [7.5, 3.4],
@@ -118,30 +103,7 @@ function Bandera({ pais }) {
       </svg>
     );
   }
-  // El sector no es una jurisdicción: una patronal no decide, trata de
-  // influir en quien decide. Sin bandera, con un icono que lo diga.
-  return <i className="ti ti-users" style={{ fontSize: 14, color: '#8b8780' }} aria-hidden="true"></i>;
-}
-
-/** Una sección del directorio, con su cifra. */
-function Modulo({ href, pais, titulo, descripcion, cifra, etiqueta }) {
-  return (
-    <Link href={href} className="bento" style={CARD}>
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
-          <Bandera pais={pais} />
-          <span style={{ fontSize: 15.5, fontWeight: 600, letterSpacing: '-.2px' }}>{titulo}</span>
-        </div>
-        <div style={{ fontSize: 12.5, color: '#8b8780', lineHeight: 1.55 }}>{descripcion}</div>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, paddingTop: 16, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 23, fontWeight: 600, color: MORADO, lineHeight: 1 }}>
-          {cifra === null || cifra === undefined ? '—' : cifra.toLocaleString('es-ES')}
-        </span>
-        <span style={{ fontSize: 12, color: '#8b8780' }}>{etiqueta}</span>
-      </div>
-    </Link>
-  );
+  return null;
 }
 
 const AMBITOS = {
@@ -182,70 +144,70 @@ export default function InstitucionesPortada({ ambito = 'espana' }) {
         })}
       </nav>
 
-      <div className="reg-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14 }}>
+      <div className={ambito === 'ue' ? 'gt-dir-dos' : 'gt-dir-tres'}>
         {ambito === 'ue' ? (
           <>
-        <Modulo
+        <Pequena
           href="/institutions/eu-parliament"
-          pais="ue"
+          icono="ti-building-arch"
           titulo="Parlamento Europeo"
-          descripcion="Eurodiputados, comisiones, grupos políticos y órganos de gobierno."
+          texto="Eurodiputados, comisiones, grupos políticos y órganos de gobierno."
           cifra={CIFRAS.parlamentoUe.n}
           etiqueta={CIFRAS.parlamentoUe.etiqueta}
         />
-        <Modulo
+        <Pequena
           href="/institutions/eu-commission"
-          pais="ue"
+          icono="ti-building-skyscraper"
           titulo="Comisión Europea"
-          descripcion="Comisarios, gabinetes, direcciones generales y jefes de unidad."
+          texto="Comisarios, gabinetes, direcciones generales y jefes de unidad."
           cifra={CIFRAS.comisionUe.n}
           etiqueta={CIFRAS.comisionUe.etiqueta}
         />
           </>
         ) : (
           <>
-        <Modulo
+        <Pequena
           href="/institutions/comisiones"
-          pais="es"
+          icono="ti-building-community"
           titulo="Congreso de los Diputados"
-          descripcion="Comisiones, diputados, órganos de gobierno, grupos parlamentarios y sus asesores."
+          texto="Comisiones, diputados, órganos de gobierno, grupos parlamentarios y sus asesores."
           cifra={CIFRAS.congreso.n}
           etiqueta={CIFRAS.congreso.etiqueta}
         />
-        <Modulo
+        <Pequena
           href="/institutions/senado"
-          pais="es"
+          icono="ti-building-monument"
           titulo="Senado"
-          descripcion="Senadores electos y designados por las comunidades, y grupos parlamentarios."
+          texto="Senadores electos y designados por las comunidades, y grupos parlamentarios."
           cifra={CIFRAS.senado.n}
           etiqueta={CIFRAS.senado.etiqueta}
         />
-        <Modulo
+        <Pequena
           href="/institutions/ministries"
-          pais="es"
+          icono="ti-building-bank"
           titulo="Ministerios"
-          descripcion="Ministros, secretarios de Estado, direcciones generales y gabinetes."
+          texto="Ministros, secretarios de Estado, direcciones generales y gabinetes."
           cifra={CIFRAS.ministerios.n}
           etiqueta={CIFRAS.ministerios.etiqueta}
         />
         {/* Las comunidades: solo sus parlamentos (14-10-2026). Gobiernos y
             TSJ, en la Base de datos. También cuadra la rejilla. */}
-        <Modulo
+        <Pequena
           href="/institutions/comunidades"
-          pais="es"
+          icono="ti-map"
           titulo="Comunidades autónomas"
-          descripcion="Parlamentos de las 17 comunidades, Ceuta y Melilla. Gobiernos y tribunales, en la Base de datos."
+          texto="Gobiernos y parlamentos de las 17 comunidades, y las asambleas de Ceuta y Melilla."
           cifra={CIFRAS.comunidades.n}
           etiqueta={CIFRAS.comunidades.etiqueta}
         />
         {/* Los organismos van aparte de Ministerios: no son parte de un
             ministerio sino entes con personalidad jurídica propia, y
             varios —CNMC, AEPD— son autoridades independientes. */}
-        <Modulo
+        <Pequena
           href="/institutions/organismos"
-          pais="es"
+          icono="ti-gavel"
           titulo="Organismos y reguladores"
-          descripcion="CNMC, AEPD, agencias estatales y organismos autónomos que regulan tu sector."
+          texto="CNMC, AEPD, agencias estatales y organismos autónomos que regulan tu sector."
           cifra={CIFRAS.organismos.n}
           etiqueta={CIFRAS.organismos.etiqueta}
         />

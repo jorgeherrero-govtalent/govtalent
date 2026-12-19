@@ -808,9 +808,58 @@ a[href^="mailto:"]{display:inline-block;max-width:100%;overflow:hidden;text-over
 .gt-correo{white-space:nowrap;flex-shrink:0;word-break:normal}
 
 /* Correo con su botón de copiar (components/ConCopia.js) */
+/* Un correo nunca se parte ni se corta (20-11-2026 y 19-12-2026). */
+.gt-correo{font-size:12.5px;color:#3d3a35;text-decoration:none;border-bottom:1px solid #e0dfd8;white-space:nowrap}
+.gt-correo:hover{border-color:#8b8780}
+.gt-etq{font-size:11px;font-weight:600;color:#57534e;background:#f1f1ee;border-radius:999px;padding:1px 8px;white-space:nowrap}
+/* La tabla de personas del Directorio (components/TablaPersonas.js): la de la
+   Base de datos. `dentro`: sin caja propia, en la tarjeta de una ficha. */
+.gt-tp{background:#fff;border:.5px solid #e0dfd8;border-radius:12px;overflow:hidden}
+.gt-tp.dentro{border:0;border-radius:0}
+.gt-tp.dentro table{min-width:680px}
+.gt-tp-caja{overflow-x:auto}
+.gt-tp table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px}
+.gt-tp th{background:#faf9f5;text-align:left;padding:11px 14px;font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.gt-tp td{padding:11px 14px;border-top:.5px solid #e0dfd8;color:#555;line-height:1.4;vertical-align:middle}
+.gt-tp tr.on td{background:#f7f6f2}
+.gt-tp small{display:block;font-size:11.5px;color:#77736b;margin-top:2px}
+.gt-tp input[type=checkbox]{margin:0;cursor:pointer;display:block;accent-color:#1a1a18}
+.gt-tp-quien{display:flex;align-items:center;gap:10px;min-width:170px}
+.gt-tp-quien b{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#1a1a18}
+.gt-tp-quien a{color:inherit;text-decoration:none}
+.gt-tp-quien a:hover{text-decoration:underline;text-underline-offset:3px}
+.gt-tp-ini{width:30px;height:30px;border-radius:50%;background:#f0efe9;color:#77736b;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.gt-tp-correo{width:1%;white-space:nowrap}
+.gt-tp-aviso{padding:9px 14px;font-size:12.5px;color:#57534e;background:#f7f6f2;border-bottom:.5px solid #e0dfd8}
+.gt-tp-aviso button,.gt-vertodo{border:0;background:none;padding:0;font:inherit;font-weight:600;color:#1a1a18;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gt-velo{border:0;background:none;padding:0;font:inherit;color:inherit;filter:blur(3.5px);user-select:none;cursor:pointer}
 .gt-copia{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}
 .gt-copia>a,.gt-copia>span{min-width:0}
 .gt-copia>button{width:24px;height:24px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:#8b8780;font-size:15px;cursor:pointer;padding:0}
 .gt-copia>button:hover{background:#efeee8;color:#1a1a18}
 .gt-copia>button:focus-visible{outline:2px solid #6d5aef;outline-offset:1px}
 .gt-copia>button .ti-check{color:#6d5aef}
+
+/* Tarjetas del Directorio: portada, Instituciones y Organizaciones (components/DirectorioTarjetas.js) */
+.gt-dir-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.gt-dir-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gt-dir-cuatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.gt-dir-grande { background: #fff; border: 1px solid #e5e4de; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: #1a1a18; box-shadow: 0 1px 2px rgba(26,26,24,.04); transition: border-color .15s, box-shadow .15s; }
+.gt-dir-grande:hover, .gt-dir-peq:hover { border-color: #d3d1c9; box-shadow: 0 4px 14px rgba(26,26,24,.07); }
+.gt-dir-grande:focus-visible, .gt-dir-peq:focus-visible { outline: 2px solid #6d5aef; outline-offset: 2px; }
+.gt-dir-ilu { height: 210px; background: #fafaf8 radial-gradient(#dcdbd4 1px, transparent 1px) 0 0 / 18px 18px; border-bottom: 1px solid #e5e4de; display: flex; align-items: center; justify-content: center; position: relative; }
+.gt-dir-mini { background: #fff; border: 1px solid #e5e4de; border-radius: 12px; box-shadow: 0 6px 18px rgba(26,26,24,.08); padding: 14px 16px; width: 300px; max-width: calc(100% - 32px); display: flex; flex-direction: column; gap: 10px; }
+.gt-dir-chip { position: absolute; top: 14px; right: 14px; font-size: 12px; color: #6d5aef; font-weight: 600; background: #f3f1fe; border: 1px solid #d9d3fb; border-radius: 7px; padding: 3px 8px; }
+.gt-dir-peq { background: #fff; border: 1px solid #e5e4de; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #1a1a18; transition: border-color .15s, box-shadow .15s; }
+.gt-dir-ico { width: 32px; height: 32px; border-radius: 9px; background: #f3f1fe; display: flex; align-items: center; justify-content: center; }
+.gt-dir-pie { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.gt-dir-tit { font-size: 19px; letter-spacing: -.2px; line-height: 1.25; }
+.gt-dir-tres .gt-dir-tit { font-size: 16.5px; }
+.gt-dir-cifra { font-size: 12.5px; color: #77736b; margin-top: auto; padding-top: 10px; }
+.gt-dir-cifra b { color: #1a1a18; font-size: 15px; font-weight: 600; }
+@media (max-width: 1000px) { .gt-dir-tres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gt-dir-cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .gt-dir-dos, .gt-dir-tres, .gt-dir-cuatro { grid-template-columns: 1fr; }
+  .gt-dir-ilu { height: 180px; }
+  .gt-dir-chip { display: none; }
+}

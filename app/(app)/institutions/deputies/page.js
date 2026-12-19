@@ -9,6 +9,8 @@ import { createClient } from '@/lib/supabase/client';
 import MultiSelectFilter from '@/components/MultiSelectFilter';
 import UpgradeModal from '@/components/UpgradeModal';
 import usePlanPro from '@/lib/usePlanPro';
+import TablaPersonas from '@/components/TablaPersonas';
+import useDirectorio from '@/lib/useDirectorio';
 import PestanasCongreso from '@/components/PestanasCongreso';
 import { DISUELTA, useDiputacionPermanente, EstadoDiputado } from '@/components/EstadoLegislatura';
 import { LEGISLATURA } from '@/lib/legislatura';
@@ -43,7 +45,6 @@ const GROUP_MATCHERS = [
   [/mixto/i, 'Mixto'],
 ];
 
-const PAGE_SIZES = [20, 50, 100, 200];
 
 function normalize(t) {
   return (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -171,7 +172,6 @@ function Committees({ list }) {
   );
 }
 
-const GRID = '1.7fr .9fr 1.5fr 28px';
 
 function DeputiesDirectoryInner() {
   // Aquí y no en DeputiesDirectoryPage: esa es solo la envoltura del
@@ -179,6 +179,7 @@ function DeputiesDirectoryInner() {
   // `esPro` y `setUpsell` no existían donde se usan y la página
   // reventaba al pintarse.
   const esPro = usePlanPro();
+  const conDirectorio = useDirectorio();
   const [upsell, setUpsell] = useState(false);
   const supabase = createClient();
   const searchParams = useSearchParams();
@@ -195,22 +196,10 @@ function DeputiesDirectoryInner() {
   // (Diputación Permanente).
   const [soloEnFunciones, setSoloEnFunciones] = useState(false);
   const enFunciones = useDiputacionPermanente();
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
 
   useEffect(() => {
     load();
-    const saved = parseInt(window.localStorage.getItem('gt_page_size') || '20', 10);
-    if (PAGE_SIZES.includes(saved)) setPageSize(saved);
   }, []);
-
-  function changePageSize(n) {
-    setPageSize(n);
-    setPage(1); // sin esto, estar en la página 15 con 20 filas y saltar a 200 deja la tabla vacía
-    try {
-      window.localStorage.setItem('gt_page_size', String(n));
-    } catch {}
-  }
 
   async function load() {
     const [{ data: deputiesData }, { data: groupsData }, { data: comisionesData }] = await Promise.all([
@@ -328,16 +317,6 @@ function DeputiesDirectoryInner() {
     return list;
   }, [deputies, search, groupFilter, constituencyFilter, comisionFilter, comisionesPorDiputado, groupById, codeById, soloEnFunciones, enFunciones]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [search, groupFilter, constituencyFilter, comisionFilter, soloEnFunciones]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, totalPages);
-  const slice = filtered.slice((current - 1) * pageSize, current * pageSize);
-  const from = filtered.length === 0 ? 0 : (current - 1) * pageSize + 1;
-  const to = Math.min(current * pageSize, filtered.length);
-
   const activeCount = groupFilter.size + constituencyFilter.size + comisionFilter.size;
 
   function clearFilters() {
@@ -347,12 +326,24 @@ function DeputiesDirectoryInner() {
     setComisionFilter(new Set());
   }
 
-  const pageNumbers = useMemo(() => {
-    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
-    if (current <= 3) return [1, 2, 3, '…', totalPages];
-    if (current >= totalPages - 2) return [1, '…', totalPages - 2, totalPages - 1, totalPages];
-    return [1, '…', current, '…', totalPages];
-  }, [current, totalPages]);
+  const filas = useMemo(
+    () =>
+      filtered.map((d) => ({
+        id: `es-legislativo:${d.id}`,
+        nombre: fullNameDisplay(d.full_name),
+        foto: d.photo_url,
+        href: `/institutions/deputies/${d.slug}`,
+        sub: (
+          <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            {d.constituency || '—'}
+            {enFunciones ? <EstadoDiputado enFunciones={enFunciones.has(d.id)} /> : null}
+          </span>
+        ),
+        cargo: <GroupTag code={codeById[d.parliamentary_group_id]} />,
+        casa: <Committees list={comisionesPorDiputado[d.id]} />,
+      })),
+    [filtered, codeById, comisionesPorDiputado, enFunciones]
+  );
 
   return (
     <div className="sec" style={{ maxWidth: 1080 }}>
@@ -442,132 +433,7 @@ function DeputiesDirectoryInner() {
           </div>
         </div>
       ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: GRID,
-              padding: '10px 14px',
-              borderBottom: '.5px solid #f0f0eb',
-              fontSize: 10.5,
-              fontWeight: 700,
-              color: '#999',
-              textTransform: 'uppercase',
-            }}
-          >
-            <div>Diputado</div>
-            <div>Grupo</div>
-            <div>Comisiones</div>
-            <div></div>
-          </div>
-
-          {slice.map((d) => (
-            <Link
-              key={d.id}
-              href={`/institutions/deputies/${d.slug}`}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: GRID,
-                padding: '10px 14px',
-                borderBottom: '.5px solid #f0f0eb',
-                alignItems: 'center',
-                textDecoration: 'none',
-                color: 'inherit',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                <Photo url={d.photo_url} name={fullNameDisplay(d.full_name)} />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600 }}>{fullNameDisplay(d.full_name)}</div>
-                  <div style={{ fontSize: 11, color: '#999', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                    {d.constituency || '—'}
-                    {enFunciones ? <EstadoDiputado enFunciones={enFunciones.has(d.id)} /> : null}
-                  </div>
-                </div>
-              </div>
-              <div>
-                <GroupTag code={codeById[d.parliamentary_group_id]} />
-              </div>
-              <Committees list={comisionesPorDiputado[d.id]} />
-              <i className="ti ti-chevron-right" style={{ color: '#ccc', fontSize: 14 }}></i>
-            </Link>
-          ))}
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '11px 14px',
-              background: '#fcfbf8',
-              flexWrap: 'wrap',
-              gap: 10,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-              <span style={{ fontSize: 11.5, color: '#888' }}>Filas</span>
-              <div style={{ display: 'flex', gap: 2, background: '#fff', border: '.5px solid #e0dfd8', borderRadius: 7, padding: 2 }}>
-                {PAGE_SIZES.map((n) => (
-                  <span
-                    key={n}
-                    onClick={() => changePageSize(n)}
-                    style={{
-                      fontSize: 11,
-                      padding: '3px 8px',
-                      borderRadius: 5,
-                      cursor: 'pointer',
-                      background: pageSize === n ? '#ecebe5' : 'transparent',
-                      color: pageSize === n ? '#1a1a18' : '#666',
-                    }}
-                  >
-                    {n}
-                  </span>
-                ))}
-              </div>
-              <span style={{ fontSize: 11.5, color: '#888' }}>
-                {from}–{to} de {filtered.length}
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span
-                onClick={() => setPage(Math.max(1, current - 1))}
-                style={{ border: '.5px solid #e0dfd8', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: current === 1 ? '#ccc' : '#555' }}
-              >
-                <i className="ti ti-chevron-left" style={{ fontSize: 13 }}></i>
-              </span>
-              {pageNumbers.map((n, i) =>
-                n === '…' ? (
-                  <span key={`e${i}`} style={{ fontSize: 11.5, color: '#aaa', padding: '0 3px' }}>
-                    …
-                  </span>
-                ) : (
-                  <span
-                    key={n}
-                    onClick={() => setPage(n)}
-                    style={{
-                      borderRadius: 6,
-                      padding: '4px 10px',
-                      fontSize: 11.5,
-                      cursor: 'pointer',
-                      background: n === current ? '#ecebe5' : 'transparent',
-                      color: n === current ? '#1a1a18' : '#555',
-                      border: n === current ? 'none' : '.5px solid #e0dfd8',
-                    }}
-                  >
-                    {n}
-                  </span>
-                )
-              )}
-              <span
-                onClick={() => setPage(Math.min(totalPages, current + 1))}
-                style={{ border: '.5px solid #e0dfd8', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: current === totalPages ? '#ccc' : '#555' }}
-              >
-                <i className="ti ti-chevron-right" style={{ fontSize: 13 }}></i>
-              </span>
-            </div>
-          </div>
-        </div>
+        <TablaPersonas filas={filas} titulos={{ persona: 'Diputado', cargo: 'Grupo', casa: 'Comisiones' }} acceso={conDirectorio} reinicio={[search, groupFilter, constituencyFilter, comisionFilter, soloEnFunciones]} />
       )}
 
       {upsell && (

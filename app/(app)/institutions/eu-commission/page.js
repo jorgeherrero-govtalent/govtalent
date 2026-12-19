@@ -9,8 +9,7 @@ import MultiSelectFilter from '@/components/MultiSelectFilter';
 import UpgradeModal from '@/components/UpgradeModal';
 import usePlanPro from '@/lib/usePlanPro';
 import useDirectorio from '@/lib/useDirectorio';
-
-const PAGE_SIZES = [20, 50, 100, 200];
+import TablaPersonas from '@/components/TablaPersonas';
 
 const NIVELES = {
   comisario: 'Comisario/a',
@@ -304,55 +303,6 @@ function UnidadesTab({ bodies, onSelect }) {
 /* ------------------------------------------------------------------ */
 /* Pestaña — Personas                                                  */
 /* ------------------------------------------------------------------ */
-/**
- * Una celda de la tabla de personas que puede estar bloqueada.
- *
- * Con plan enseña el valor. Sin él, texto de relleno difuminado que se
- * puede pulsar. El relleno es inventado a propósito: difuminar el valor
- * real con CSS no lo oculta, solo lo despeina, y aquí hay correos de
- * funcionarios.
- *
- * Mientras `esPro` es null no se pinta nada en el hueco. Son unas
- * décimas, y evita que a un usuario Pro le parpadee un candado que no
- * le corresponde.
- */
-function Celda({ valor, relleno, esPro, onUpsell, atenuado, partirPalabra }) {
-  const base = {
-    fontSize: atenuado ? 11 : 11.5,
-    color: atenuado ? '#999' : '#666',
-    minWidth: 0,
-    wordBreak: partirPalabra ? 'break-all' : 'normal',
-  };
-
-  if (esPro === null) return <div style={base}></div>;
-  if (esPro) return <div style={base}>{valor || '—'}</div>;
-
-  // Sin valor real no hay nada que vender: se deja la raya y no se
-  // promete un dato que tampoco existe con plan.
-  if (!valor) return <div style={base}>—</div>;
-
-  return (
-    <button
-      type="button"
-      onClick={onUpsell}
-      style={{
-        ...base,
-        border: 'none',
-        background: 'none',
-        padding: 0,
-        cursor: 'pointer',
-        fontFamily: 'inherit',
-        textAlign: 'left',
-        filter: 'blur(3.5px)',
-        userSelect: 'none',
-      }}
-      aria-label="Ver este dato con el Directorio"
-    >
-      {relleno}
-    </button>
-  );
-}
-
 function PersonasTab({ people, bodies, bodyFilter, setBodyFilter }) {
   const esPro = usePlanPro();
   // Cargo, unidad y correo de las personas son del Directorio (sql/73).
@@ -368,21 +318,6 @@ function PersonasTab({ people, bodies, bodyFilter, setBodyFilter }) {
   }
   const [search, setSearch] = useState('');
   const [levelFilter, setLevelFilter] = useState(new Set());
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-
-  useEffect(() => {
-    const saved = parseInt(window.localStorage.getItem('gt_page_size') || '20', 10);
-    if (PAGE_SIZES.includes(saved)) setPageSize(saved);
-  }, []);
-
-  function changePageSize(n) {
-    setPageSize(n);
-    setPage(1);
-    try {
-      window.localStorage.setItem('gt_page_size', String(n));
-    } catch {}
-  }
 
   const bodyOptions = useMemo(
     () =>
@@ -413,26 +348,19 @@ function PersonasTab({ people, bodies, bodyFilter, setBodyFilter }) {
     return l;
   }, [people, search, bodyFilter, levelFilter]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [search, bodyFilter, levelFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, totalPages);
-  const slice = filtered.slice((current - 1) * pageSize, current * pageSize);
-  const from = filtered.length === 0 ? 0 : (current - 1) * pageSize + 1;
-  const to = Math.min(current * pageSize, filtered.length);
-
-  const pageNumbers = useMemo(() => {
-    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
-    if (current <= 3) return [1, 2, 3, '…', totalPages];
-    if (current >= totalPages - 2) return [1, '…', totalPages - 2, totalPages - 1, totalPages];
-    return [1, '…', current, '…', totalPages];
-  }, [current, totalPages]);
-
   const activeCount = bodyFilter.size + levelFilter.size;
-  // El correo ocupa columna propia: se muestra completo, no como icono.
-  const GRID = '1.7fr 1fr 1.2fr 1.4fr';
+  const filas = useMemo(
+    () =>
+      filtered.map((p) => ({
+        id: `ue-ejecutivo:${p.id}`,
+        nombre: p.full_name,
+        cargo: p.role,
+        cargoSub: p.unit || p.directorate,
+        casa: p.body_code ? p.body_name : p.cabinet,
+        casaSub: p.body_code,
+      })),
+    [filtered]
+  );
 
   return (
     <>
@@ -491,172 +419,14 @@ function PersonasTab({ people, bodies, bodyFilter, setBodyFilter }) {
         </div>
       )}
 
-      {filtered.length === 0 ? (
-        <div className="card">
-          <div className="empty-state">
-            <i className="ti ti-user-off"></i>
-            No hay personas con estos filtros.
-          </div>
-        </div>
-      ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: GRID,
-              padding: '10px 14px',
-              borderBottom: '.5px solid #f0f0eb',
-              fontSize: 10.5,
-              fontWeight: 700,
-              color: '#999',
-              textTransform: 'uppercase',
-            }}
-          >
-            <div>Persona</div>
-            <div>Cargo</div>
-            <div>Unidad</div>
-            <div>Correo</div>
-          </div>
-
-          {slice.map((p) => (
-            <div
-              key={p.id}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: GRID,
-                padding: '11px 14px',
-                borderBottom: '.5px solid #f0f0eb',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                <div
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
-                    background: '#ece9e2',
-                    color: '#8d8b83',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    flexShrink: 0,
-                  }}
-                  aria-hidden="true"
-                >
-                  {initials(p.full_name)}
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.full_name}</div>
-                  <div style={{ fontSize: 10.5, color: '#999' }}>
-                    {p.body_code ? `${p.body_code}, ${p.body_name}` : p.cabinet || '—'}
-                  </div>
-                </div>
-              </div>
-
-              {/* Cargo, unidad y correo son lo que se compra: el nombre
-                  y la dirección general se quedan a la vista para que la
-                  tabla siga sirviendo de índice.
-
-                  Lo borroso es texto de relleno, no el dato real tapado:
-                  un blur de CSS deja el original legible en el
-                  inspector. */}
-              <Celda valor={p.role} relleno="Head of Unit" esPro={conDirectorio} onUpsell={abrirUpsellFila} />
-              <Celda
-                valor={p.unit || p.directorate}
-                relleno="Unidad A.1 — Coordinación"
-                esPro={conDirectorio}
-                onUpsell={abrirUpsellFila}
-                atenuado
-              />
-              <Celda
-                valor={p.email}
-                relleno="nombre.apellido@ec.europa.eu"
-                esPro={conDirectorio}
-                onUpsell={abrirUpsellFila}
-                atenuado
-                partirPalabra
-              />
-            </div>
-          ))}
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '11px 14px',
-              background: '#fcfbf8',
-              flexWrap: 'wrap',
-              gap: 10,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-              <span style={{ fontSize: 11.5, color: '#888' }}>Filas</span>
-              <div style={{ display: 'flex', gap: 2, background: '#fff', border: '.5px solid #e0dfd8', borderRadius: 7, padding: 2 }}>
-                {PAGE_SIZES.map((n) => (
-                  <span
-                    key={n}
-                    onClick={() => changePageSize(n)}
-                    style={{
-                      fontSize: 11,
-                      padding: '3px 8px',
-                      borderRadius: 5,
-                      cursor: 'pointer',
-                      background: pageSize === n ? '#ecebe5' : 'transparent',
-                      color: pageSize === n ? '#1a1a18' : '#666',
-                    }}
-                  >
-                    {n}
-                  </span>
-                ))}
-              </div>
-              <span style={{ fontSize: 11.5, color: '#888' }}>
-                {from}–{to} de {filtered.length}
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span
-                onClick={() => setPage(Math.max(1, current - 1))}
-                style={{ border: '.5px solid #e0dfd8', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: current === 1 ? '#ccc' : '#555' }}
-              >
-                <i className="ti ti-chevron-left" style={{ fontSize: 13 }}></i>
-              </span>
-              {pageNumbers.map((n, i) =>
-                n === '…' ? (
-                  <span key={`e${i}`} style={{ fontSize: 11.5, color: '#aaa', padding: '0 3px' }}>…</span>
-                ) : (
-                  <span
-                    key={n}
-                    onClick={() => setPage(n)}
-                    style={{
-                      borderRadius: 6,
-                      padding: '4px 10px',
-                      fontSize: 11.5,
-                      cursor: 'pointer',
-                      background: n === current ? '#ecebe5' : 'transparent',
-                      color: n === current ? '#1a1a18' : '#555',
-                      border: n === current ? 'none' : '.5px solid #e0dfd8',
-                    }}
-                  >
-                    {n}
-                  </span>
-                )
-              )}
-              <span
-                onClick={() => setPage(Math.min(totalPages, current + 1))}
-                style={{ border: '.5px solid #e0dfd8', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: current === totalPages ? '#ccc' : '#555' }}
-              >
-                <i className="ti ti-chevron-right" style={{ fontSize: 13 }}></i>
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      <TablaPersonas
+        filas={filas}
+        titulos={{ casa: 'Dirección general' }}
+        acceso={conDirectorio}
+        onUpsell={abrirUpsellFila}
+        velado
+        reinicio={[search, bodyFilter, levelFilter]}
+      />
       {upsell && (
         <UpgradeModal title={upsell.title} message={upsell.message} onClose={() => setUpsell(null)} />
       )}
@@ -679,7 +449,8 @@ export default function EuCommissionPage() {
     Promise.all([
       supabase.from('ec_commissioners').select('*').eq('active', true).order('order_index'),
       supabase.from('ec_bodies_directory').select('*'),
-      supabase.from('ec_people_directory').select('*').order('full_name'),
+      // Sin el correo: lo da el servidor solo con el Directorio (TablaPersonas).
+      supabase.from('ec_people_directory').select('id, full_name, role, unit, directorate, cabinet, level, body_code, body_name').order('full_name'),
     ]).then(([c, b, p]) => {
       setComisarios(c.data || []);
       setBodies(b.data || []);

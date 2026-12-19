@@ -6,8 +6,8 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import FollowButton from '@/components/FollowButton';
 import BackLink from '@/components/BackLink';
-import UpgradeModal from '@/components/UpgradeModal';
-import CorreoCargo, { useCorreosCargos } from '@/components/CorreoCargo';
+import TablaPersonas from '@/components/TablaPersonas';
+import useDirectorio from '@/lib/useDirectorio';
 
 /**
  * Ficha de un organismo de la Administración General del Estado.
@@ -82,10 +82,7 @@ export default function OrganismoPage() {
   const [personas, setPersonas] = useState([]);
   const [boe, setBoe] = useState([]);
   const [cargando, setCargando] = useState(true);
-  // Correo de quien lo dirige: difuminado sin el Directorio; con él, el
-  // correo o «Buscar correo».
-  const correos = useCorreosCargos(personas);
-  const [upsell, setUpsell] = useState(false);
+  const conDirectorio = useDirectorio();
 
   const cargar = useCallback(async () => {
     if (!code) return;
@@ -160,7 +157,7 @@ export default function OrganismoPage() {
   const esRegulador = RE_REGULADOR.test(unidad.nombre || '');
 
   return (
-    <div className="sec" style={{ maxWidth: 820 }}>
+    <div className="sec" style={{ maxWidth: 900 }}>
       <div style={{ marginBottom: 8 }}>
         <BackLink fallbackHref="/institutions/organismos" fallbackLabel="Organismos y reguladores" />
       </div>
@@ -224,57 +221,11 @@ export default function OrganismoPage() {
             el BOE.
           </div>
         ) : (
-          personas.map((p, i) => (
-            <div
-              key={p.slug || p.full_name}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: i === 0 ? '0 0 9px' : '9px 0',
-                borderBottom: i === personas.length - 1 ? 'none' : '.5px solid #f0f0eb',
-                flexWrap: 'wrap',
-              }}
-            >
-            <Link
-              href={`/institutions/ministries/persona/${p.slug}`}
-              style={{ display: 'flex', alignItems: 'center', gap: 11, flex: '1 1 260px', minWidth: 0, textDecoration: 'none', color: 'inherit' }}
-            >
-              <div
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: '50%',
-                  background: '#f5f4f1',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  fontSize: 11,
-                  color: '#888',
-                  fontWeight: 600,
-                }}
-              >
-                {nombreDirecto(p.full_name)
-                  .split(' ')
-                  .map((x) => x[0])
-                  .slice(0, 2)
-                  .join('')
-                  .toUpperCase()}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 600 }}>{nombreDirecto(p.full_name)}</div>
-                <div style={{ fontSize: 11, color: '#a8a49c', marginTop: 1 }}>{p.role}</div>
-              </div>
-            </Link>
-            <div style={{ marginLeft: 'auto', textAlign: 'right', minWidth: 0 }}>
-              <CorreoCargo
-                {...correos.props(p, nombreDirecto(p.full_name), [p.role, unidad ? limpiar(unidad.nombre) : null].filter(Boolean).join(', '))}
-                onUpsell={() => setUpsell(true)}
-              />
-            </div>
-            </div>
-          ))
+          <TablaPersonas
+            dentro
+            acceso={conDirectorio}
+            filas={personas.map((p) => ({ id: `es-ejecutivo:${p.id}`, nombre: nombreDirecto(p.full_name), href: `/institutions/ministries/persona/${p.slug}`, cargo: p.role }))}
+          />
         )}
       </div>
 
@@ -355,14 +306,6 @@ export default function OrganismoPage() {
         </div>
       )}
 
-      {upsell && (
-        <UpgradeModal
-          title="Disponible con suscripción"
-          message="El correo y el teléfono de cada cargo, y «Buscar correo» para quien no lo tenga publicado. Con el Directorio."
-          href="/precios"
-          onClose={() => setUpsell(false)}
-        />
-      )}
     </div>
   );
 }

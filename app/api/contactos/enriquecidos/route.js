@@ -8,6 +8,10 @@ import { enriquecidoPublico } from '@/lib/enriquecidoPublico';
 
 // POST /api/contactos/enriquecidos  body: { ids: [...] }  (ids de directorio_pro)
 //
+// Todos los correos de esas personas, para que salgan los mismos en la Base de
+// datos y en cada página del Directorio: `publicados` (el suyo, el general de
+// su unidad y el teléfono), `resultados` (los encontrados) y `probables`.
+//
 // Los correos que ya se encontraron con «Buscar correo» (caché compartida,
 // sql/76) para enseñarlos en las fichas en vez del botón. Gratis y solo con
 // el Directorio, igual que el resto de contactos.
@@ -53,14 +57,17 @@ export async function POST(request) {
   const pagados = await reveladosDe(admin, authData.user.id, Object.keys(resultados));
   for (const k of Object.keys(resultados)) if (!pagados.has(k)) delete resultados[k];
 
-  // Correos probables (sql/86) de quienes no tienen uno encontrado.
-  let probables = {};
-  if (puedeVerProbables()) {
-    const faltan = ids.filter((id) => !resultados[id]);
-    if (faltan.length) {
-      const { data: filas } = await admin.rpc('contactos_por_ids', { p_ids: faltan.slice(0, 500) });
-      probables = await correosProbables(admin, filas || []).catch(() => ({}));
+  const publicados = {};
+  const probables = {};
+  for (let i = 0; i < ids.length; i += 500) {
+    const { data: filas, error } = await admin.rpc('contactos_por_ids', { p_ids: ids.slice(i, i + 500) });
+    if (error) {
+      console.error('[contactos/enriquecidos] publicados:', error.message);
+      return NextResponse.json({ error: 'No se pudieron cargar' }, { status: 500 });
     }
+    for (const f of filas || []) publicados[f.id] = { email: f.email || null, email_unidad: f.email_unidad || null, telefono: f.telefono || null };
+    // Correos probables (sql/86) de quienes no tienen uno encontrado.
+    if (puedeVerProbables()) Object.assign(probables, await correosProbables(admin, (filas || []).filter((f) => !resultados[f.id])).catch(() => ({})));
   }
-  return NextResponse.json({ resultados, probables });
+  return NextResponse.json({ resultados, probables, publicados });
 }

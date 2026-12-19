@@ -209,7 +209,7 @@ export const ESTILOS_CONTACTOS = `
   .gt-ct-tabla td { font-size: 13px; padding: 11px 12px; border-bottom: 1px solid #f3f3f4; vertical-align: top; }
   .gt-ct-tabla tr:last-child td { border-bottom: none; }
   .gt-ct-cto { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; }
-  .gt-ct-cto a { color: #1a1a18; text-decoration: none; }
+  .gt-ct-cto a { color: #1a1a18; text-decoration: none; white-space: nowrap; }
   .gt-ct-cto a:hover { text-decoration: underline; }
   .gt-ct-tipo { font-size: 10.5px; font-weight: 600; color: #3a3a3d; background: #f1f1f3; border-radius: 999px; padding: 1px 7px; }
   .gt-ct-tit { font-size: 10.5px; font-weight: 600; color: #5443d6; background: #efedfd; border-radius: 999px; padding: 1px 7px; margin-left: 6px; }
@@ -538,9 +538,11 @@ export function BarraSeleccion({ cuantas, onQuitar, onExportar, children }) {
         </button>
       </span>
       {typeof children === 'function' ? children(secundario) : children}
-      <button type="button" onClick={onExportar} style={secundario}>
-        <i className="ti ti-download" aria-hidden="true"></i> Exportar seleccionadas
-      </button>
+      {onExportar && (
+        <button type="button" onClick={onExportar} style={secundario}>
+          <i className="ti ti-download" aria-hidden="true"></i> Exportar seleccionadas
+        </button>
+      )}
     </div>
   );
 }
@@ -589,7 +591,7 @@ export function CeldaContacto({ f, estado, onEnriquecer, onDetener, puedeEnrique
       {emailUnidad && emailUnidad !== email && emailUnidad !== enrEmail && (
         <span className="gt-ct-cto">
           <ConCopia email={emailUnidad}><a href={`mailto:${emailUnidad}`}>{emailUnidad}</a></ConCopia>
-          <span className="gt-ct-tipo">Unidad</span>
+          <span className="gt-ct-tipo">General</span>
         </span>
       )}
       {f.telefono && <span style={{ fontSize: 12, color: '#444' }}>{f.telefono}</span>}
@@ -760,7 +762,9 @@ export function exportarExcel(filas, nombreArchivo = 'contactos', estado = null)
         'Estado del email deducido': !limpiarEmail(f.email) && !ok && f.probable?.email
           ? f.probable.verificado
             ? 'Verificado en el servidor'
-            : etiquetaProbable(f.probable)
+            : f.probable.noConfirmado
+              ? 'No confirmado'
+              : 'Probable'
           : '',
         'Teléfono enriquecido': ok ? enr.telefono || '' : '',
         'Tipo de contacto enriquecido': ok ? etiquetaEnriquecido(enr) : '',

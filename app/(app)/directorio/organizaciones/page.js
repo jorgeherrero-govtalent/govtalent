@@ -1,15 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { Grande, Pequena, IlustracionLogos } from '@/components/DirectorioTarjetas';
 import DirectorioPestanasMovil from '@/components/DirectorioPestanasMovil';
 import { SECCIONES_DIRECTORIO, FUSIONES } from '@/lib/directorio';
 
 /**
  * Organizaciones: quien no es institución pero cuenta en asuntos públicos.
  *
- * Dos bloques, con las mismas tarjetas que Instituciones (maqueta elegida
- * el 05-10-2026, opción 1):
+ * Dos bloques, con las tarjetas de la portada del Directorio (19-12-2026):
  *   - Organizaciones: patronales y asociaciones sectoriales (una sola
  *     tarjeta con dos pestañas), sociedades estatales y corporaciones de
  *     derecho público.
@@ -21,33 +20,24 @@ import { SECCIONES_DIRECTORIO, FUSIONES } from '@/lib/directorio';
  * no hay una cifra «de oficio» con la que contradecirse.
  */
 
-const MORADO = '#6d5aef';
-
-const CARD = {
-  background: '#fff',
-  borderRadius: 16,
-  boxShadow: '0 1px 2px rgba(0,0,0,.04)',
-  padding: '22px 24px',
-  minHeight: 150,
-  textDecoration: 'none',
-  color: 'inherit',
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'space-between',
+// Ejemplos reales de cada sección, con su logo.
+const EJEMPLOS = {
+  patronales: [
+    ['CEOE', 'Patronal', '2669.png'],
+    ['CEPYME', 'Patronal', '2670.png'],
+    ['Farmaindustria', 'Asociación sectorial', '3343.png'],
+  ],
+  'sociedades-estatales': [
+    ['Aena', 'Sociedad estatal', '541.png'],
+    ['Grupo Correos', 'Sociedad estatal', '554-m.png'],
+    ['Mercasa', 'Sociedad estatal', '558.png'],
+  ],
+  'corporaciones-derecho-publico': [
+    ['Cámara de Comercio de España', 'Cámara de Comercio', '574-v2.png'],
+    ['Consejo General de la Abogacía Española', 'Consejo General', '2777-v2.png'],
+    ['Consejo General de Colegios Oficiales de Farmacéuticos', 'Consejo General', '2787.png'],
+  ],
 };
-
-const BLOQUES = [
-  {
-    id: 'organizaciones',
-    titulo: 'Organizaciones',
-    subtitulo: 'Quién representa intereses y gestiona empresa pública',
-  },
-  {
-    id: 'medios',
-    titulo: 'Medios y actores sociales',
-    subtitulo: 'Medios de comunicación, partidos, sindicatos, ONG y organismos internacionales',
-  },
-];
 
 function etiqueta(seccion, cifra) {
   if (!cifra) return seccion.unidad;
@@ -77,31 +67,24 @@ function tarjetasDe(bloque, cifras) {
             : null,
         }
       : null;
-    out.push({ seccion: { ...FUSIONES[s.fusion], slug: s.slug }, cifra });
+    out.push({ seccion: { ...FUSIONES[s.fusion], slug: s.slug, icono: s.icono }, cifra });
   }
   return out;
 }
 
-function Tarjeta({ seccion, cifra, cargando }) {
-  return (
-    <Link href={`/directorio/organizaciones/${seccion.slug}`} className="bento" style={CARD}>
-      <div>
-        <div style={{ fontSize: 15.5, fontWeight: 600, letterSpacing: '-.2px', marginBottom: 5 }}>{seccion.titulo}</div>
-        <div style={{ fontSize: 12.5, color: '#8b8780', lineHeight: 1.55 }}>{seccion.descripcion}</div>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, paddingTop: 16, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 23, fontWeight: 600, color: MORADO, lineHeight: 1 }}>
-          {cargando || !cifra ? '—' : cifra.organizaciones.toLocaleString('es-ES')}
-        </span>
-        <span style={{ fontSize: 12, color: '#8b8780' }}>{etiqueta(seccion, cifra)}</span>
-      </div>
-    </Link>
-  );
+function datosTarjeta({ seccion, cifra }) {
+  return {
+    href: `/directorio/organizaciones/${seccion.slug}`,
+    icono: seccion.icono,
+    titulo: seccion.titulo,
+    texto: seccion.descripcion,
+    cifra: cifra?.organizaciones,
+    etiqueta: etiqueta(seccion, cifra),
+  };
 }
 
 export default function OrganizacionesPage() {
   const [cifras, setCifras] = useState({});
-  const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
     let vivo = true;
@@ -110,10 +93,7 @@ export default function OrganizacionesPage() {
       .then((d) => {
         if (vivo) setCifras(d.cifras || {});
       })
-      .catch(() => {})
-      .finally(() => {
-        if (vivo) setCargando(false);
-      });
+      .catch(() => {});
     return () => {
       vivo = false;
     };
@@ -122,26 +102,21 @@ export default function OrganizacionesPage() {
   return (
     <div className="sec" style={{ maxWidth: 1080 }}>
       <DirectorioPestanasMovil activa="organizaciones" />
-      {BLOQUES.map((b, i) => (
-        <section key={b.id} style={{ marginTop: i === 0 ? 0 : 40 }}>
-          <div style={{ marginBottom: 18 }}>
-            {i === 0 ? (
-              <h1 style={{ fontSize: 21, fontWeight: 600, margin: 0, letterSpacing: '-.3px' }}>{b.titulo}</h1>
-            ) : (
-              <h2 style={{ fontSize: 21, fontWeight: 600, margin: 0, letterSpacing: '-.3px' }}>{b.titulo}</h2>
-            )}
-          </div>
-          <div
-            className="reg-grid"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 14 }}
-          >
-            {tarjetasDe(b.id, cifras).map(({ seccion, cifra }) => (
-              <Tarjeta key={seccion.slug} seccion={seccion} cifra={cifra} cargando={cargando} />
-            ))}
-          </div>
-        </section>
-      ))}
+      <h1 style={{ fontSize: 21, fontWeight: 600, margin: '0 0 20px', letterSpacing: '-.3px' }}>Organizaciones</h1>
+      <div className="gt-dir-tres">
+        {tarjetasDe('organizaciones', cifras).map((t) => (
+          <Grande key={t.seccion.slug} {...datosTarjeta(t)}>
+            <IlustracionLogos filas={EJEMPLOS[t.seccion.slug] || []} />
+          </Grande>
+        ))}
+      </div>
 
+      <h2 style={{ fontSize: 17, fontWeight: 600, margin: '32px 0 14px', letterSpacing: '-.2px' }}>Medios y actores sociales</h2>
+      <div className="gt-dir-tres">
+        {tarjetasDe('medios', cifras).map((t) => (
+          <Pequena key={t.seccion.slug} {...datosTarjeta(t)} />
+        ))}
+      </div>
     </div>
   );
 }

@@ -8,6 +8,8 @@ import Link from 'next/link';
 import MultiSelectFilter from '@/components/MultiSelectFilter';
 import UpgradeModal from '@/components/UpgradeModal';
 import usePlanPro from '@/lib/usePlanPro';
+import TablaPersonas from '@/components/TablaPersonas';
+import useDirectorio from '@/lib/useDirectorio';
 import { PestanasParlamento, CabeceraParlamento, Photo, GroupTag, Vacio } from '@/components/ParlamentoAutonomico';
 import { PARLAMENTOS_UI, base, seg, miembro, useComposicion, limpiarComision, etiquetaCargo, normalizar, esComision } from '@/lib/ccaa/composicionUI';
 
@@ -23,8 +25,6 @@ import { PARLAMENTOS_UI, base, seg, miembro, useComposicion, limpiarComision, et
  * parlamento autonómico).
  */
 
-const PAGE_SIZES = [20, 50, 100, 200];
-const GRID = '1.7fr .9fr 1.5fr 28px';
 
 function Committees({ list }) {
   if (!list || list.length === 0) return <span style={{ fontSize: 11.5, color: '#ccc' }}>—</span>;
@@ -60,6 +60,7 @@ export default function DiputadosAutonomicosPage() {
   const m = miembro(p);
   const camara = !!cfg?.camara;
   const esPro = usePlanPro();
+  const conDirectorio = useDirectorio();
   const [upsell, setUpsell] = useState(false);
   const { datos, error } = useComposicion(p);
 
@@ -68,23 +69,6 @@ export default function DiputadosAutonomicosPage() {
   const [constituencyFilter, setConstituencyFilter] = useState(new Set());
   const [comisionFilter, setComisionFilter] = useState(new Set());
   const [procedenciaFilter, setProcedenciaFilter] = useState(new Set());
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-
-  useEffect(() => {
-    try {
-      const saved = parseInt(window.localStorage.getItem('gt_page_size') || '20', 10);
-      if (PAGE_SIZES.includes(saved)) setPageSize(saved);
-    } catch {}
-  }, []);
-
-  function changePageSize(n) {
-    setPageSize(n);
-    setPage(1);
-    try {
-      window.localStorage.setItem('gt_page_size', String(n));
-    } catch {}
-  }
 
   // Comisiones de cada diputado, sin los órganos de gobierno (tienen
   // pestaña propia) y con el cargo de más peso primero.
@@ -135,15 +119,6 @@ export default function DiputadosAutonomicosPage() {
     return list;
   }, [datos, search, groupFilter, constituencyFilter, comisionFilter, procedenciaFilter, comisionesPorDiputado]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [search, groupFilter, constituencyFilter, comisionFilter, procedenciaFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, totalPages);
-  const slice = filtered.slice((current - 1) * pageSize, current * pageSize);
-  const from = filtered.length === 0 ? 0 : (current - 1) * pageSize + 1;
-  const to = Math.min(current * pageSize, filtered.length);
   const activeCount = groupFilter.size + constituencyFilter.size + comisionFilter.size + procedenciaFilter.size;
 
   function clearFilters() {
@@ -154,12 +129,19 @@ export default function DiputadosAutonomicosPage() {
     setProcedenciaFilter(new Set());
   }
 
-  const pageNumbers = useMemo(() => {
-    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
-    if (current <= 3) return [1, 2, 3, '…', totalPages];
-    if (current >= totalPages - 2) return [1, '…', totalPages - 2, totalPages - 1, totalPages];
-    return [1, '…', current, '…', totalPages];
-  }, [current, totalPages]);
+  const filas = useMemo(
+    () =>
+      filtered.map((d) => ({
+        id: `ccaa-legislativo:${d.id}`,
+        nombre: d.nombre,
+        foto: d.foto_url,
+        href: `${base(p)}/${seg(p)}/${d.slug}`,
+        sub: d.circunscripcion || cfg?.ccaa,
+        cargo: <GroupTag grupo={datos.grupoPorId[d.grupo_id]} />,
+        casa: camara ? <Procedencia d={d} /> : <Committees list={comisionesPorDiputado[d.id]} />,
+      })),
+    [filtered, datos, comisionesPorDiputado, camara, cfg, p]
+  );
 
   if (!cfg) return <div className="sec"><Vacio texto="No tenemos este parlamento." /></div>;
 
@@ -239,129 +221,7 @@ export default function DiputadosAutonomicosPage() {
           </div>
         </Vacio>
       ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: GRID,
-              padding: '10px 14px',
-              borderBottom: '.5px solid #f0f0eb',
-              fontSize: 10.5,
-              fontWeight: 700,
-              color: '#999',
-              textTransform: 'uppercase',
-            }}
-          >
-            <div>{m.N}</div>
-            <div>Grupo</div>
-            <div>{camara ? 'Procedencia' : 'Comisiones'}</div>
-            <div></div>
-          </div>
-
-          {slice.map((d) => (
-            <Link
-              key={d.id}
-              href={`${base(p)}/${seg(p)}/${d.slug}`}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: GRID,
-                padding: '10px 14px',
-                borderBottom: '.5px solid #f0f0eb',
-                alignItems: 'center',
-                textDecoration: 'none',
-                color: 'inherit',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                <Photo url={d.foto_url} name={d.nombre} />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600 }}>{d.nombre}</div>
-                  <div style={{ fontSize: 11, color: '#999' }}>{d.circunscripcion || cfg.ccaa}</div>
-                </div>
-              </div>
-              <div>
-                <GroupTag grupo={datos.grupoPorId[d.grupo_id]} />
-              </div>
-              {camara ? <Procedencia d={d} /> : <Committees list={comisionesPorDiputado[d.id]} />}
-              <i className="ti ti-chevron-right" style={{ color: '#ccc', fontSize: 14 }}></i>
-            </Link>
-          ))}
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '11px 14px',
-              background: '#fcfbf8',
-              flexWrap: 'wrap',
-              gap: 10,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-              <span style={{ fontSize: 11.5, color: '#888' }}>Filas</span>
-              <div style={{ display: 'flex', gap: 2, background: '#fff', border: '.5px solid #e0dfd8', borderRadius: 7, padding: 2 }}>
-                {PAGE_SIZES.map((n) => (
-                  <span
-                    key={n}
-                    onClick={() => changePageSize(n)}
-                    style={{
-                      fontSize: 11,
-                      padding: '3px 8px',
-                      borderRadius: 5,
-                      cursor: 'pointer',
-                      background: pageSize === n ? '#ecebe5' : 'transparent',
-                      color: pageSize === n ? '#1a1a18' : '#666',
-                    }}
-                  >
-                    {n}
-                  </span>
-                ))}
-              </div>
-              <span style={{ fontSize: 11.5, color: '#888' }}>
-                {from}–{to} de {filtered.length}
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span
-                onClick={() => setPage(Math.max(1, current - 1))}
-                style={{ border: '.5px solid #e0dfd8', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: current === 1 ? '#ccc' : '#555' }}
-              >
-                <i className="ti ti-chevron-left" style={{ fontSize: 13 }}></i>
-              </span>
-              {pageNumbers.map((n, i) =>
-                n === '…' ? (
-                  <span key={`e${i}`} style={{ fontSize: 11.5, color: '#aaa', padding: '0 3px' }}>
-                    …
-                  </span>
-                ) : (
-                  <span
-                    key={n}
-                    onClick={() => setPage(n)}
-                    style={{
-                      borderRadius: 6,
-                      padding: '4px 10px',
-                      fontSize: 11.5,
-                      cursor: 'pointer',
-                      background: n === current ? '#ecebe5' : 'transparent',
-                      color: n === current ? '#1a1a18' : '#555',
-                      border: n === current ? 'none' : '.5px solid #e0dfd8',
-                    }}
-                  >
-                    {n}
-                  </span>
-                )
-              )}
-              <span
-                onClick={() => setPage(Math.min(totalPages, current + 1))}
-                style={{ border: '.5px solid #e0dfd8', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: current === totalPages ? '#ccc' : '#555' }}
-              >
-                <i className="ti ti-chevron-right" style={{ fontSize: 13 }}></i>
-              </span>
-            </div>
-          </div>
-        </div>
+        <TablaPersonas filas={filas} titulos={{ persona: m.N, cargo: 'Grupo', casa: camara ? 'Procedencia' : 'Comisiones' }} acceso={conDirectorio} reinicio={[search, groupFilter, constituencyFilter, comisionFilter, procedenciaFilter]} />
       )}
 
       {upsell && (
