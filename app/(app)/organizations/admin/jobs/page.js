@@ -5,6 +5,7 @@ import CampoBusqueda from '@/components/CampoBusqueda';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
+import { COLUMNAS_ORG_PUBLICAS } from '@/lib/organizacionPrivada';
 import { toast } from '@/lib/toast';
 import ShareJobModal from '@/components/ShareJobModal';
 import UpgradeModal from '@/components/UpgradeModal';
@@ -75,7 +76,7 @@ export default function AllJobsPage() {
 
     const { data: membership } = await supabase
       .from('organization_members')
-      .select('organizations(*)')
+      .select(`organizations(${COLUMNAS_ORG_PUBLICAS})`)
       .eq('user_id', uid)
       .limit(1)
       .maybeSingle();

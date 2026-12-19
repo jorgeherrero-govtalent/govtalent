@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { organizacionPrivada } from '@/lib/organizacionPrivada';
 import { toast } from '@/lib/toast';
 
 /**
@@ -105,7 +106,7 @@ export default function ActaActividad({ actividad, asunto, onCerrar }) {
       actividad.organization_id
         ? supabase
             .from('organizations')
-            .select('name, legal_name, tax_id, registered_address, cbtg_registry_number')
+            .select('id, name, legal_name, registered_address, cbtg_registry_number')
             .eq('id', actividad.organization_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -118,7 +119,7 @@ export default function ActaActividad({ actividad, asunto, onCerrar }) {
     setParts(p || []);
     setDocs(f || []);
     setRastro(r || []);
-    setGrupo(g || null);
+    setGrupo(g ? { ...g, ...(await organizacionPrivada(supabase, g.id)) } : null);
     setCliente(c || null);
     setCargando(false);
   }, [supabase, actividad.id]);

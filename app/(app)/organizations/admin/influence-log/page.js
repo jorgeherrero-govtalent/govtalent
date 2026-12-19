@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { COLUMNAS_ORG_PUBLICAS } from '@/lib/organizacionPrivada';
 import { toast } from '@/lib/toast';
 
 const UPCOMING = [
@@ -31,7 +32,7 @@ export default function InfluenceLogPage() {
 
     const { data: membership } = await supabase
       .from('organization_members')
-      .select('organizations(*)')
+      .select(`organizations(${COLUMNAS_ORG_PUBLICAS})`)
       .eq('user_id', uid)
       .limit(1)
       .maybeSingle();

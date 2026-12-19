@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { organizacionPrivada } from '@/lib/organizacionPrivada';
 import { toast } from '@/lib/toast';
 import { esPlanTeams } from '@/lib/plan';
 import BloqueEquipo from '@/components/BloqueEquipo';
@@ -58,13 +59,13 @@ export default function ConfiguracionOrganizacion() {
     const { data } = await supabase
       .from('organization_members')
       .select(
-        'role, organizations(id, name, slug, plan, plan_status, plan_renews_at, cancel_at_period_end, is_founding_member, stripe_customer_id, claimed, verified, is_public, legal_name, tax_id, org_type, registered_address, cbtg_registry_number, cbtg_registered_at)'
+        'role, organizations(id, name, slug, plan, plan_status, plan_renews_at, cancel_at_period_end, is_founding_member, claimed, verified, is_public, legal_name, org_type, registered_address, cbtg_registry_number, cbtg_registered_at)'
       )
       .eq('user_id', auth.user.id)
       .limit(1)
       .maybeSingle();
 
-    const o = data?.organizations || null;
+    const o = data?.organizations ? { ...data.organizations, ...(await organizacionPrivada(supabase, data.organizations.id)) } : null;
     setOrg(o);
     // Solo la administración edita los datos legales: salen en un
     // documento con valor probatorio, no son una preferencia.
@@ -102,7 +103,8 @@ export default function ConfiguracionOrganizacion() {
       .from('organizations')
       .update({
         legal_name: datos.legal_name.trim() || null,
-        tax_id: datos.tax_id.trim() || null,
+        // Si no se pudo leer y sigue vacío, no se toca: podría haber uno.
+        ...(org.tax_id === undefined && !datos.tax_id.trim() ? {} : { tax_id: datos.tax_id.trim() || null }),
         org_type: datos.org_type || null,
         registered_address: datos.registered_address.trim() || null,
         cbtg_registry_number: datos.cbtg_registry_number.trim() || null,

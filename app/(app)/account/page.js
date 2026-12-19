@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { organizacionPrivada } from '@/lib/organizacionPrivada';
 import { toast } from '@/lib/toast';
 import BloquePlanCuenta from '@/components/BloquePlanCuenta';
 import CreditosPlan from '@/components/CreditosPlan';
@@ -267,7 +268,7 @@ export default function AccountPage() {
       supabase
         .from('organization_members')
         .select(
-          'role, organizations(id, name, slug, logo_url, plan, plan_status, legal_name, tax_id, org_type, registered_address, cbtg_registry_number, cbtg_registered_at)'
+          'role, organizations(id, name, slug, logo_url, plan, plan_status, legal_name, org_type, registered_address, cbtg_registry_number, cbtg_registered_at)'
         )
         .eq('user_id', authData.user.id)
         .limit(1)
@@ -275,7 +276,7 @@ export default function AccountPage() {
     ]);
     setUser(profile);
     if (profile?.deletion_requested_at) setView('delete-done');
-    const o = membresia?.organizations || null;
+    const o = membresia?.organizations ? { ...membresia.organizations, ...(await organizacionPrivada(supabase, membresia.organizations.id)) } : null;
     setOrg(o);
     setEsAdmin(membresia?.role === 'admin');
     setLoading(false);
@@ -343,7 +344,8 @@ export default function AccountPage() {
     const ok = await guardarOrg(
       {
         legal_name: (borrador.legal_name || '').trim() || null,
-        tax_id: (borrador.tax_id || '').trim() || null,
+        // Si no se pudo leer y sigue vacío, no se toca: podría haber uno.
+        ...(org.tax_id === undefined && !(borrador.tax_id || '').trim() ? {} : { tax_id: (borrador.tax_id || '').trim() || null }),
         org_type: borrador.org_type || null,
         registered_address: (borrador.registered_address || '').trim() || null,
       },

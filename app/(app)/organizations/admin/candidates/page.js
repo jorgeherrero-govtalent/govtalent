@@ -6,6 +6,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
+import { COLUMNAS_ORG_PUBLICAS } from '@/lib/organizacionPrivada';
 import { toast } from '@/lib/toast';
 import MultiSelectFilter from '@/components/MultiSelectFilter';
 import UpgradeModal from '@/components/UpgradeModal';
@@ -133,7 +134,7 @@ function CandidatesBoardInner() {
 
     const { data: membership } = await supabase
       .from('organization_members')
-      .select('organizations(*)')
+      .select(`organizations(${COLUMNAS_ORG_PUBLICAS})`)
       .eq('user_id', uid)
       .limit(1)
       .maybeSingle();

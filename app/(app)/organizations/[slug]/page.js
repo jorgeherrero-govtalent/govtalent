@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { createClient } from '@/lib/supabase/server';
+import { COLUMNAS_ORG_PUBLICAS } from '@/lib/organizacionPrivada';
 import { SECTOR_LABELS } from '@/lib/orgTaxonomy';
 import { normalizeUrl } from '@/lib/normalizeUrl';
 import OrganizationFollowButton from '@/components/OrganizationFollowButton';
@@ -15,7 +16,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://govtalent.app';
 async function getOrgData(slug) {
   const supabase = createClient();
 
-  const { data: org } = await supabase.from('organizations').select('*').eq('slug', slug).maybeSingle();
+  const { data: org } = await supabase.from('organizations').select(COLUMNAS_ORG_PUBLICAS).eq('slug', slug).maybeSingle();
   if (!org) return { org: null };
 
   const [{ data: authData }, { data: jobs }] = await Promise.all([

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
+import { COLUMNAS_ORG_PUBLICAS } from '@/lib/organizacionPrivada';
 import { getEffectiveTier, planLabel, PLANES, COMPARATIVA } from '@/lib/plan';
 
 /**
@@ -66,7 +67,7 @@ export default function OrganizationPlanPage() {
     if (!uid) return setLoading(false);
     const { data: membership } = await supabase
       .from('organization_members')
-      .select('organizations(*)')
+      .select(`organizations(${COLUMNAS_ORG_PUBLICAS})`)
       .eq('user_id', uid)
       .limit(1)
       .maybeSingle();

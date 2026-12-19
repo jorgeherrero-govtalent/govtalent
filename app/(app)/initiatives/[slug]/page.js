@@ -218,9 +218,9 @@ export default function InitiativeDetailPage() {
       if (cancelled) return;
       setEsPro(pro);
 
-      // Las columnas por nombre y no select('*'): author_email solo se
-      // pide con plan. Es un correo de contacto del expediente y no
-      // tiene por qué viajar hasta quien no puede verlo.
+      // Las columnas por nombre y no select('*'). Los correos (el del autor
+      // y los de la dirección general) están cerrados al navegador (sql/154):
+      // con plan, llegan por /api/instituciones/ue-contacto.
       const COLUMNAS_BASE =
         'id, slug, reference, title, title_es, title_en, summary_es, summary_en, ' +
         'act_type, topics, dg_code, source_url, attachments, feedback_end, ' +
@@ -228,7 +228,7 @@ export default function InitiativeDetailPage() {
 
       const { data } = await supabase
         .from('eu_initiatives_directory')
-        .select(pro ? `${COLUMNAS_BASE}, author_email` : COLUMNAS_BASE)
+        .select(COLUMNAS_BASE)
         .eq('slug', slug)
         .limit(1)
         .maybeSingle();
@@ -287,6 +287,15 @@ export default function InitiativeDetailPage() {
       if (pro) {
         setActors(actoresRes.data || []);
         setComisario(comisarioRes.data || null);
+        // Aparte: si falla, la pestaña sale igual, sin correos.
+        fetch(`/api/instituciones/ue-contacto?iniciativa=${data.id}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => {
+            if (cancelled || !j) return;
+            if (j.autor) setItem((prev) => (prev?.id === data.id ? { ...prev, author_email: j.autor } : prev));
+            setActors((prev) => prev.map((a) => (j.correos?.[a.person_id] ? { ...a, email: j.correos[a.person_id] } : a)));
+          })
+          .catch(() => {});
       } else {
         setActors([]);
         setComisario(null);
