@@ -8,7 +8,8 @@ import FotoPersona from '@/components/FotoPersona';
 import LogoOrg from '@/components/LogoOrg';
 import ConCopia from '@/components/ConCopia';
 import UpgradeModal from '@/components/UpgradeModal';
-import { BLOQUES, NIVELES, ORDEN_NIVELES } from '@/lib/directorioBloques';
+import { ORDEN_NIVELES } from '@/lib/directorioBloques';
+import { SECCIONES, NIVELES_SECCION } from '@/lib/directorioSecciones';
 import { PRUEBA_BUSQUEDAS } from '@/lib/pruebaAIFinder';
 
 /**
@@ -32,7 +33,7 @@ const alDerecho = (n) => {
   return t.replace(/\p{Lu}{3,}/gu, (x) => x[0] + x.slice(1).toLowerCase());
 };
 const VACIO = new Set();
-// Se entra por «Todo»: la muestra mezcla instituciones, patronales y empresas.
+// Se entra por «Todo»: dos personas de cada sección.
 const RESTO = { bloque: 'todas', niveles: VACIO, instituciones: VACIO, areas: VACIO, q: '' };
 
 function iniciales(nombre) {
@@ -231,8 +232,8 @@ export default function BaseLibre({ qInicial = '' }) {
     setAbriendo(false);
   }
 
-  const b = BLOQUES.find((x) => x.value === f.bloque);
-  const niveles = useMemo(() => (NIVELES[f.bloque] || []).map((v) => ({ value: v, label: v })), [f.bloque]);
+  const b = SECCIONES.find((x) => x.value === f.bloque);
+  const niveles = useMemo(() => (NIVELES_SECCION[f.bloque] || []).map((v) => ({ value: v, label: v })), [f.bloque]);
   const instituciones = useMemo(() => {
     const puesto = new Map();
     for (const x of opciones?.instituciones || []) {
@@ -250,7 +251,9 @@ export default function BaseLibre({ qInicial = '' }) {
 
   const filas = r?.filas || [];
   const ficha = filas.find((x) => x.id === elegida) || null;
-  const resto = Math.max(0, (r?.total || 0) - filas.length);
+  // El cierre dice siempre el tamaño del directorio entero, no lo que falta
+  // del filtro (Jorge, 19-12-2026).
+  const total = opciones?.bloques.todas || 0;
   const entidad = b.entidad || 'Institución';
 
   return (
@@ -272,7 +275,7 @@ export default function BaseLibre({ qInicial = '' }) {
       ) : (
         <>
           <div role="tablist" aria-label="Bloque" className="gt-bl-tabs">
-            {BLOQUES.map((x) => (
+            {SECCIONES.map((x) => (
               <button key={x.value} type="button" role="tab" aria-selected={x.value === f.bloque} className={x.value === f.bloque ? 'on' : undefined} onClick={() => setF((p) => ({ ...RESTO, q: p.q, bloque: x.value }))}>
                 {x.label}
                 {opciones ? <span>{miles(opciones.bloques[x.value])}</span> : null}
@@ -288,7 +291,7 @@ export default function BaseLibre({ qInicial = '' }) {
               placeholder="Buscar por nombre, cargo o unidad"
               aria-label="Buscar por nombre, cargo o unidad"
             />
-            {niveles.length > 1 ? (
+            {b.nivel && niveles.length > 1 ? (
               <FiltroBarra key={`n-${f.bloque}`} icono="ti-stack-2" label={b.nivel} values={niveles} selected={f.niveles} onApply={(s) => setF((p) => ({ ...p, niveles: s, instituciones: VACIO }))} />
             ) : null}
             <FiltroBarra key={`i-${f.bloque}`} icono="ti-building-bank" label={entidad} values={instituciones} selected={f.instituciones} onApply={(s) => setF((p) => ({ ...p, instituciones: s }))} />
@@ -355,10 +358,10 @@ export default function BaseLibre({ qInicial = '' }) {
                 </div>
               </div>
             )}
-            {resto > 0 || agotadas ? (
+            {total || agotadas ? (
               <div className="gt-bl-cierre">
                 <span>
-                  {agotadas ? 'Con el Directorio, búsquedas sin límite.' : <><b>{resto === 1 ? '1 persona más' : `${miles(resto)} personas más`}</b>. Con el Directorio las ves a todas, con sus datos de contacto.</>}
+                  {agotadas ? 'Con el Directorio, búsquedas sin límite.' : <><b>{miles(total)} personas</b>. Con el Directorio las ves a todas, con sus datos de contacto.</>}
                 </span>
                 <a href="/precios" target="_blank" rel="noreferrer" className="btn-p" style={{ textDecoration: 'none' }}>Ver planes</a>
               </div>
