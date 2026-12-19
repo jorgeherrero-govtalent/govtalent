@@ -14,7 +14,7 @@ import { PRUEBA_BUSQUEDAS } from '@/lib/pruebaAIFinder';
 /**
  * La Base de datos para quien no tiene el Directorio (maqueta B, elegida por
  * Jorge el 19-12-2026). La misma tabla, con las primeras personas de cada
- * filtro, variadas y con foto primero; al lado, la ficha de la elegida, con
+ * filtro y, de entrada, una muestra de perfiles; al lado, la ficha de la elegida, con
  * su contacto cerrado. Tres se pueden abrir gratis.
  *
  * Con ?q= enseña una búsqueda de AI Finder: las de prueba, tres en total.
@@ -23,13 +23,17 @@ import { PRUEBA_BUSQUEDAS } from '@/lib/pruebaAIFinder';
 
 const miles = (n) => Number(n || 0).toLocaleString('es-ES');
 const limpio = (v) => String(v || '').split(/[;,]/)[0].replace(/mailto:/gi, '').trim() || null;
-// «Robles Fernández, Margarita» → «Margarita Robles Fernández».
+// «Robles Fernández, Margarita» → «Margarita Robles Fernández»; «Alicia HOMS
+// GINEL» → «Alicia Homs Ginel».
 const alDerecho = (n) => {
   const p = String(n || 'Sin nombre').split(',');
-  return p.length === 2 && p[1].trim() ? `${p[1].trim()} ${p[0].trim()}` : p.join(',');
+  const t = p.length === 2 && p[1].trim() ? `${p[1].trim()} ${p[0].trim()}` : p.join(',');
+  // El Parlamento Europeo escribe los apellidos en mayúsculas.
+  return t.replace(/\p{Lu}{3,}/gu, (x) => x[0] + x.slice(1).toLowerCase());
 };
 const VACIO = new Set();
-const RESTO = { bloque: 'instituciones', niveles: VACIO, instituciones: VACIO, areas: VACIO, q: '' };
+// Se entra por «Todo»: la muestra mezcla instituciones, patronales y empresas.
+const RESTO = { bloque: 'todas', niveles: VACIO, instituciones: VACIO, areas: VACIO, q: '' };
 
 function iniciales(nombre) {
   const p = String(nombre || '').trim().split(/\s+/).filter(Boolean);
