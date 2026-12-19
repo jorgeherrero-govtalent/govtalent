@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { puedeVerContactos } from '@/lib/accesoContactos';
 import { correosVerificados } from '@/lib/correosVerificados';
-import { BLOQUES } from '@/lib/directorioBloques';
+import { SECCIONES } from '@/lib/directorioSecciones';
 import { genteLibre, filtrarLibre, opcionesLibre, paraEnsenar, LIBRE_CONTACTOS, LIBRE_CONSULTAS_DIA } from '@/lib/directorioLibre';
 
 // La Base de datos sin el Directorio (sql/155).
@@ -87,7 +87,7 @@ export async function POST(request) {
 
     const f = body.filtros || {};
     const filtros = {
-      bloque: BLOQUES.some((b) => b.value === f.bloque) ? f.bloque : 'todas',
+      bloque: SECCIONES.some((b) => b.value === f.bloque) ? f.bloque : 'todas',
       niveles: textos(f.niveles, 30),
       instituciones: textos(f.instituciones, 200),
       areas: textos(f.areas, 50),
