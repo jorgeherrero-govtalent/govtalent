@@ -365,7 +365,36 @@ a{color:inherit}
 
 .empty-state{text-align:center;padding:50px 20px;color:#999}
 .empty-state i{font-size:34px;color:#ccc;margin-bottom:10px;display:block}
-.spinner{border:2px solid #e0dfd8;border-top-color:#1d6f5c;border-radius:50%;width:22px;height:22px;animation:spin .7s linear infinite;margin:30px auto}
+/* Mientras carga una página: el imagotipo en negro, pieza a pieza (Jorge,
+   19-12-2026, como norma en toda la plataforma). Aparece a los 0,15 s: en una
+   página rápida no parpadea. Dentro de un botón o una línea, .gt-girito. */
+.spinner{width:48px;height:43px;margin:56px auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 968 868'%3E%3Cstyle%3E.p%7Bfill:%231a1a18;transform-box:fill-box;transform-origin:center;animation:a 1.5s cubic-bezier(.45,0,.25,1) infinite%7D@keyframes a%7B0%25,62%25,100%25%7Bopacity:1;transform:none%7D26%25%7Bopacity:.12;transform:scale(.82)%7D%7D@media(prefers-reduced-motion:reduce)%7B.p%7Banimation-duration:3s%7D@keyframes a%7B50%25%7Bopacity:.4%7D%7D%7D%3C/style%3E%3Cpath class='p' style='animation-delay:0.00s' d='M45 501C42 500 37 498 32 496C18 489 6 476 2 460C1 455 1 434 1 252C1 27 0 46 8 32C12 23 23 12 32 7C35 5 41 3 46 2C53 0 57 0 130 0C214 0 214 0 226 6C239 12 248 21 254 33C260 46 260 31 260 252C260 476 260 459 253 472C248 481 238 491 229 495C215 502 218 502 130 502C86 502 48 501 45 501Z'/%3E%3Cpath class='p' style='animation-delay:0.13s' d='M357 211C350 210 339 204 334 200C329 196 322 186 318 178L316 172L315 110C315 56 315 47 316 42C322 22 339 6 359 1C369 -1 833 -1 843 2C862 6 877 18 884 36L888 44L888 103C888 144 888 164 887 168C886 176 880 188 875 194C869 200 859 207 851 210L844 212L603 213C398 213 362 213 357 211Z'/%3E%3Cpath class='p' style='animation-delay:0.26s' d='M651 786C632 783 616 770 608 752L606 744L605 612L604 480L602 475C600 468 594 462 578 450C571 445 556 435 546 426C534 418 519 407 512 402C465 367 463 365 457 354C442 326 456 292 486 280L492 278L668 278L844 278L850 280C866 286 879 299 885 316L888 322L888 532L888 740L885 747C879 765 867 777 849 784L842 786L749 787C698 787 654 786 651 786Z'/%3E%3Cpath class='p' style='animation-delay:0.39s' d='M350 786C340 784 333 780 326 772C319 765 315 758 313 749C310 740 310 608 312 598C317 580 330 566 348 560C354 558 356 558 400 558C450 558 452 558 464 564C472 568 482 578 486 586C492 596 492 597 492 673C492 750 492 748 486 760C479 772 466 783 451 786C443 789 358 789 350 786Z'/%3E%3Cpath class='p' style='animation-delay:0.52s' d='M43 786C24 781 8 765 2 746C1 742 1 729 1 674C1 601 1 604 8 590C13 581 23 571 32 566C45 560 46 560 136 560C217 560 218 560 224 563C241 568 254 582 258 598C261 607 261 737 258 746C253 765 237 781 217 786C209 789 51 789 43 786Z'/%3E%3C/svg%3E") center/contain no-repeat;animation:gt-asoma .25s .15s ease-out both}
+main > .spinner{width:60px;height:54px;margin:32vh auto 0}
+.gt-carga{position:fixed;inset:0;z-index:3000;background:#f0efe9;display:flex;align-items:center;justify-content:center}
+.gt-carga .spinner{width:76px;height:68px;margin:0}
+@keyframes gt-asoma{from{opacity:0}}
+.gt-girito{display:inline-block;flex-shrink:0;width:16px;height:16px;border:2px solid #ddd6fd;border-top-color:#6d5aef;border-radius:50%;animation:spin .7s linear infinite}
+/* Verificar y buscar un correo: la herramienta trabajando (components/EnCurso.js). */
+.gt-curso{display:inline-flex;align-items:center;gap:9px;max-width:100%;font-size:12.5px;color:#4b4843;text-align:left}
+.gt-curso-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gt-curso-txt small{font-size:12px;color:#6b6b70}
+.gt-orbita{position:relative;width:28px;height:28px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:#6d5aef;font-size:13px}
+.gt-orbita::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(109,90,239,0) 10%,#6d5aef 95%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:spin 1s linear infinite}
+.gt-orbita i{animation:gt-late 1.6s ease-in-out infinite}
+.gt-brillo{background:linear-gradient(90deg,#4b4843 30%,#b9aefb 50%,#4b4843 70%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gt-pasa 1.6s linear infinite}
+.gt-detener{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;border:1px solid #dcdbd4;border-radius:7px;background:#fff;color:#1a1a18;font:inherit;font-size:12px;font-weight:500;padding:4px 9px;cursor:pointer;white-space:nowrap}
+.gt-cuadro{width:9px;height:9px;border-radius:2px;background:currentColor;flex-shrink:0}
+.gt-detener:hover:not(:disabled){border-color:#8b8780}
+.gt-detener:disabled{opacity:.5;cursor:default}
+.gt-detener:focus-visible{outline:2px solid #6d5aef;outline-offset:1px}
+.gt-curso.grande{display:flex;gap:14px;font-size:14.5px;font-weight:600}
+.gt-curso.grande .gt-curso-txt{flex:1}
+.gt-curso.grande small{font-size:12.5px;font-weight:400}
+.gt-curso.grande .gt-orbita{width:46px;height:46px;font-size:20px}
+.gt-curso.grande .gt-detener{font-size:13px;padding:8px 13px;border-radius:9px}
+@keyframes gt-pasa{from{background-position:125% 0}to{background-position:-25% 0}}
+@keyframes gt-late{50%{transform:scale(.8);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.gt-orbita i,.gt-brillo{animation:none}.gt-brillo{color:#4b4843;background:none}.gt-orbita::before,.gt-girito{animation-duration:2.5s}}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 @media (max-width: 720px){

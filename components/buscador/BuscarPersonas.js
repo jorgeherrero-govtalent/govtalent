@@ -7,6 +7,8 @@ import { useFotos } from '@/components/FotoPersona';
 import { ModalGuardarLista } from '@/components/ContactosUI';
 import { etiquetas, anadir, borrar, opcionesNivel, opcionesSector, sePuedeBuscar } from '@/lib/buscador/pantalla';
 import ConCopia from '@/components/ConCopia';
+import EnCurso from '@/components/EnCurso';
+import { CorreoConMarca } from '@/components/CorreoMarcas';
 
 /**
  * «Buscar personas» (18-12-2026, maqueta D aprobada por Jorge): a la
@@ -54,20 +56,36 @@ const poner = (mapa, k, v) => {
 
 async function buscarCorreo(p) {
   const k = claveDe(p);
-  if (p.email || ['buscando', 'verificado', 'probable', 'no_encontrado'].includes(correos.get(k)?.estado)) return;
-  poner(correos, k, { estado: 'buscando' });
+  const antes = correos.get(k);
+  if (p.email || ['buscando', 'verificado', 'probable', 'no_encontrado'].includes(antes?.estado)) return;
+  // Cada intento tiene el suyo: si se detiene, el bucle de abajo lo nota y para.
+  const turno = {};
+  const mio = () => correos.get(k)?.turno === turno;
+  poner(correos, k, { estado: 'buscando', turno });
   const persona = { nombre: p.nombre, organizacion: p.organizacion, linkedin: p.linkedin, web: p.web, ubicacion: p.ubicacion };
   try {
-    let r = await pedir({ accion: 'correo', persona });
-    for (let i = 0; r.estado === 'pendiente' && i < 12; i++) {
+    // Una búsqueda detenida ya estaba pedida al proveedor: se recoge esa, no se paga otra.
+    let r = antes?.pedido ? await pedir({ accion: 'recoger', id: antes.pedido, persona }) : await pedir({ accion: 'correo', persona });
+    const pedido = r.id || antes?.pedido;
+    if (mio() && pedido) poner(correos, k, { estado: 'buscando', turno, pedido });
+    for (let i = 0; mio() && r.estado === 'pendiente' && i < 12; i++) {
       await espera(i ? 30000 : 20000);
-      r = await pedir({ accion: 'recoger', id: r.id, persona });
+      if (mio()) r = await pedir({ accion: 'recoger', id: pedido, persona });
     }
-    poner(correos, k, r.estado === 'pendiente' ? { estado: 'error' } : { estado: r.estado, email: r.email || null, motivo: r.motivo || '' });
+    if (mio()) poner(correos, k, r.estado === 'pendiente' ? { estado: 'error', pedido } : { estado: r.estado, email: r.email || null, motivo: r.motivo || '' });
+    else if (correos.get(k)?.estado === 'detenido') poner(correos, k, r.estado === 'pendiente' ? { estado: 'detenido', pedido } : { estado: r.estado, email: r.email || null, motivo: r.motivo || '' });
   } catch {
-    poner(correos, k, { estado: 'error' });
+    if (mio()) poner(correos, k, { estado: 'error', pedido: antes?.pedido });
   }
 }
+
+const detenerCorreo = (p) => {
+  const k = claveDe(p);
+  const c = correos.get(k);
+  if (c?.estado === 'buscando') poner(correos, k, { estado: 'detenido', pedido: c.pedido });
+};
+
+const PASOS_CORREO = ['Mirando en GovTalent', 'Buscando su correo', 'Verificándolo'];
 
 const iniciales = (n) => {
   const w = String(n || '').split(/\s+/).filter((x) => /^\p{Lu}/u.test(x));
@@ -105,23 +123,16 @@ function Correo({ p, conBoton = false }) {
   const c = correos.get(claveDe(p));
   const email = p.email || c?.email;
   if (email) {
+    const correo = <ConCopia email={email}><a href={`mailto:${email}`} title={email}>{email}</a></ConCopia>;
     return (
       <span className="gt-bp-correo">
-        <span className="gt-bp-dir">
-          <ConCopia email={email}><a href={`mailto:${email}`} title={email}>{email}</a></ConCopia>
-          {!p.email && c.estado === 'verificado' && <Verificado />}
-        </span>
-        {!p.email && c.estado !== 'verificado' && <small>Probable, sin confirmar</small>}
+        {p.email ? correo : <CorreoConMarca verificado={c.estado === 'verificado'}>{correo}</CorreoConMarca>}
       </span>
     );
   }
-  if (c?.estado === 'buscando') return (
-      <span className="gt-bp-buscando" role="status">
-        <span className="gt-bp-giro" aria-hidden="true" /> <span className="gt-bp-brillo">Buscando correo</span>
-      </span>
-    );
+  if (c?.estado === 'buscando') return <EnCurso pasos={PASOS_CORREO} icono="ti-mail-search" onDetener={() => detenerCorreo(p)} />;
   if (c?.estado === 'no_encontrado') return <span className="gt-bp-gris">Correo no encontrado</span>;
-  if (conBoton || c?.estado === 'error') {
+  if (conBoton || ['error', 'detenido'].includes(c?.estado)) {
     return (
       <button type="button" className="gt-bp-btn" onClick={() => buscarCorreo(p)}>
         <i className="ti ti-mail" aria-hidden="true" /> {c?.estado === 'error' ? 'Reintentar el correo' : 'Buscar correo'}
@@ -129,17 +140,6 @@ function Correo({ p, conBoton = false }) {
     );
   }
   return <span className="gt-bp-gris">Correo sin buscar</span>;
-}
-
-// Tick azul de «verificado».
-function Verificado() {
-  return (
-    <svg className="gt-bp-ok" width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="Correo verificado">
-      <title>Correo verificado</title>
-      <path fill="#1d9bf0" d="M12.00 2.80Q15.89 0.02 17.41 4.56Q22.19 4.59 20.75 9.16Q24.60 12.00 20.75 14.84Q22.19 19.41 17.41 19.44Q15.89 23.98 12.00 21.20Q8.11 23.98 6.59 19.44Q1.81 19.41 3.25 14.84Q-0.60 12.00 3.25 9.16Q1.81 4.59 6.59 4.56Q8.11 0.02 12.00 2.80z" />
-      <path fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="m8.2 12.3 2.6 2.6 5-5.4" />
-    </svg>
-  );
 }
 
 function Interruptor({ puesto, onCambio, children }) {
@@ -372,6 +372,7 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
   const router = useRouter();
   const fotos = useFotos();
   const [, repintar] = useReducer((n) => n + 1, 0);
+  const tandas = useRef(new Set()); // correos de golpe en marcha
   const previa = inicial.trim().length >= 3 ? null : ultima;
   const [texto, setTexto] = useState(previa?.frase || inicial);
   // Lo último que se ha buscado: { frase, resumen, personas, avisos, hayMas, paginaFuera, conPlan, plan, filtros, dentro }
@@ -534,10 +535,17 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
     if (texto.trim().length >= 3 && cargando !== 'buscar') buscar(texto.trim());
   };
   const correosVarios = async () => {
+    const tanda = { parada: false };
+    tandas.current.add(tanda);
     const cola = sinCorreo.slice(0, MAX_CORREOS);
     await Promise.all([0, 1, 2, 3].map(async () => {
-      while (cola.length) await buscarCorreo(cola.shift());
+      while (cola.length && !tanda.parada) await buscarCorreo(cola.shift());
     }));
+    tandas.current.delete(tanda);
+  };
+  const detenerCorreos = () => {
+    tandas.current.forEach((t) => (t.parada = true));
+    todas.forEach(detenerCorreo);
   };
 
   const tarjeta = (p) => {
@@ -750,6 +758,11 @@ export default function BuscarPersonas({ inicial = '', onClose }) {
                   noGuardables ? `${noGuardables} aún no se ${noGuardables === 1 ? 'puede' : 'pueden'} guardar: no ${noGuardables === 1 ? 'está' : 'están'} en el directorio` : '',
                 ].filter(Boolean).join('. ')}
               </span>
+              {buscando > 0 && (
+                <button type="button" className="gt-bp-btn" onClick={detenerCorreos}>
+                  <span className="gt-cuadro" aria-hidden="true" /> Detener
+                </button>
+              )}
               <button type="button" className="gt-bp-btn" disabled={!deGolpe} onClick={correosVarios}>
                 {buscando ? <span className="gt-bp-giro" aria-hidden="true" /> : <i className="ti ti-mail" aria-hidden="true" />} {deGolpe ? `Buscar ${cuantas(deGolpe, 'correo', 'correos')}` : 'Buscar correos'}
               </button>
@@ -835,13 +848,9 @@ const ESTILOS = `
 .gt-bp-of { font-size: 12px; color: #4b4843; border: 1px solid #dcdbd4; border-radius: 6px; padding: 1px 7px; }
 .gt-bp-cargo { font-size: 13.5px; color: #4b4843; line-height: 1.4; }
 .gt-bp-org { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #5f5c55; }
-.gt-bp-ce { flex: 0 1 auto; max-width: 260px; min-width: 0; text-align: right; }
+.gt-bp-ce { flex: 0 1 auto; max-width: 300px; min-width: 0; text-align: right; }
 .gt-bp-correo { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
 .gt-bp-correo a { color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gt-bp-dir { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; }
-.gt-bp-dir a { min-width: 0; }
-.gt-bp-ok { flex-shrink: 0; }
-.gt-bp-buscando { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
 .gt-bp-giro { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #ddd6fd; border-top-color: #6d5aef; animation: gt-bp-gira .7s linear infinite; flex-shrink: 0; display: inline-block; }
 .gt-bp-giro.claro { width: 20px; height: 20px; border-color: rgba(255,255,255,.3); border-top-color: #fff; }
 .gt-bp-brillo { background: linear-gradient(90deg, #5f5c55 30%, #b9aefb 50%, #5f5c55 70%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gt-bp-pasa 1.6s linear infinite; }

@@ -52,7 +52,7 @@ export default function ListaPage() {
   const [exportError, setExportError] = useState('');
   const [sel, setSel] = useState(() => new Set());
 
-  const { estado: enr, enMarcha, enriquecer, enriquecerVarios } = useEnriquecer({
+  const { estado: enr, enMarcha, enriquecer, enriquecerVarios, detener } = useEnriquecer({
     onSaldo: setSaldo,
     onSinCreditos: () => setModalComprar(true),
   });
@@ -262,7 +262,16 @@ export default function ListaPage() {
             Enriquecer los que no tienen correo (máx. {miles(enriquecibles.length * CREDITOS_CORREO)} créditos)
           </button>
         )}
-        {enMarcha > 0 && <span style={{ fontSize: 12.5, color: '#5443d6' }}>Enriqueciendo {miles(enMarcha)}…</span>}
+        {enMarcha > 0 && (
+          <>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#5443d6' }}>
+              <span className="gt-girito" aria-hidden="true"></span> Enriqueciendo {miles(enMarcha)}
+            </span>
+            <button type="button" className="gt-detener" onClick={() => detener()}>
+              <span className="gt-cuadro" aria-hidden="true" /> Detener
+            </button>
+          </>
+        )}
         <span style={{ flexGrow: 1 }}></span>
         <button type="button" className="btn-g" onClick={() => exportar(false)} disabled={filas.length === 0}>
           Exportar todo
@@ -340,6 +349,7 @@ export default function ListaPage() {
                           estado={enr}
                           puedeEnriquecer={!f._salida}
                           onEnriquecer={(pid) => (saldo?.disponibles >= CREDITOS_CORREO ? enriquecer(pid) : setModalComprar(true))}
+                          onDetener={detener}
                           onSaldo={setSaldo}
                           onSinCreditos={() => setModalComprar(true)}
                         />

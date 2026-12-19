@@ -61,7 +61,7 @@ function Contenido() {
     <main className="gracias-wrap">
       {estado === 'activando' && (
         <>
-          <div className="gracias-spinner" aria-hidden="true" />
+          <div className="spinner" aria-hidden="true" />
           <h1>Pago recibido</h1>
           <p className="gracias-texto">
             Estamos activando tu suscripción. Tarda unos segundos.
@@ -134,20 +134,6 @@ function Contenido() {
         .gracias-texto a {
           color: #1d6f5c;
           text-decoration: underline;
-        }
-        .gracias-spinner {
-          width: 40px;
-          height: 40px;
-          margin: 0 auto;
-          border: 3px solid #e6e3f7;
-          border-top-color: #6d5aef;
-          border-radius: 50%;
-          animation: gira 0.9s linear infinite;
-        }
-        @keyframes gira {
-          to {
-            transform: rotate(360deg);
-          }
         }
         .gracias-check {
           width: 48px;

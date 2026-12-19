@@ -1318,7 +1318,7 @@ export default function AlarmasTab({ seccion = 'alarmas', sinTitulo = false, age
       role="status"
       style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: MORADO_O, background: MORADO_S, borderRadius: 12, padding: '10px 14px', margin: '12px 0' }}
     >
-      <span className="spinner" style={{ width: 14, height: 14, margin: 0 }}></span>
+      <span className="gt-girito" aria-hidden="true"></span>
       {trabajando}
     </div>
   ));

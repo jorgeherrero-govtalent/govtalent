@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { CREDITOS_CORREO, CREDITOS_CORREO_FUERA, creditosTexto } from '@/lib/costesCreditos';
@@ -8,18 +8,19 @@ import {
   ModalComprar,
   ModalGuardarLista,
   etiquetaEnriquecido,
-  etiquetaProbable,
-  estiloEtiquetaProbable,
   VerificarCorreo,
   TIPO_CONTACTO,
   AYUDA_PROBABLE,
   limpiarEmail,
   miles,
-  Buscando,
+  PASOS_CORREO,
   ESTILOS_CONTACTOS,
   avisarSaldo,
 } from '@/components/ContactosUI';
 import ConCopia from '@/components/ConCopia';
+import EnCurso from '@/components/EnCurso';
+import { CorreoConMarca } from '@/components/CorreoMarcas';
+import { pedirDetener } from '@/lib/detener';
 
 /**
  * Buscar el correo de una persona que la fuente no trae (Directorio).
@@ -107,7 +108,25 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // La búsqueda en marcha, para poder detenerla (lib/detener.js).
+  const operacion = useRef(null);
+  const [deteniendo, setDeteniendo] = useState(false);
+
+  async function detener() {
+    const op = operacion.current;
+    setDeteniendo(true);
+    const ok = await pedirDetener(op);
+    setDeteniendo(false);
+    if (operacion.current !== op) return;
+    if (!ok) return setError('No se ha podido detener. La búsqueda sigue en marcha.');
+    operacion.current = null;
+    setError('');
+    setFase('inicio');
+  }
+
   async function buscar() {
+    const op = crypto.randomUUID();
+    operacion.current = op;
     setFase('buscando');
     setError('');
     try {
@@ -116,12 +135,15 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
           persona.libre
-            ? { persona: { nombre: persona.nombre, institucion: persona.institucion }, ...(descartados ? { forzar: true } : {}) }
-            : { id: persona.id }
+            ? { persona: { nombre: persona.nombre, institucion: persona.institucion }, ...(descartados ? { forzar: true } : {}), operacion: op }
+            : { id: persona.id, operacion: op }
         ),
       });
       const json = await res.json().catch(() => ({}));
       if (json.saldo) setSaldo(json.saldo);
+      // Detenida. Si cuando se detuvo ya se había cobrado, se enseña igual.
+      if (json.detenida || (operacion.current !== op && !json.cobrado)) return;
+      operacion.current = null;
       // El servidor la ha encontrado dentro: se enseña y no se cobra.
       if (res.ok && Array.isArray(json.dentro) && json.dentro.length) {
         setDentro(json.dentro);
@@ -148,7 +170,9 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
       setFase('hecho');
       if (onResultado) onResultado(json.resultado);
     } catch {
-      setError('No se pudo completar la búsqueda. No se ha descontado ningún crédito.');
+      if (operacion.current !== op) return;
+      operacion.current = null;
+      setError('No se pudo completar la búsqueda. Si se ha cortado la conexión, vuelve a probar: lo ya encontrado no se cobra dos veces.');
       setFase('error');
     }
   }
@@ -186,6 +210,10 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
   const mirando = fase === 'mirando';
   const enDentro = fase === 'dentro';
 
+  const suCorreo = email ? (
+    <ConCopia email={email}><a href={`mailto:${email}`} style={{ fontSize: 13.5, color: '#1a1a18', textDecoration: 'none', fontWeight: 600, overflowWrap: 'anywhere' }}>{email}</a></ConCopia>
+  ) : null;
+
   return createPortal(
     <div className="modal-ov on" onClick={(e) => e.target === e.currentTarget && !buscando && onClose()}>
       <div className="modal-box" role="dialog" aria-modal="true" aria-labelledby="buscar-correo-titulo" style={{ maxWidth: 460 }}>
@@ -217,16 +245,12 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
                       <div style={{ fontSize: 13, color: '#1a1a18', fontWeight: 600 }}>{d.nombre}</div>
                       <div style={{ fontSize: 12, color: GRIS, lineHeight: 1.45 }}>{[d.cargo, d.institucion].filter(Boolean).join(', ')}</div>
                       {correo ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 2 }}>
-                          <i className="ti ti-mail" style={{ fontSize: 15, color: '#6d5aef' }} aria-hidden="true"></i>
-                          <ConCopia email={correo}><a href={`mailto:${correo}`} style={{ fontSize: 13, color: '#1a1a18', textDecoration: 'none', fontWeight: 600, overflowWrap: 'anywhere' }}>
-                            {correo}
-                          </a></ConCopia>
-                          {!d.email && d.probable ? (
-                            <span style={{ fontSize: 10.5, fontWeight: 600, borderRadius: 999, padding: '1px 7px', ...estiloEtiquetaProbable(d.probable) }}>
-                              {etiquetaProbable(d.probable)}
-                            </span>
-                          ) : null}
+                        <div style={{ marginTop: 2 }}>
+                          <CorreoConMarca verificado={!!d.email || d.probable?.verificado}>
+                            <ConCopia email={correo}><a href={`mailto:${correo}`} style={{ fontSize: 13, color: '#1a1a18', textDecoration: 'none', fontWeight: 600, overflowWrap: 'anywhere' }}>
+                              {correo}
+                            </a></ConCopia>
+                          </CorreoConMarca>
                         </div>
                       ) : null}
                     </div>
@@ -253,19 +277,10 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
             {email ? (
               <>
                 {email ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <i className="ti ti-mail" style={{ fontSize: 15, color: '#6d5aef' }} aria-hidden="true"></i>
-                    <ConCopia email={email}><a href={`mailto:${email}`} style={{ fontSize: 13.5, color: '#1a1a18', textDecoration: 'none', fontWeight: 600, overflowWrap: 'anywhere' }}>
-                      {email}
-                    </a></ConCopia>
-                    <span style={{ fontSize: 10.5, fontWeight: 600, borderRadius: 999, padding: '1px 7px', ...(probable ? estiloEtiquetaProbable(probable) : { color: '#3d2fb3', background: '#efedfd' }) }}>
-                      {probable ? etiquetaProbable(probable) : etiquetaEnriquecido(resultado)}
-                    </span>
-                  </div>
-                ) : null}
-                {probable ? (
-                  <>
-                    <div>
+                  probable || resultado.calidad ? (
+                    <CorreoConMarca
+                      verificado={probable ? probable.verificado : resultado.calidad === 'verificado'}
+                      debajo={probable ? (
                       <VerificarCorreo
                         id={(alta || !persona.libre) && personaId ? personaId : null}
                         persona={(alta || !persona.libre) && personaId ? null : { nombre: persona.nombre, institucion: persona.institucion, dominio: probable.dominio }}
@@ -274,8 +289,16 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
                         onSaldo={setSaldo}
                         onSinCreditos={() => setComprar(true)}
                       />
+                      ) : null}
+                    >
+                      {suCorreo}
+                    </CorreoConMarca>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      {suCorreo}
+                      <span style={{ fontSize: 10.5, fontWeight: 600, borderRadius: 999, padding: '1px 7px', color: '#3a3a3d', background: '#f1f1f3' }}>{etiquetaEnriquecido(resultado)}</span>
                     </div>
-                  </>
+                  )
                 ) : null}
                 {respaldo?.email ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12.5 }}>
@@ -316,6 +339,10 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
               </div>
             )}
           </div>
+        ) : buscando ? (
+          <div style={{ margin: '18px 0 4px', padding: '16px 14px', border: `1px solid ${BORDE}`, borderRadius: 12 }}>
+            <EnCurso grande pasos={PASOS_CORREO} icono="ti-mail-search" nota="Puede tardar hasta un minuto" onDetener={detener} deteniendo={deteniendo} />
+          </div>
         ) : (
           <p style={{ fontSize: 13, color: '#555', margin: '14px 0 0', lineHeight: 1.6 }}>
             {mirando
@@ -324,7 +351,7 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
           </p>
         )}
 
-        {fase === 'error' ? <p style={{ fontSize: 12.5, color: '#3a3a3d', margin: '12px 0 0' }}>{error}</p> : null}
+        {error && (fase === 'error' || buscando) ? <p style={{ fontSize: 12.5, color: '#3a3a3d', margin: '12px 0 0' }}>{error}</p> : null}
 
         {enDentro ? (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
@@ -348,19 +375,13 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
               Cerrar
             </button>
           </div>
-        ) : fase !== 'hecho' ? (
+        ) : buscando ? null : fase !== 'hecho' ? (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 18, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 12, color: GRIS }}>
               {disponibles === null ? '' : sinCreditos ? (disponibles > 0 ? `Te quedan ${miles(disponibles)}: no llegan` : 'No te quedan créditos') : `Te quedan ${miles(disponibles)} ${disponibles === 1 ? 'crédito' : 'créditos'}`}
             </span>
-            <button type="button" className="btn-ai" onClick={sinCreditos ? () => setComprar(true) : buscar} disabled={buscando || mirando} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                {buscando ? (
-                  'Buscando…'
-                ) : (
-                  <>
-                    <i className="ti ti-search" aria-hidden="true"></i> Buscar correo ({creditosTexto(coste)})
-                  </>
-                )}
+            <button type="button" className="btn-ai" onClick={sinCreditos ? () => setComprar(true) : buscar} disabled={mirando} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <i className="ti ti-search" aria-hidden="true"></i> Buscar correo ({creditosTexto(coste)})
               </button>
           </div>
         ) : (
@@ -381,13 +402,6 @@ export default function BuscarCorreoModal({ persona, onClose, onResultado }) {
             </button>
           </div>
         )}
-        {buscando ? (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-            <style>{ESTILOS_CONTACTOS}</style>
-            <Buscando />
-            <span style={{ fontSize: 11.5, color: GRIS }}>Puede tardar hasta un minuto.</span>
-          </div>
-        ) : null}
       </div>
     </div>,
     document.body

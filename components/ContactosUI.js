@@ -7,6 +7,9 @@ import * as XLSX from 'xlsx';
 import { BANDAS } from '@/lib/contactosFiltros';
 import { CREDITOS_CORREO, CREDITOS_VERIFICAR, creditosTexto } from '@/lib/costesCreditos';
 import ConCopia from '@/components/ConCopia';
+import EnCurso from '@/components/EnCurso';
+import { CorreoConMarca } from '@/components/CorreoMarcas';
+import { pedirDetener } from '@/lib/detener';
 
 /**
  * Piezas comunes de Buscar y enriquecer (Contactos y Listas, sql/75-76):
@@ -35,18 +38,6 @@ export function etiquetaEnriquecido(r) {
   return TIPO_CONTACTO[r?.tipo] || 'Contacto';
 }
 
-/** Correo probable (patrón del organismo): Verificado, Probable o Probable (baja). */
-export function etiquetaProbable(p) {
-  if (p?.verificado) return 'Verificado';
-  if (p?.noConfirmado) return 'No confirmado';
-  return p?.baja ? 'Probable (baja)' : 'Probable';
-}
-
-/** Estilo de la etiqueta de un correo probable: gris si no se confirmó. */
-export function estiloEtiquetaProbable(p) {
-  return p?.noConfirmado ? { background: '#f1f1f3', color: '#3a3a3d' } : { background: '#efedfd', color: '#3d2fb3' };
-}
-
 /**
  * «Verificar, 3 créditos» (gris) de un correo probable, con el resultado
  * (decisión de Jorge, 13-10-2026). Solo se cobra si queda verificado.
@@ -55,63 +46,82 @@ export function estiloEtiquetaProbable(p) {
  * onCambio(probable) recibe el correo probable actualizado; onSaldo(saldo),
  * el saldo tras cobrar; onSinCreditos() abre la compra de créditos.
  */
-export function VerificarCorreo({ id, persona, p, onCambio, onSaldo, onSinCreditos, alinear = 'left' }) {
-  const [verificando, setVerificando] = useState(false);
+const PASOS_VERIFICAR = ['Preparando la consulta', 'Consultando su servidor', 'Esperando respuesta'];
+
+export function VerificarCorreo({ id, persona, p, onCambio, onSaldo, onSinCreditos }) {
+  const [operacion, setOperacion] = useState(null); // la que está en marcha
+  const [deteniendo, setDeteniendo] = useState(false);
   const [aviso, setAviso] = useState(null);
+  const actual = useRef(null);
   if ((!id && !persona) || !p || p.verificado) return null;
   const texto = { fontSize: 11.5, color: GRIS };
   if (p.noConfirmado) return <span style={texto}>Ninguna forma existe en su servidor, sin coste</span>;
   if (!p.verificable) return <span style={texto}>Su servidor no permite verificar</span>;
 
   async function verificar() {
-    setVerificando(true);
+    const op = crypto.randomUUID();
+    actual.current = op;
+    setOperacion(op);
     setAviso(null);
+    const vigente = () => actual.current === op;
     try {
       const r = await fetch('/api/contactos/verificar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(persona ? { persona } : { id }),
+        body: JSON.stringify(persona ? { persona, operacion: op } : { id, operacion: op }),
       });
       const j = await r.json().catch(() => ({}));
+      // Si se detuvo cuando ya estaba cobrada, el resultado se enseña igual.
+      if (j.saldo && onSaldo) onSaldo(j.saldo);
+      if (j.probable && onCambio && (vigente() || j.cobrado)) onCambio(j.probable);
+      if (!vigente() || j.resultado === 'detenida') return;
       if (r.status === 402 || j.sinCreditos) {
         if (onSinCreditos) onSinCreditos();
         else setAviso('No te quedan créditos este mes');
-        return;
-      }
-      if (!r.ok) {
-        setAviso(j.error || 'No se pudo verificar, sin coste');
-        return;
-      }
-      if (j.saldo && onSaldo) onSaldo(j.saldo);
-      if (j.resultado === 'no_se_pudo') setAviso('No se pudo verificar ahora, sin coste');
-      if (j.probable && onCambio) onCambio(j.probable);
+      } else if (!r.ok) setAviso(j.error || 'No se pudo verificar, sin coste');
+      else if (j.resultado === 'no_se_pudo') setAviso('No se pudo verificar ahora, sin coste');
     } catch {
-      setAviso('No se pudo verificar ahora, sin coste');
+      if (vigente()) setAviso('No se pudo verificar ahora, sin coste');
     } finally {
-      setVerificando(false);
+      if (vigente()) setOperacion(null);
     }
   }
 
+  async function detener() {
+    const op = operacion;
+    setDeteniendo(true);
+    const ok = await pedirDetener(op);
+    setDeteniendo(false);
+    if (actual.current !== op) return;
+    if (!ok) return setAviso('No se ha podido detener. Sigue en marcha.');
+    actual.current = null;
+    setOperacion(null);
+    setAviso(null);
+  }
+
   return (
-    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: alinear === 'right' ? 'flex-end' : 'flex-start', gap: 3 }}>
-      <button
-        type="button"
-        onClick={verificar}
-        disabled={verificando}
-        style={{
-          fontSize: 11.5,
-          fontWeight: 500,
-          border: `1px solid ${BORDE}`,
-          background: '#f5f4ef',
-          color: '#4a4a4e',
-          borderRadius: 7,
-          padding: '4px 9px',
-          cursor: verificando ? 'default' : 'pointer',
-          fontFamily: 'inherit',
-        }}
-      >
-        {verificando ? 'Verificando…' : `Verificar (${creditosTexto(CREDITOS_VERIFICAR)})`}
-      </button>
+    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}>
+      {operacion ? (
+        <EnCurso pasos={PASOS_VERIFICAR} icono="ti-mail-search" onDetener={detener} deteniendo={deteniendo} />
+      ) : (
+        <button
+          type="button"
+          onClick={verificar}
+          style={{
+            fontSize: 11.5,
+            fontWeight: 500,
+            border: `1px solid ${BORDE}`,
+            background: '#f5f4ef',
+            color: '#4a4a4e',
+            borderRadius: 7,
+            padding: '4px 9px',
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+          }}
+        >
+          {`Verificar (${creditosTexto(CREDITOS_VERIFICAR)})`}
+        </button>
+      )}
       {aviso && <span style={texto}>{aviso}</span>}
     </span>
   );
@@ -314,7 +324,8 @@ export function Modal({ titulo, onClose, children, ancho = 440, bloqueado = fals
 export function useEnriquecer({ onSaldo, onSinCreditos }) {
   const [estado, setEstado] = useState(() => new Map());
   const [enMarcha, setEnMarcha] = useState(0);
-  const parar = useRef(false);
+  const tandas = useRef(new Set()); // las que están en marcha: { parada }
+  const enCurso = useRef(new Map()); // id → operación, para poder detenerla
 
   function poner(id, v) {
     setEstado((prev) => {
@@ -324,47 +335,80 @@ export function useEnriquecer({ onSaldo, onSinCreditos }) {
     });
   }
 
-  async function uno(id) {
+  async function uno(id, tanda) {
+    const operacion = crypto.randomUUID();
+    enCurso.current.set(id, operacion);
     poner(id, { fase: 'buscando' });
     try {
       const res = await fetch('/api/contactos/enriquecer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id, operacion }),
       });
       const json = await res.json().catch(() => ({}));
       if (json.saldo && onSaldo) onSaldo(json.saldo);
+      if (json.detenida) return quitar(id);
+      // Detenida por el usuario: solo cuenta si ya se había cobrado.
+      if (enCurso.current.get(id) !== operacion && !json.cobrado) return;
       if (!res.ok) {
         poner(id, { fase: 'error', error: json.error || 'No se pudo completar' });
         if (json.sinCreditos) {
           // Se para la tanda y, una sola vez, se abre la compra de créditos.
-          if (!parar.current && onSinCreditos) onSinCreditos();
-          parar.current = true;
+          if (!tanda.parada && onSinCreditos) onSinCreditos();
+          tanda.parada = true;
         }
         return;
       }
       poner(id, { fase: 'hecho', resultado: json.resultado, cobrado: json.cobrado });
     } catch {
-      poner(id, { fase: 'error', error: 'No se pudo completar' });
+      if (enCurso.current.get(id) === operacion) poner(id, { fase: 'error', error: 'No se pudo completar' });
+    } finally {
+      if (enCurso.current.get(id) === operacion) enCurso.current.delete(id);
     }
+  }
+
+  function quitar(id) {
+    setEstado((prev) => {
+      const n = new Map(prev);
+      n.delete(id);
+      return n;
+    });
+  }
+
+  /** Detiene una búsqueda (id) o todas, con las que esperan en la cola. */
+  async function detener(id = null) {
+    if (!id) {
+      tandas.current.forEach((t) => (t.parada = true));
+      setEnMarcha(0);
+    }
+    const ids = id ? [id] : [...enCurso.current.keys()];
+    await Promise.all(ids.map(async (x) => {
+      const operacion = enCurso.current.get(x);
+      if (!operacion || !(await pedirDetener(operacion))) return;
+      if (enCurso.current.get(x) !== operacion) return;
+      enCurso.current.delete(x);
+      quitar(x);
+    }));
   }
 
   async function varios(ids, concurrencia = 3) {
-    parar.current = false;
+    const tanda = { parada: false };
+    tandas.current.add(tanda);
     const cola = [...ids];
     setEnMarcha((n) => n + cola.length);
     async function trabajador() {
-      while (cola.length && !parar.current) {
+      while (cola.length && !tanda.parada) {
         const id = cola.shift();
-        await uno(id);
-        setEnMarcha((n) => Math.max(0, n - 1));
+        await uno(id, tanda);
+        if (!tanda.parada) setEnMarcha((n) => Math.max(0, n - 1));
       }
     }
     await Promise.all(Array.from({ length: Math.min(concurrencia, cola.length) }, trabajador));
-    setEnMarcha(0);
+    tandas.current.delete(tanda);
+    if (!tandas.current.size) setEnMarcha(0);
   }
 
-  return { estado, enMarcha, enriquecer: (id) => varios([id], 1), enriquecerVarios: varios };
+  return { estado, enMarcha, enriquecer: (id) => varios([id], 1), enriquecerVarios: varios, detener };
 }
 
 /** El enriquecimiento visible de una fila: el recién hecho o el de la caché. */
@@ -383,9 +427,9 @@ export function enriquecible(f, estado) {
 
 // Mientras busca: un anillo que gira y el paso en curso con un brillo
 // que lo recorre (estilo Enginy, 08-10-2026). Los pasos rotan solos.
-const PASOS_BUSQUEDA = ['Buscando en fuentes oficiales…', 'Revisando webs institucionales…', 'Comprobando el correo…'];
+export const PASOS_CORREO = ['Consultando su servidor', 'Mirando fuentes oficiales', 'Revisando webs', 'Comprobando el correo'];
 
-export function Buscando({ pasos = PASOS_BUSQUEDA }) {
+export function Buscando({ pasos }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % pasos.length), 2600);
@@ -501,7 +545,7 @@ export function BarraSeleccion({ cuantas, onQuitar, onExportar, children }) {
   );
 }
 
-export function CeldaContacto({ f, estado, onEnriquecer, puedeEnriquecer = true, onSaldo, onSinCreditos }) {
+export function CeldaContacto({ f, estado, onEnriquecer, onDetener, puedeEnriquecer = true, onSaldo, onSinCreditos }) {
   // El correo probable, que puede cambiar al verificarlo.
   const [prob, setProb] = useState(f.probable || null);
   useEffect(() => setProb(f.probable || null), [f.probable]);
@@ -523,31 +567,24 @@ export function CeldaContacto({ f, estado, onEnriquecer, puedeEnriquecer = true,
         </span>
       )}
       {enr?.estado === 'encontrado' && enrEmail && enrEmail !== email && (
-        <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="gt-ct-cto">
-            <ConCopia email={enrEmail}><a href={`mailto:${enrEmail}`}>{enrEmail}</a></ConCopia>
-            <span className="gt-ct-tipo" style={{ background: '#efedfd', color: '#3d2fb3' }}>
-              {etiquetaEnriquecido(enr)}
+        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+          {enr.calidad === 'verificado' || enr.calidad === 'probable' ? (
+            <CorreoConMarca verificado={enr.calidad === 'verificado'} debajo={<span className="gt-ct-fte">{AYUDA_PROBABLE}</span>}>
+              <span className="gt-ct-cto"><ConCopia email={enrEmail}><a href={`mailto:${enrEmail}`}>{enrEmail}</a></ConCopia></span>
+            </CorreoConMarca>
+          ) : (
+            <span className="gt-ct-cto">
+              <ConCopia email={enrEmail}><a href={`mailto:${enrEmail}`}>{enrEmail}</a></ConCopia>
+              <span className="gt-ct-tipo">{etiquetaEnriquecido(enr)}</span>
             </span>
-          </span>
-          {enrEmail && enr.telefono && <span style={{ fontSize: 12, color: '#444' }}>{enr.telefono}</span>}
-          {enr.calidad === 'probable' && <span className="gt-ct-fte">{AYUDA_PROBABLE}</span>}
+          )}
+          {enr.telefono && <span style={{ fontSize: 12, color: '#444' }}>{enr.telefono}</span>}
         </span>
       )}
       {!email && !enrEmail && prob?.email && (
-        <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="gt-ct-cto">
-            <ConCopia email={prob.email}><a href={`mailto:${prob.email}`} style={{ borderBottom: prob.verificado ? '1px solid #cfc9f8' : '1px dashed #cfc9f8' }}>
-              {prob.email}
-            </a></ConCopia>
-            <span className="gt-ct-tipo" style={estiloEtiquetaProbable(prob)}>
-              {etiquetaProbable(prob)}
-            </span>
-          </span>
-          <span style={{ marginTop: 3 }}>
-            <VerificarCorreo id={f.id} p={prob} onCambio={setProb} onSaldo={onSaldo} onSinCreditos={onSinCreditos} />
-          </span>
-        </span>
+        <CorreoConMarca verificado={prob.verificado} debajo={<VerificarCorreo id={f.id} p={prob} onCambio={setProb} onSaldo={onSaldo} onSinCreditos={onSinCreditos} />}>
+          <span className="gt-ct-cto"><ConCopia email={prob.email}><a href={`mailto:${prob.email}`}>{prob.email}</a></ConCopia></span>
+        </CorreoConMarca>
       )}
       {emailUnidad && emailUnidad !== email && emailUnidad !== enrEmail && (
         <span className="gt-ct-cto">
@@ -558,7 +595,7 @@ export function CeldaContacto({ f, estado, onEnriquecer, puedeEnriquecer = true,
       {f.telefono && <span style={{ fontSize: 12, color: '#444' }}>{f.telefono}</span>}
       {nada && !enr && !enCurso && <span style={{ fontSize: 12, color: GRIS }}>Sin contacto publicado</span>}
 
-      {enCurso?.fase === 'buscando' && <Buscando />}
+      {enCurso?.fase === 'buscando' && <EnCurso pasos={PASOS_CORREO} icono="ti-mail-search" onDetener={onDetener ? () => onDetener(f.id) : null} />}
       {enCurso?.fase === 'error' && <span style={{ fontSize: 12, color: GRIS }}>{enCurso.error}</span>}
       {(enr?.estado === 'no_encontrado' || (enr?.estado === 'encontrado' && !enrEmail)) && (
         <span style={{ fontSize: 12, color: GRIS }}>Sin correo publicado, sin coste</span>
