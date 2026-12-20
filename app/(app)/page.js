@@ -123,10 +123,15 @@ export default function Home() {
           box-shadow: 0 1px 2px rgba(26,26,24,.04), 0 10px 30px rgba(26,26,24,.06);
           padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 14px;
         }
-        .gt-home-prueba { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e0dfd8; border-radius: 9px; padding: 8px 14px; font-size: 13px; }
-        .gt-home-prueba span { display: flex; gap: 4px; }
-        .gt-home-prueba i { width: 18px; height: 6px; border-radius: 3px; background: #dedcd4; }
-        .gt-home-prueba i.on { background: ${MORADO}; }
+        /* Cuenta gratuita: la caja sobre una bandeja con lo que queda
+           (opción B, elegida por Jorge el 20-12-2026). */
+        .gt-home-bandeja { width: 100%; max-width: 680px; }
+        .gt-home-bandeja.con { background: #eae7f8; border-radius: 20px; box-shadow: 0 1px 2px rgba(26,26,24,.04), 0 10px 30px rgba(26,26,24,.06); }
+        .gt-home-bandeja.con .gt-home-caja { box-shadow: none; }
+        .gt-home-resto { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 20px 11px; font-size: 13px; color: #4a4843; }
+        .gt-home-resto a { color: #5443d6; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .gt-home-resto a:hover { text-decoration: underline; }
+        .gt-home-resto a:focus-visible { outline: 2px solid ${MORADO}; outline-offset: 2px; border-radius: 4px; }
         .gt-home-caja:focus-within { border-color: #d8d3f5; }
         .gt-home-entrada { display: flex; gap: 12px; align-items: flex-start; }
         .gt-home-entrada i { font-size: 20px; color: #a8a49c; margin-top: 1px; flex-shrink: 0; }
@@ -192,53 +197,53 @@ export default function Home() {
       </div>
 
       <div className="gt-home-centro">
-        {prueba ? (
-          <span className="gt-home-prueba">
-            <span aria-hidden="true">
-              {Array.from({ length: prueba.de }, (_, i) => (
-                <i key={i} className={i < prueba.quedan ? 'on' : undefined}></i>
-              ))}
-            </span>
-            {prueba.quedan === 0 ? 'Has usado tus búsquedas gratis' : prueba.quedan === 1 ? 'Te queda 1 búsqueda gratis' : `Te quedan ${prueba.quedan} búsquedas gratis`}
-          </span>
-        ) : null}
         <h1>
           {hola}
           {nombre ? `, ${nombre}` : ''}, describe a quién buscas.
         </h1>
 
-        <form
-          className="gt-home-caja"
-          onSubmit={(e) => {
-            e.preventDefault();
-            enviar();
-          }}
-        >
-          <label className="gt-home-entrada">
-            <i className="ti ti-sparkles" aria-hidden="true"></i>
-            <TextoCreciente
-              id="gt-home-caja"
-              ref={cajaRef}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              onKeyDown={enviarConIntro(enviar)}
-              placeholder="Subdirectores generales del Ministerio de Industria, o Ana López de la CNMC"
-              aria-label="Describe a quién buscas"
-              rows={3}
-              maxAltura={260}
-            />
-          </label>
-          <div className="gt-home-pie">
-            <button
-              type="submit"
-              className={`gt-home-enviar${listo ? ' listo' : ''}`}
-              aria-label="Buscar"
-              title="Buscar"
-            >
-              <i className="ti ti-arrow-up" aria-hidden="true"></i>
-            </button>
-          </div>
-        </form>
+        <div className={`gt-home-bandeja${prueba ? ' con' : ''}`}>
+          <form
+            className="gt-home-caja"
+            onSubmit={(e) => {
+              e.preventDefault();
+              enviar();
+            }}
+          >
+            <label className="gt-home-entrada">
+              <i className="ti ti-sparkles" aria-hidden="true"></i>
+              <TextoCreciente
+                id="gt-home-caja"
+                ref={cajaRef}
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                onKeyDown={enviarConIntro(enviar)}
+                placeholder="Subdirectores generales del Ministerio de Industria, o Ana López de la CNMC"
+                aria-label="Describe a quién buscas"
+                rows={3}
+                maxAltura={260}
+              />
+            </label>
+            <div className="gt-home-pie">
+              <button
+                type="submit"
+                className={`gt-home-enviar${listo ? ' listo' : ''}`}
+                aria-label="Buscar"
+                title="Buscar"
+              >
+                <i className="ti ti-arrow-up" aria-hidden="true"></i>
+              </button>
+            </div>
+          </form>
+          {prueba ? (
+            <div className="gt-home-resto">
+              <span>
+                {prueba.quedan === 0 ? 'Has usado tus búsquedas gratis' : prueba.quedan === 1 ? 'Te queda 1 búsqueda gratis' : `Te quedan ${prueba.quedan} búsquedas gratis`}
+              </span>
+              <a href="/precios" target="_blank" rel="noreferrer">Ver planes</a>
+            </div>
+          ) : null}
+        </div>
 
         <div className="gt-home-ideas" style={{ flexDirection: 'column', alignItems: 'center' }}>
           {IDEAS.map((idea) => (
