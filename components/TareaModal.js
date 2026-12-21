@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import Desplegable from '@/components/Desplegable';
 import { toast } from '@/lib/toast';
+import { PROYECTOS_VISIBLES } from '@/lib/proyectos';
 
 /**
  * Crear o editar una tarea.
@@ -334,7 +335,7 @@ export default function TareaModal({ tarea, miembros = [], yo, orgId, onClose, o
         supabase.from('projects').select('id, name').eq('archived', false).ilike('name', `%${q}%`).limit(4),
       ]);
       setResultados([
-        ...(proyectos || []).map((p) => ({ kind: 'proyecto', ref_id: p.id, titulo: p.name, contexto: 'Proyecto', ruta: `/projects?p=${p.id}` })),
+        ...(PROYECTOS_VISIBLES ? proyectos || [] : []).map((p) => ({ kind: 'proyecto', ref_id: p.id, titulo: p.name, contexto: 'Proyecto', ruta: `/projects?p=${p.id}` })),
         ...(global || []).filter((r) => !OCULTOS.has(r.kind)),
       ]);
     }, 220);

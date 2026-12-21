@@ -17,7 +17,7 @@ import NuevoProyectoModal from '@/components/proyectos/NuevoProyectoModal';
 import ExportarDossier from '@/components/proyectos/ExportarDossier';
 import NovedadesProyecto, { fechaCorta } from '@/components/proyectos/NovedadesProyecto';
 import { LosQueMasPesan, TablaActores, useActoresProyecto } from '@/components/proyectos/ActoresProyecto';
-import { limiteProyectos, puedeCrearProyecto, tieneProyectos, upsellProyectos, veProyectos } from '@/lib/proyectos';
+import { PROYECTOS_VISIBLES, limiteProyectos, puedeCrearProyecto, tieneProyectos, upsellProyectos, veProyectos } from '@/lib/proyectos';
 
 /**
  * Proyectos.
@@ -83,6 +83,8 @@ const DEMO_LISTA = [
 ];
 
 export default function ProjectsPage() {
+  // Oculto de momento (lib/proyectos.js): /projects lleva al inicio.
+  if (!PROYECTOS_VISIBLES) return <AlInicio />;
   return (
     <Suspense
       fallback={
@@ -94,6 +96,14 @@ export default function ProjectsPage() {
       <Proyectos />
     </Suspense>
   );
+}
+
+function AlInicio() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace('/');
+  }, [router]);
+  return null;
 }
 
 function Proyectos() {

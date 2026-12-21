@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { toast } from '@/lib/toast';
 import SelectorProyecto from '@/components/SelectorProyecto';
 import UpgradeModal from '@/components/UpgradeModal';
+import { PROYECTOS_VISIBLES } from '@/lib/proyectos';
 
 /**
  * Botón de seguir, compartido por toda la plataforma.
@@ -111,6 +112,7 @@ function EnElBody({ children }) {
 export function BotonSoloProyecto({ kind, refId, label }) {
   const [selector, setSelector] = useState(false);
   const [hover, setHover] = useState(false);
+  if (!PROYECTOS_VISIBLES) return null;
   // Con texto, como el botón de Seguir de las demás fichas: solo el icono
   // en la cabecera no se entendería. Gris y sin morado, como la ficha.
   return (
@@ -299,7 +301,7 @@ export default function FollowButton({ kind, refId, label, variant = 'button', c
       </button>
     );
 
-    if (!conIconoProyecto) return boton;
+    if (!conIconoProyecto || !PROYECTOS_VISIBLES) return boton;
 
     return (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
@@ -350,7 +352,7 @@ export default function FollowButton({ kind, refId, label, variant = 'button', c
       <i className={`ti ti-bell${siguiendo ? '-filled' : ''}`} style={{ fontSize: 15 }} aria-hidden="true"></i>
       {siguiendo ? 'Siguiendo' : 'Seguir'}
     </button>
-    {conProyecto && <BotonProyecto onClick={() => setSelector(true)} />}
+    {conProyecto && PROYECTOS_VISIBLES && <BotonProyecto onClick={() => setSelector(true)} />}
     {selector && (
       <EnElBody>
         <SelectorProyecto kind={kind} refId={refId} label={label} onClose={() => setSelector(false)} />

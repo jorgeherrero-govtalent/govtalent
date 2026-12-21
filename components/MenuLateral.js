@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import BuscadorGlobal from '@/components/BuscadorGlobal';
 import MenuUsuario from '@/components/MenuUsuario';
 import AgenteAlarmasModal from '@/components/AgenteAlarmasModal';
+import { PROYECTOS_VISIBLES } from '@/lib/proyectos';
 
 /**
  * El menú lateral, calcado del de Enginy.
@@ -100,7 +101,9 @@ const SECCIONES = [
     items: [
       // Tareas (04-10-2026, sql/68): las sueltas y las acciones de Proyectos.
       { href: '/tareas', etiqueta: 'Tareas', icono: 'ti-checkbox', activo: (p) => p.startsWith('/tareas') },
-      { href: '/projects', etiqueta: 'Proyectos', icono: 'ti-folder', activo: (p) => p.startsWith('/projects') },
+      ...(PROYECTOS_VISIBLES
+        ? [{ href: '/projects', etiqueta: 'Proyectos', icono: 'ti-folder', activo: (p) => p.startsWith('/projects') }]
+        : []),
     ],
   },
 ];
