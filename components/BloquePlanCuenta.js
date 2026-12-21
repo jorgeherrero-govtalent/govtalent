@@ -161,7 +161,7 @@ export default function BloquePlanCuenta({ user }) {
     : conDirectorio
     ? orgConTeams?.name
       ? `Incluido en el plan de ${orgConTeams.name}.`
-      : 'Tienes acceso como usuario adicional del Directorio de otra persona.'
+      : 'Tienes acceso como usuario adicional del plan de otra persona.'
     : `${euros(DIRECTORIO_ANUAL)} / año. El correo y el teléfono de cargos, unidades, diputados y asesores, y la Base de datos con cerca de 27.000 contactos.`;
 
   return (
@@ -178,7 +178,7 @@ export default function BloquePlanCuenta({ user }) {
       ) : (
         <>
           <FilaSuscripcion
-            titulo="Vigilancia normativa"
+            titulo="Agentes de monitorización"
             etiqueta={esPro && user?.is_founding_member ? 'Founding Member' : esPro || orgConTeams ? null : 'No contratada'}
             texto={textoVigilancia}
             accion={
@@ -194,7 +194,7 @@ export default function BloquePlanCuenta({ user }) {
             }
           />
           <FilaSuscripcion
-            titulo="Directorio"
+            titulo="Base de datos y contactos"
             etiqueta={conDirectorio ? null : 'No contratado'}
             texto={textoDirectorio}
             ultima
