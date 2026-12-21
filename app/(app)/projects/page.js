@@ -596,6 +596,13 @@ function Proyectos() {
   );
 }
 
+// El alto justo para el texto, como el cuadro de escribir de un chat.
+function ajustarAlto(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
+}
+
 function FichaProyecto({
   proyecto,
   proyectos,
@@ -669,14 +676,18 @@ function FichaProyecto({
               userId={user.id}
               organizationId={orgId}
             />
-            <input
+            {/* Crece hacia abajo al escribir, como el cuadro de un chat: se
+                lee entero sin barra de scroll ni texto cortado. */}
+            <textarea
+              ref={ajustarAlto}
+              rows={1}
               className="pj-objetivo"
               defaultValue={proyecto.objetivo || ''}
               placeholder="Objetivo: qué quieres conseguir con este asunto"
               aria-label="Objetivo del proyecto"
-              maxLength={400}
+              maxLength={1500}
+              onInput={(e) => ajustarAlto(e.currentTarget)}
               onBlur={(e) => onObjetivo(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             />
           </div>
         </div>

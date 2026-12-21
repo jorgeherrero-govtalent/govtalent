@@ -1,4 +1,5 @@
 import './globals.css';
+import TextareasQueCrecen from '@/components/TextareasQueCrecen';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://govtalent.app';
 
@@ -38,7 +39,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body>
+        {children}
+        <TextareasQueCrecen />
+      </body>
     </html>
   );
 }
