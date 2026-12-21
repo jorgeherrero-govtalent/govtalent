@@ -1,19 +1,11 @@
-import { createClient } from '@/lib/supabase/server';
 import PublicHeader from '@/components/PublicHeader';
-import CalculadoraPrecios from '@/components/CalculadoraPrecios';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { plazasFundadorLibres } from '@/lib/fundadores';
+import { PLANES, COMPANY, USOS_CREDITOS, PACKS_PAGINA, correoAlta } from '@/lib/planes';
+import { euros, miles } from '@/lib/precios';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://govtalent.app';
 
-// La sesión decide qué hace el botón de contratar (alta o pago), así que la
-// página no se puede servir en caché.
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
-export const fetchCache = 'force-no-store';
-
 const DESCRIPCION =
-  'Un solo plan de vigilancia normativa para una persona o para todo tu equipo, de 1 a 15 usuarios, con pago mensual o anual y créditos para todo el equipo. El directorio, aparte.';
+  'Planes Basic, Professional y Company de GovTalent: directorio de asuntos públicos, AI Finder, agentes de monitorización y créditos. Suscripción anual, precios sin IVA.';
 
 export const metadata = {
   title: 'Precios | GovTalent',
@@ -28,40 +20,156 @@ export const metadata = {
   },
 };
 
-export default async function PricingPage() {
-  const supabase = createClient();
-  const { data } = await supabase.auth.getUser();
-  const autenticado = Boolean(data?.user);
-  const plazasFundador = await plazasFundadorLibres(createAdminClient());
+function Beta() {
+  return <span className="pp-beta">BETA</span>;
+}
 
+function Lista({ items }) {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#f4f3ee' }}>
-      <PublicHeader maxWidth={1040} />
+    <ul className="pp-lista">
+      {items.map((it) => (
+        <li key={it.t}>
+          <i className="ti ti-check" aria-hidden="true"></i>
+          <span>
+            {it.t}
+            {it.beta && <Beta />}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-      <div className="pricing-wrap" style={{ flex: 1, maxWidth: 1040, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <h1 className="pricing-h1" style={{ fontWeight: 700, color: '#1a1a18', margin: '0 0 10px' }}>
-            Un solo plan, para una persona o para todo tu equipo
-          </h1>
-          <p style={{ fontSize: 15, color: '#55524b', maxWidth: 600, margin: '0 auto', lineHeight: 1.6 }}>
-            Suscripción mensual y anual. Precios sin IVA.
-          </p>
+function TarjetaPlan({ plan }) {
+  return (
+    <section className="pp-card" aria-labelledby={`plan-${plan.id}`}>
+      <span className="pp-usuarios">
+        <i className={`ti ${plan.icono}`} aria-hidden="true"></i>
+        {plan.usuarios}
+      </span>
+      <h2 id={`plan-${plan.id}`} className="pp-nombre">
+        {plan.nombre}
+      </h2>
+      <p className="pp-precio">
+        <b>{euros(plan.precioAnual)}</b> al año
+      </p>
+      <p className={plan.id === 'professional' ? 'pp-nota morado' : 'pp-nota'}>{plan.nota}</p>
+      <a className="pp-btn" href={correoAlta(plan.nombre)}>
+        Contratar {plan.nombre}
+      </a>
+      {plan.antes && <p className="pp-antes">{plan.antes}</p>}
+      <Lista items={plan.incluye} />
+    </section>
+  );
+}
+
+function Regla({ icono, children }) {
+  return (
+    <div className="pp-regla">
+      <span className="pp-regla-ic">
+        <i className={`ti ${icono}`} aria-hidden="true"></i>
+      </span>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+export default function PricingPage() {
+  return (
+    <div className="pp-pagina">
+      <PublicHeader maxWidth={1120} />
+
+      <main className="pp-main">
+        <div className="pp-cabecera">
+          <h1>Planes de GovTalent</h1>
+          <p>Precios anuales sin IVA. Suscripción anual con renovación automática.</p>
         </div>
 
-        <CalculadoraPrecios autenticado={autenticado} plazasFundador={plazasFundador} />
+        <div className="pp-planes">
+          {PLANES.map((p) => (
+            <TarjetaPlan key={p.id} plan={p} />
+          ))}
+        </div>
 
-        <p style={{ fontSize: 12, color: '#a8a49c', textAlign: 'center', marginTop: 32, lineHeight: 1.6 }}>
-          Al contratar aceptas las{' '}
-          <a href="/condiciones" style={{ color: '#77746e', textDecoration: 'underline' }}>
-            condiciones de contratación
-          </a>{' '}
-          y la{' '}
-          <a href="/privacidad" style={{ color: '#77746e', textDecoration: 'underline' }}>
-            política de privacidad
+        <section className="pp-card pp-company" aria-labelledby="plan-company">
+          <span className="pp-usuarios">
+            <i className="ti ti-building" aria-hidden="true"></i>
+            {COMPANY.subtitulo}
+          </span>
+          <h2 id="plan-company" className="pp-nombre">
+            {COMPANY.nombre}
+          </h2>
+          <p className="pp-precio">
+            <b>A medida</b>
+          </p>
+          <a className="pp-btn blanco" href={correoAlta(null)}>
+            Hablar con nosotros
           </a>
-          .
+          <p className="pp-antes">{COMPANY.antes}</p>
+          <ul className="pp-company-lista">
+            {COMPANY.incluye.map((it) => (
+              <li key={it.t}>
+                <span className="pp-company-check">
+                  <i className="ti ti-check" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <b>{it.t}</b>
+                  <span>{it.d}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="pp-creditos" aria-labelledby="creditos">
+          <div className="pp-creditos-cab">
+            <h2 id="creditos">Créditos</h2>
+            <p>Se usan para buscar datos en otras fuentes fuera de GovTalent. Solo se gastan si encontramos el dato.</p>
+          </div>
+
+          <div className="pp-reglas">
+            <Regla icono="ti-calendar">Cada mes recibes los créditos incluidos en tu plan.</Regla>
+            <Regla icono="ti-infinity">Si compras un pack, esos créditos no caducan.</Regla>
+            <Regla icono="ti-users">En Professional, todo el equipo usa los mismos créditos.</Regla>
+          </div>
+
+          <div className="pp-creditos-cols">
+            <div className="pp-bloque">
+              <h3>Qué gasta créditos</h3>
+              <ul className="pp-usos">
+                {USOS_CREDITOS.map((u) => (
+                  <li key={u.t}>
+                    <span>{u.t}</span>
+                    <span className="pp-pill">{u.c} créditos</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="pp-bloque">
+              <h3>Packs de créditos</h3>
+              <div className="pp-packs">
+                {PACKS_PAGINA.map((p) => (
+                  <div key={p.creditos} className="pp-pack">
+                    <span className="pp-pack-ahorro">
+                      {p.ahorro > 0 && <span>Ahorra {p.ahorro} %</span>}
+                    </span>
+                    <span className="pp-pack-n">{miles(p.creditos)}</span>
+                    <span className="pp-pack-u">créditos</span>
+                    <span className="pp-pack-p">{euros(p.precio)}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="pp-pie">Precios sin IVA. Disponibles con cualquier plan de pago.</p>
+            </div>
+          </div>
+        </section>
+
+        <p className="pp-condiciones">
+          Al contratar aceptas las <a href="/condiciones">condiciones de contratación</a> y la{' '}
+          <a href="/privacidad">política de privacidad</a>.
         </p>
-      </div>
+      </main>
     </div>
   );
 }

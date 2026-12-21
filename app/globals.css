@@ -896,3 +896,73 @@ a[href^="mailto:"]{display:inline-block;max-width:100%;overflow:hidden;text-over
 @media (max-width:1199px){
   .gt-bl-ficha{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;z-index:200;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(26,26,24,.16);max-height:80vh;overflow-y:auto;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ---------- /precios: planes Basic, Professional y Company ---------- */
+/* Los botones son enlaces mailto: a.pp-btn gana a la regla general de a[href^="mailto:"]. */
+.pp-pagina{min-height:100vh;display:flex;flex-direction:column;background:#f4f3ee}
+.pp-main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:56px 20px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
+.pp-cabecera{text-align:center;margin-bottom:12px}
+.pp-cabecera h1{margin:0 0 10px;font-size:34px;font-weight:700;letter-spacing:-.8px;color:#1a1a18}
+.pp-cabecera p{margin:0;font-size:13.5px;color:#6e6a63}
+.pp-planes{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pp-card{background-color:#fff;background-image:radial-gradient(#dedcd4 1px,transparent 1.3px);background-size:16px 16px;border:1px solid #e5e4de;border-radius:16px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column}
+.pp-usuarios{display:flex;align-items:center;gap:7px;font-size:13px;color:#6e6a63}
+.pp-usuarios i{font-size:16px}
+.pp-nombre{margin:6px 0 0;font-size:22px;font-weight:700;color:#1a1a18}
+.pp-precio{margin:18px 0 0;font-size:14px;color:#6e6a63}
+.pp-precio b{font-size:40px;font-weight:700;letter-spacing:-1px;color:#1a1a18;margin-right:4px}
+.pp-nota{margin:6px 0 0;font-size:13.5px;color:#6e6a63}
+.pp-nota.morado{color:#6d5aef;font-weight:600}
+a.pp-btn{margin-top:20px;display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px;background:#6d5aef;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+a.pp-btn:hover{background:#5b48dd}
+.pp-btn:focus-visible{outline:2px solid #6d5aef;outline-offset:2px}
+a.pp-btn.blanco{background:#fff;color:#1a1a18}
+a.pp-btn.blanco:hover{background:#efecfd}
+.pp-btn.blanco:focus-visible{outline-color:#fff}
+.pp-antes{margin:22px 0 0;font-size:13.5px;font-weight:600;color:#4a4843}
+.pp-lista{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.pp-card > .pp-btn + .pp-lista{margin-top:24px}
+.pp-lista li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#1a1a18}
+.pp-lista i{color:#6d5aef;font-size:16px;margin-top:1px}
+.pp-beta{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:5px;background:#f3f1fe;color:#6d5aef;font-size:9.5px;font-weight:700;letter-spacing:.4px;vertical-align:1px}
+.pp-company{background-color:#211d3d;background-image:radial-gradient(#3b3474 1px,transparent 1.3px);border-color:#211d3d;color:#fff}
+.pp-company .pp-usuarios,.pp-company .pp-antes{color:#c9c4ec;font-weight:400}
+.pp-company .pp-nombre,.pp-company .pp-precio b{color:#fff}
+.pp-company-lista{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.pp-company-lista li{display:flex;gap:12px;align-items:flex-start}
+.pp-company-lista li > span:last-child{display:flex;flex-direction:column;gap:2px}
+.pp-company-lista b{font-size:13.5px;font-weight:600;color:#fff}
+.pp-company-lista li > span:last-child > span{font-size:13px;color:#c9c4ec}
+.pp-company-check{width:28px;height:28px;border-radius:7px;background:#3b3474;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:15px}
+.pp-creditos{margin-top:20px;border-top:1px solid #e5e4de;padding-top:40px;display:flex;flex-direction:column;gap:20px}
+.pp-creditos-cab h2{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.4px;color:#1a1a18}
+.pp-creditos-cab p{margin:0;font-size:14px;line-height:1.5;color:#4a4843}
+.pp-reglas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pp-regla{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e5e4de;border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.4;color:#1a1a18}
+.pp-regla-ic{width:34px;height:34px;border-radius:9px;background:#efecfd;color:#6d5aef;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.pp-creditos-cols{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:stretch}
+.pp-bloque{background:#fff;border:1px solid #e5e4de;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.pp-bloque h3{margin:0;font-size:15px;font-weight:600;color:#1a1a18}
+.pp-usos{list-style:none;margin:0;padding:0}
+.pp-usos li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid #eeede8;font-size:13.5px;line-height:1.4;color:#1a1a18}
+.pp-pill{flex-shrink:0;background:#efecfd;color:#4b3cc4;font-weight:600;font-size:12.5px;border-radius:999px;padding:4px 10px}
+.pp-packs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pp-pack{border:1px solid #dcd6fb;border-radius:12px;padding:16px;background:#f3f1fe;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pp-pack-ahorro{height:20px;display:flex;align-items:center}
+.pp-pack-ahorro span{background:#6d5aef;color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.pp-pack-n{margin-top:4px;font-size:22px;font-weight:700;letter-spacing:-.4px;color:#3d2fb0}
+.pp-pack-u{font-size:12.5px;color:#6a5fc0}
+.pp-pack-p{margin-top:8px;font-size:16px;font-weight:600;color:#1a1a18}
+.pp-pie{margin:0;font-size:12.5px;color:#6e6a63}
+.pp-condiciones{margin:16px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#a8a49c}
+.pp-condiciones a{color:#77746e;text-decoration:underline}
+@media (max-width:860px){
+  .pp-planes,.pp-creditos-cols,.pp-reglas{grid-template-columns:1fr}
+  .pp-main{padding:32px 16px 44px}
+  .pp-cabecera h1{font-size:26px}
+  .pp-card{padding:22px}
+}
+@media (max-width:420px){
+  .pp-packs{grid-template-columns:1fr}
+  .pp-pack-ahorro:empty{display:none}
+}
