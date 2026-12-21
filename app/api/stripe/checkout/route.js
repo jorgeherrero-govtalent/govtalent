@@ -135,10 +135,11 @@ export async function POST(request) {
     }
     // El Directorio va en su propia suscripción: tener Vigilancia no impide
     // contratarlo, ni al revés.
-    if (plan === 'directorio') {
+    // Basic y Professional van en esa misma suscripción (sql/156).
+    if (['directorio', 'basic', 'professional'].includes(plan)) {
       if (['active', 'past_due'].includes(profile.directorio_status)) {
         return NextResponse.json(
-          { error: 'Ya tienes el Directorio activo' },
+          { error: 'Ya tienes un plan activo. Para cambiarlo, escríbenos a hola@govtalent.app.' },
           { status: 409 }
         );
       }

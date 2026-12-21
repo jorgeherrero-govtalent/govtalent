@@ -20,6 +20,7 @@ export const dynamic = 'force-dynamic';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LOOKUP_EXTRA = 'directorio_usuario_extra';
+const INVITADOS_PROFESSIONAL = 2; // Professional: el titular y 2 más
 
 async function contexto() {
   const supabase = createClient();
@@ -28,7 +29,7 @@ async function contexto() {
   const admin = createAdminClient();
   const { data: yo } = await admin
     .from('users')
-    .select('id, email, first_name, last_name, directorio_status, directorio_subscription_id, directorio_renews_at, directorio_usuarios_extra')
+    .select('id, email, first_name, last_name, directorio_status, directorio_subscription_id, directorio_renews_at, directorio_usuarios_extra, cuenta_plan')
     .eq('id', authData.user.id)
     .single();
   if (!yo || !['active', 'past_due'].includes(yo.directorio_status)) {
@@ -84,9 +85,12 @@ export async function GET() {
   return NextResponse.json({
     titular: { email: yo.email, nombre: `${yo.first_name || ''} ${yo.last_name || ''}`.trim() },
     accesos: await lista(admin, yo.id),
-    precio_extra: DIRECTORIO_USUARIO_EXTRA,
+    // Professional incluye 2 invitados sin coste; Basic, ninguno (sql/156).
+    precio_extra: yo.cuenta_plan ? 0 : DIRECTORIO_USUARIO_EXTRA,
+    cuenta_plan: yo.cuenta_plan || null,
+    max_invitados: yo.cuenta_plan === 'basic' ? 0 : yo.cuenta_plan === 'professional' ? INVITADOS_PROFESSIONAL : null,
     renueva: yo.directorio_renews_at,
-    con_cobro: !!yo.directorio_subscription_id,
+    con_cobro: !!yo.directorio_subscription_id && !yo.cuenta_plan,
   });
 }
 
@@ -114,7 +118,28 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Esa persona ya tiene su propio Directorio' }, { status: 409 });
   }
 
-  const sub = await suscripcion(yo.directorio_subscription_id).catch(() => null);
+  // Basic no admite invitados; Professional, 2 sin cobro (sql/156).
+  if (yo.cuenta_plan === 'basic') {
+    return NextResponse.json(
+      { error: 'Basic es para una persona. Para trabajar con tu equipo, pasa a Professional escribiéndonos a hola@govtalent.app.' },
+      { status: 403 }
+    );
+  }
+  const incluido = yo.cuenta_plan === 'professional';
+  if (incluido) {
+    const { count } = await admin
+      .from('directorio_accesos')
+      .select('id', { count: 'exact', head: true })
+      .eq('titular_id', yo.id);
+    if ((count || 0) >= INVITADOS_PROFESSIONAL) {
+      return NextResponse.json(
+        { error: 'Professional incluye hasta 3 usuarios y ya los tienes todos.' },
+        { status: 409 }
+      );
+    }
+  }
+
+  const sub = incluido ? null : await suscripcion(yo.directorio_subscription_id).catch(() => null);
   const p = sub ? prorrateo(sub) : null;
   const importe = p ? Math.round(DIRECTORIO_USUARIO_EXTRA * p.frac * 100) / 100 : 0;
 
@@ -124,7 +149,7 @@ export async function POST(request) {
       con_cuenta: !!propio,
       con_cobro: !!sub,
       importe_ahora: importe,
-      anual: DIRECTORIO_USUARIO_EXTRA,
+      anual: incluido ? 0 : DIRECTORIO_USUARIO_EXTRA,
       renueva: p?.fin || yo.directorio_renews_at,
     });
   }
@@ -166,7 +191,9 @@ export async function POST(request) {
     console.error('[directorio/usuarios] alta', error.message);
     return NextResponse.json({ error: 'Se ha cobrado pero no se ha podido dar el acceso. Escríbenos a hola@govtalent.app.' }, { status: 500 });
   }
-  await admin.from('users').update({ directorio_usuarios_extra: (yo.directorio_usuarios_extra || 0) + 1 }).eq('id', yo.id);
+  if (!incluido) {
+    await admin.from('users').update({ directorio_usuarios_extra: (yo.directorio_usuarios_extra || 0) + 1 }).eq('id', yo.id);
+  }
   return NextResponse.json({ ok: true, accesos: await lista(admin, yo.id), cobrado: importe });
 }
 
