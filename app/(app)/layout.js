@@ -24,7 +24,7 @@ function tarjetaDePlan(j) {
   const t = { plan: j.plan, nombre: j.nombre };
   if (j.creditos) {
     const total = (j.creditos.mensuales || 0) + (j.creditos.comprados || 0);
-    t.creditos = { disponibles: j.creditos.disponibles || 0, total };
+    t.creditos = { disponibles: j.creditos.disponibles || 0, total, renuevan: j.creditos.renuevan || null };
   }
   if (j.gratis) {
     t.gratis = { quedan: Math.max(0, j.gratis.contactosDe - j.gratis.contactosUsados), de: j.gratis.contactosDe };
