@@ -33,6 +33,9 @@ import {
 
 const BORDE = '#e0dfd8';
 const MORADO = '#6d5aef';
+// Posición de cada actor (21-12-2026): morado a favor, gris neutral y
+// naranja en contra. Lo usan el mapa, la tabla de actores y el dossier.
+export const COLOR_POSICION = { 'A favor': MORADO, Neutral: '#a8a49c', 'En contra': '#d97706' };
 
 // El chip tenía el ancho en porcentaje del lienzo — hasta el 44 % —, así
 // que con nombres de razón social cuatro chips llenaban una fila y el
@@ -253,6 +256,14 @@ export default function MapaActores({ projectId, abrirBuscador, onCerrarBuscador
     const m = marcoDe(actores);
     setMarco((prev) => (prev.lo === m.lo && prev.hi === m.hi ? prev : m));
   }, [actores, arrastrandoId]);
+
+  // La tabla de actores y «Los que más pesan» (components/proyectos)
+  // se ponen al día con el mapa sin volver a leer la base de datos. No
+  // mientras se arrastra: sería un aviso por cada píxel.
+  useEffect(() => {
+    if (cargando || arrastrandoId) return;
+    window.dispatchEvent(new CustomEvent('gt-actores', { detail: { projectId, actores } }));
+  }, [actores, cargando, arrastrandoId, projectId]);
 
   const alto = altoLienzo(actores.length);
   // El reparto se rehace también al arrastrar, para que los demás se
@@ -585,37 +596,27 @@ export default function MapaActores({ projectId, abrirBuscador, onCerrarBuscador
             style={{
               position: 'relative',
               height: alto,
-              background: '#f0f0eb',
+              background: '#fbfaf7',
+              border: `.5px solid ${BORDE}`,
               borderRadius: 10,
               overflow: 'hidden',
               touchAction: 'none',
             }}
           >
+            {/* Rediseño del 21-12-2026: dos zonas de quien decide. Arriba a
+                la derecha, los aliados; arriba a la izquierda, el riesgo:
+                deciden y están en contra. */}
             <div
-              style={{
-                position: 'absolute',
-                // El corte neutral de lib/proyectos es 40-60. La banda
-                // iba de 33 a 74, así que pintaba como prioritarios a
-                // actores que enZonaDePrioridad no considera tales.
-                left: '40%',
-                right: '40%',
-                top: 0,
-                bottom: `${100 - lineaMedia}%`,
-                background: '#f0eefe',
-              }}
+              style={{ position: 'absolute', left: '50%', right: 0, top: 0, bottom: `${100 - lineaMedia}%`, background: '#f6f4fe' }}
             ></div>
             <div
-              style={{
-                position: 'absolute',
-                left: '40%',
-                top: 7,
-                paddingLeft: 9,
-                fontSize: 10.5,
-                color: MORADO,
-                letterSpacing: '.3px',
-              }}
-            >
-              ZONA DE PRIORIDAD
+              style={{ position: 'absolute', left: 0, right: '50%', top: 0, bottom: `${100 - lineaMedia}%`, background: '#fdf6ee' }}
+            ></div>
+            <div style={{ position: 'absolute', right: 10, top: 8, fontSize: 11, fontWeight: 600, color: MORADO }}>
+              Aliados que deciden
+            </div>
+            <div style={{ position: 'absolute', left: 10, top: 8, fontSize: 11, fontWeight: 600, color: '#9a4b07' }}>
+              Riesgo: deciden y están en contra
             </div>
 
             <div
@@ -683,8 +684,9 @@ export default function MapaActores({ projectId, abrirBuscador, onCerrarBuscador
                     alignItems: 'center',
                     gap: t === 1 ? 0 : 8,
                     background: '#fff',
-                    border: `${iniciada ? '.5px solid' : '.5px dashed'} ${
-                      arrastre.current.id === a.id ? MORADO : '#b8b4ac'
+                    // El color del borde dice la posición (21-12-2026).
+                    border: `${iniciada ? '1.5px solid' : '1.5px dashed'} ${
+                      arrastre.current.id === a.id ? '#1a1a18' : COLOR_POSICION[posicionLabel(a.posicion)]
                     }`,
                     // El radio del chip también distingue: personas
                     // redondas, organizaciones cuadradas.
