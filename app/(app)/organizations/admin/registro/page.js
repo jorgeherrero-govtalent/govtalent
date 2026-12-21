@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from '@/lib/toast';
 import ActaActividad from '@/components/ActaActividad';
+import { PROYECTOS_VISIBLES } from '@/lib/proyectos';
 
 /**
  * Registro de actividad de la organización.
@@ -305,7 +306,7 @@ export default function RegistroActividadPage() {
 
                   {/* Se completa donde se registró: el formulario vive en
                       el proyecto y necesita sus actores y sus asuntos. */}
-                  {a.project_id && (
+                  {a.project_id && PROYECTOS_VISIBLES && (
                     <Link
                       href={`/projects?p=${a.project_id}#actividad`}
                       style={{ fontSize: 11.5, color: '#999', textDecoration: 'none', whiteSpace: 'nowrap' }}
