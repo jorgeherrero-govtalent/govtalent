@@ -205,6 +205,18 @@ export default function MenuLateral({
   // La tarjeta del plan (maqueta D, 21-12-2026): el plan y los créditos
   // restantes; en la cuenta gratuita, los contactos gratis que quedan.
   const esGratis = alarmas?.plan === 'gratis';
+  // Basic y Professional (21-12-2026): sin el nombre del plan. Arriba los
+  // créditos restantes; debajo, cuándo se recargan los del mes.
+  const planNuevo = alarmas?.plan === 'basic' || alarmas?.plan === 'professional';
+  const dias = (() => {
+    const r = alarmas?.creditos?.renuevan;
+    if (!r) return null;
+    const ms = new Date(`${r}T00:00:00`).getTime() - Date.now();
+    return Math.max(1, Math.ceil(ms / 86400000));
+  })();
+  const restantes = alarmas?.creditos
+    ? `${miles(alarmas.creditos.disponibles)} ${alarmas.creditos.disponibles === 1 ? 'crédito restante' : 'créditos restantes'}`
+    : '';
   const linea = alarmas?.creditos
     ? `${miles(alarmas.creditos.disponibles)} ${alarmas.creditos.disponibles === 1 ? 'crédito restante' : 'créditos restantes'}`
     : alarmas?.gratis
@@ -307,16 +319,23 @@ export default function MenuLateral({
         )}
         {alarmas &&
           (plegado ? (
-            <Link href={esGratis ? '/precios' : '/account?tab=plan'} className="gt-lat-anillo" title={`${alarmas.nombre}${linea ? `, ${linea}` : ''}`}>
+            <Link href={esGratis ? '/precios' : '/account?tab=plan'} className="gt-lat-anillo" title={planNuevo ? `${restantes}${dias ? `, renueva en ${dias} ${dias === 1 ? 'día' : 'días'}` : ''}` : `${alarmas.nombre}${linea ? `, ${linea}` : ''}`}>
               <Anillo usadas={anillo.usadas} limite={anillo.total} tam={34} />
             </Link>
           ) : (
             <div className="gt-lat-plan">
               <div className="gt-lat-plan-t">
-                <div>
-                  <b>{alarmas.nombre}</b>
-                  {linea && <small>{linea}</small>}
-                </div>
+                {planNuevo ? (
+                  <div>
+                    <b>{restantes}</b>
+                    {dias && <small>Renueva en {dias} {dias === 1 ? 'día' : 'días'}</small>}
+                  </div>
+                ) : (
+                  <div>
+                    <b>{alarmas.nombre}</b>
+                    {linea && <small>{linea}</small>}
+                  </div>
+                )}
                 {anillo.total > 0 && <Anillo usadas={anillo.usadas} limite={anillo.total} tam={28} />}
               </div>
               {esGratis ? (
