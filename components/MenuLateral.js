@@ -111,7 +111,7 @@ const SECCIONES_GRATIS = SECCIONES.map((s) =>
   s.clave === 'directorio' ? { ...s, items: [s.items[0], s.items[1], PRINCIPALES[0], ...s.items.slice(2)] } : s
 );
 
-/** El anillo de la tarjeta del plan: créditos usados (o alarmas en Free) sobre el total. */
+/** El anillo de la tarjeta del plan: créditos gastados (o contactos gratis usados) sobre el total. */
 function Anillo({ usadas, limite, tam = 40 }) {
   const r = 16;
   const c = 2 * Math.PI * r;
@@ -171,7 +171,7 @@ export default function MenuLateral({
   enOrganizacion = null,
   tieneOfertas = false,
   novedades = 0,
-  alarmas = null, // { usadas, limite, esPro, creditos, creditosUsados, contacto? } o null mientras carga
+  alarmas = null, // { plan, nombre, creditos?: { disponibles, total }, gratis?: { quedan, de } } o null mientras carga
   onSignOut,
   movilAbierto = false,
   onCerrarMovil,
@@ -202,13 +202,19 @@ export default function MenuLateral({
     });
   }
 
-  const esPro = !!alarmas?.esPro;
-  // Créditos de alarmas y de contacto, sumados; el desglose va debajo.
-  const contacto = alarmas?.contacto || null;
-  const creditosTotal = (alarmas?.creditos || 0) + (contacto?.total || 0);
-  const usadosTotal = (alarmas?.creditosUsados || 0) + (contacto?.usados || 0);
-  const disponibles = (total, usados) => Math.max(0, (total || 0) - (usados || 0));
-  const disponiblesTotal = disponibles(creditosTotal, usadosTotal);
+  // La tarjeta del plan (maqueta D, 21-12-2026): el plan y los créditos
+  // restantes; en la cuenta gratuita, los contactos gratis que quedan.
+  const esGratis = alarmas?.plan === 'gratis';
+  const linea = alarmas?.creditos
+    ? `${miles(alarmas.creditos.disponibles)} ${alarmas.creditos.disponibles === 1 ? 'crédito restante' : 'créditos restantes'}`
+    : alarmas?.gratis
+    ? `${alarmas.gratis.quedan} ${alarmas.gratis.quedan === 1 ? 'contacto gratis restante' : 'contactos gratis restantes'}`
+    : '';
+  const anillo = alarmas?.creditos
+    ? { usadas: Math.max(0, alarmas.creditos.total - alarmas.creditos.disponibles), total: alarmas.creditos.total }
+    : alarmas?.gratis
+    ? { usadas: alarmas.gratis.de - alarmas.gratis.quedan, total: alarmas.gratis.de }
+    : { usadas: 0, total: 0 };
 
   return (
     <>
@@ -301,70 +307,25 @@ export default function MenuLateral({
         )}
         {alarmas &&
           (plegado ? (
-            <Link
-              href="/alarmas"
-              className="gt-lat-anillo"
-              title={
-                esPro
-                  ? `${miles(disponiblesTotal)} créditos disponibles`
-                  : `${alarmas.usadas} de ${alarmas.limite} ${alarmas.limite === 1 ? 'alarma' : 'alarmas'}, Plan Free`
-              }
-            >
-              {esPro ? (
-                <Anillo usadas={usadosTotal} limite={creditosTotal} tam={34} />
-              ) : (
-                <Anillo usadas={alarmas.usadas} limite={alarmas.limite} tam={34} />
-              )}
+            <Link href={esGratis ? '/precios' : '/account?tab=plan'} className="gt-lat-anillo" title={`${alarmas.nombre}${linea ? `, ${linea}` : ''}`}>
+              <Anillo usadas={anillo.usadas} limite={anillo.total} tam={34} />
             </Link>
           ) : (
             <div className="gt-lat-plan">
               <div className="gt-lat-plan-t">
-                {esPro ? (
-                  <div>
-                    <b>
-                      {miles(disponiblesTotal)} créditos disponibles
-                    </b>
-                    {contacto ? (
-                      <small>
-                        Alarmas: {miles(disponibles(alarmas.creditos, alarmas.creditosUsados))}
-                        <br />
-                        Contactos: {miles(disponibles(contacto.total, contacto.usados))}
-                      </small>
-                    ) : (
-                      <small>
-                        {alarmas.usadas} {alarmas.usadas === 1 ? 'alarma activa' : 'alarmas activas'}
-                      </small>
-                    )}
-                  </div>
-                ) : (
-                  <div>
-                    <b>
-                      {alarmas.usadas} de {alarmas.limite} {alarmas.limite === 1 ? 'alarma' : 'alarmas'}
-                    </b>
-                    <small>
-                      Plan Free
-                      {contacto && (
-                        <>
-                          <br />
-                          Contactos: {miles(disponibles(contacto.total, contacto.usados))} créditos disponibles
-                        </>
-                      )}
-                    </small>
-                  </div>
-                )}
-                {esPro ? (
-                  <Anillo usadas={usadosTotal} limite={creditosTotal} />
-                ) : (
-                  <Anillo usadas={alarmas.usadas} limite={alarmas.limite} />
-                )}
+                <div>
+                  <b>{alarmas.nombre}</b>
+                  {linea && <small>{linea}</small>}
+                </div>
+                {anillo.total > 0 && <Anillo usadas={anillo.usadas} limite={anillo.total} tam={28} />}
               </div>
-              {esPro ? (
-                <Link href="/account" className="gt-lat-btn">
-                  Ver plan
+              {esGratis ? (
+                <Link href="/precios" className="gt-lat-btn prim">
+                  Mejorar plan
                 </Link>
               ) : (
-                <Link href="/precios" target="_blank" rel="noreferrer" className="gt-lat-btn">
-                  Mejorar plan
+                <Link href="/account?tab=plan" className="gt-lat-btn">
+                  Ver plan
                 </Link>
               )}
             </div>

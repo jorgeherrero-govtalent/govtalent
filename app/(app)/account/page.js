@@ -6,6 +6,7 @@ import { organizacionPrivada } from '@/lib/organizacionPrivada';
 import { toast } from '@/lib/toast';
 import BloquePlanCuenta from '@/components/BloquePlanCuenta';
 import CreditosPlan from '@/components/CreditosPlan';
+import PlanCuenta from '@/components/PlanCuenta';
 import BloqueSeguridad from '@/components/BloqueSeguridad';
 import BloqueAsistentes from '@/components/BloqueAsistentes';
 import BloqueExtension from '@/components/BloqueExtension';
@@ -225,6 +226,21 @@ export default function AccountPage() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('general');
+  // Configuración › Plan (maquetas E y F, 21-12-2026): api/plan dice el
+  // tipo de cuenta. Basic, Professional y gratis van con PlanCuenta; las
+  // cuentas antiguas, con sus bloques de siempre.
+  const [planDatos, setPlanDatos] = useState(null);
+  useEffect(() => {
+    if (tab !== 'plan') return;
+    let vivo = true;
+    fetch('/api/plan', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => vivo && setPlanDatos(j || { plan: 'antiguo' }))
+      .catch(() => vivo && setPlanDatos({ plan: 'antiguo' }));
+    return () => {
+      vivo = false;
+    };
+  }, [tab]);
   const [view, setView] = useState('main'); // 'main' | 'delete-confirm' | 'delete-done'
   const [deleting, setDeleting] = useState(false);
 
@@ -789,8 +805,18 @@ export default function AccountPage() {
       {/* --- Plan --------------------------------------------------------- */}
       {tab === 'plan' && (
         <>
-          <CreditosPlan user={user} />
-          <BloquePlanCuenta user={user} />
+          {planDatos === null ? (
+            <div style={{ padding: 18 }}>
+              <div className="spinner"></div>
+            </div>
+          ) : planDatos.plan === 'antiguo' ? (
+            <>
+              <CreditosPlan user={user} />
+              <BloquePlanCuenta user={user} />
+            </>
+          ) : (
+            <PlanCuenta datos={planDatos} />
+          )}
           {org ? (
             <Seccion titulo={`Miembros de ${org.name}`}>
               {miembros === null ? (
