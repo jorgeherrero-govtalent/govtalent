@@ -6,7 +6,7 @@ import {
   getSubscriptionIdFromInvoice,
 } from '@/lib/stripe';
 import { resend, EMAIL_FROM } from '@/lib/resend';
-import { proActivatedEmail, orgPlanActivatedEmail, directorioActivatedEmail } from '@/lib/email/templates';
+import { proActivatedEmail, orgPlanActivatedEmail, directorioActivatedEmail, cuentaPlanActivatedEmail } from '@/lib/email/templates';
 import { sumarCompraCreditos } from '@/lib/creditos';
 
 // runtime nodejs es obligatorio: la verificación de firma usa crypto.
@@ -57,10 +57,13 @@ async function applySubscription(admin, subscription, extra = {}) {
   // La suscripción del Directorio puede llevar dos líneas (sql/85): la
   // anual y la de usuarios adicionales. Se mira cualquiera de ellas.
   const items = subscription.items?.data || [];
-  const item = items.find((i) => i?.price?.lookup_key === 'directorio_anual') || items[0];
+  const item =
+    items.find((i) => ['directorio_anual', 'basic_anual', 'professional_anual'].includes(i?.price?.lookup_key)) || items[0];
   const lookup = item?.price?.lookup_key || '';
   if (!planKey) {
-    if (lookup === 'directorio_anual' || items.some((i) => i?.price?.lookup_key === 'directorio_usuario_extra')) planKey = 'directorio';
+    if (lookup === 'basic_anual') planKey = 'basic';
+    else if (lookup === 'professional_anual') planKey = 'professional';
+    else if (lookup === 'directorio_anual' || items.some((i) => i?.price?.lookup_key === 'directorio_usuario_extra')) planKey = 'directorio';
     else if (lookup.startsWith('vigilancia_')) planKey = 'vigilancia';
   }
 
@@ -102,9 +105,12 @@ async function applySubscription(admin, subscription, extra = {}) {
 
   // El Directorio es una suscripción aparte: solo toca sus columnas
   // (sql/73) y nunca el plan de vigilancia.
-  if (scope === 'user' && planKey === 'directorio') {
+  // Basic y Professional (sql/156) son esta misma suscripción; cuenta_plan
+  // dice cuál. En el Directorio antiguo queda a null.
+  if (scope === 'user' && ['directorio', 'basic', 'professional'].includes(planKey)) {
     if (!userId) return;
     const patch = {
+      cuenta_plan: planKey === 'directorio' ? null : planKey,
       directorio_status: mapStatus(subscription.status, 'user'),
       directorio_subscription_id: subscription.id,
       directorio_renews_at: renewsAt,
@@ -209,7 +215,9 @@ async function enviarCorreoActivacion(admin, session, subscription, foundingMemb
     if (!to) return;
 
     let correo;
-    if (meta.scope === 'user' && meta.plan_key === 'directorio') {
+    if (meta.scope === 'user' && ['basic', 'professional'].includes(meta.plan_key)) {
+      correo = cuentaPlanActivatedEmail({ firstName: comprador?.first_name || '', plan: meta.plan_key });
+    } else if (meta.scope === 'user' && meta.plan_key === 'directorio') {
       correo = directorioActivatedEmail({ firstName: comprador?.first_name || '' });
     } else if (meta.scope === 'user') {
       const usuarios = Number(meta.usuarios) || Number(subscription.items?.data?.[0]?.quantity) || 1;

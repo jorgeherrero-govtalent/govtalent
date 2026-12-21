@@ -1,4 +1,5 @@
 import PublicHeader from '@/components/PublicHeader';
+import ContratarPlan from '@/components/ContratarPlan';
 import { PLANES, COMPANY, USOS_CREDITOS, PACKS_PAGINA, correoAlta } from '@/lib/planes';
 import { euros, miles } from '@/lib/precios';
 
@@ -54,9 +55,7 @@ function TarjetaPlan({ plan }) {
         <b>{euros(plan.precioAnual)}</b> al año
       </p>
       <p className={plan.id === 'professional' ? 'pp-nota morado' : 'pp-nota'}>{plan.nota}</p>
-      <a className="pp-btn" href={correoAlta(plan.nombre)}>
-        Contratar {plan.nombre}
-      </a>
+      <ContratarPlan plan={plan.id} nombre={plan.nombre} />
       {plan.antes && <p className="pp-antes">{plan.antes}</p>}
       <Lista items={plan.incluye} />
     </section>

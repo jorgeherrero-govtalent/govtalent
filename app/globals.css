@@ -898,7 +898,7 @@ a[href^="mailto:"]{display:inline-block;max-width:100%;overflow:hidden;text-over
 }
 
 /* ---------- /precios: planes Basic, Professional y Company ---------- */
-/* Los botones son enlaces mailto: a.pp-btn gana a la regla general de a[href^="mailto:"]. */
+/* Company abre un correo: a.pp-btn gana a la regla general de a[href^="mailto:"]. */
 .pp-pagina{min-height:100vh;display:flex;flex-direction:column;background:#f4f3ee}
 .pp-main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:56px 20px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
 .pp-cabecera{text-align:center;margin-bottom:12px}
@@ -913,8 +913,9 @@ a[href^="mailto:"]{display:inline-block;max-width:100%;overflow:hidden;text-over
 .pp-precio b{font-size:40px;font-weight:700;letter-spacing:-1px;color:#1a1a18;margin-right:4px}
 .pp-nota{margin:6px 0 0;font-size:13.5px;color:#6e6a63}
 .pp-nota.morado{color:#6d5aef;font-weight:600}
-a.pp-btn{margin-top:20px;display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px;background:#6d5aef;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
-a.pp-btn:hover{background:#5b48dd}
+a.pp-btn,button.pp-btn{border:none;cursor:pointer;font-family:inherit;width:100%;}
+a.pp-btn,button.pp-btn{margin-top:20px;display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px;background:#6d5aef;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+a.pp-btn:hover,button.pp-btn:hover:not(:disabled){background:#5b48dd}
 .pp-btn:focus-visible{outline:2px solid #6d5aef;outline-offset:2px}
 a.pp-btn.blanco{background:#fff;color:#1a1a18}
 a.pp-btn.blanco:hover{background:#efecfd}
@@ -954,6 +955,8 @@ a.pp-btn.blanco:hover{background:#efecfd}
 .pp-pack-u{font-size:12.5px;color:#6a5fc0}
 .pp-pack-p{margin-top:8px;font-size:16px;font-weight:600;color:#1a1a18}
 .pp-pie{margin:0;font-size:12.5px;color:#6e6a63}
+.pp-error{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:#b4232a}
+button.pp-btn:disabled{opacity:.6;cursor:default}
 .pp-condiciones{margin:16px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#a8a49c}
 .pp-condiciones a{color:#77746e;text-decoration:underline}
 @media (max-width:860px){
