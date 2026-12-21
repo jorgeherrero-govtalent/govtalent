@@ -1,6 +1,7 @@
 import PublicHeader from '@/components/PublicHeader';
 import ContratarPlan from '@/components/ContratarPlan';
-import { PLANES, COMPANY, USOS_CREDITOS, PACKS_PAGINA, correoAlta } from '@/lib/planes';
+import ComprarPack from '@/components/ComprarPack';
+import { PLANES, COMPANY, USOS_CREDITOS, PACKS_PAGINA, CALENDARIO_COMPANY } from '@/lib/planes';
 import { euros, miles } from '@/lib/precios';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://govtalent.app';
@@ -101,7 +102,7 @@ export default function PricingPage() {
           <p className="pp-precio">
             <b>A medida</b>
           </p>
-          <a className="pp-btn blanco" href={correoAlta(null)}>
+          <a className="pp-btn blanco" href={CALENDARIO_COMPANY} target="_blank" rel="noopener noreferrer">
             Hablar con nosotros
           </a>
           <p className="pp-antes">{COMPANY.antes}</p>
@@ -149,14 +150,13 @@ export default function PricingPage() {
               <h3>Packs de créditos</h3>
               <div className="pp-packs">
                 {PACKS_PAGINA.map((p) => (
-                  <div key={p.creditos} className="pp-pack">
-                    <span className="pp-pack-ahorro">
-                      {p.ahorro > 0 && <span>Ahorra {p.ahorro} %</span>}
-                    </span>
-                    <span className="pp-pack-n">{miles(p.creditos)}</span>
-                    <span className="pp-pack-u">créditos</span>
-                    <span className="pp-pack-p">{euros(p.precio)}</span>
-                  </div>
+                  <ComprarPack
+                    key={p.creditos}
+                    creditos={p.creditos}
+                    cifra={miles(p.creditos)}
+                    precio={euros(p.precio)}
+                    ahorro={p.ahorro}
+                  />
                 ))}
               </div>
               <p className="pp-pie">Precios sin IVA. Disponibles con cualquier plan de pago.</p>

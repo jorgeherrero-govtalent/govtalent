@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://govtalent.app';
 
 /**
- * POST /api/creditos/checkout  body: { creditos: 100 | 500 | 1000 }
+ * POST /api/creditos/checkout  body: { creditos: 100 | 500 | 2000 }
  *
  * Sesión de Checkout de pago único para un pack de créditos. Solo con el
  * Directorio activo: los créditos sirven para enriquecer contactos y sin
@@ -33,7 +33,7 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   if (!(await puedeVerContactos(admin, authData.user.id))) {
-    return NextResponse.json({ error: 'Los créditos son del Directorio, que se contrata aparte' }, { status: 403 });
+    return NextResponse.json({ error: 'Los packs de créditos son para cuentas con Basic o Professional.' }, { status: 403 });
   }
 
   const prices = await stripe.prices.list({ lookup_keys: [pack.lookup], active: true, limit: 1 });
