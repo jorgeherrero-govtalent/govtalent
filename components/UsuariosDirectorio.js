@@ -224,7 +224,7 @@ export default function UsuariosDirectorio() {
               {presupuesto.con_cobro ? (
                 <div style={{ display: 'flex', flexDirection: 'column', fontSize: 12.5 }}>
                   {[
-                    ['Usuario adicional del Directorio', `${euros(presupuesto.anual)} / año`],
+                    ['Usuario adicional', `${euros(presupuesto.anual)} / año`],
                     [`Hoy, hasta la renovación del ${fechaLarga(presupuesto.renueva)}`, dinero(presupuesto.importe_ahora)],
                   ].map(([a, b]) => (
                     <div key={a} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 0', borderTop: LINEA }}>
@@ -237,13 +237,13 @@ export default function UsuariosDirectorio() {
                     <span style={{ fontVariantNumeric: 'tabular-nums' }}>{dinero(presupuesto.importe_ahora)} + IVA</span>
                   </div>
                   <p style={{ fontSize: 12, color: GRIS, lineHeight: 1.55, margin: '4px 0 0' }}>
-                    Se cobra con el método de pago de tu Directorio. Desde la renovación pagarás {euros(presupuesto.anual)} más al año
+                    Se cobra con el método de pago de tu suscripción. Desde la renovación pagarás {euros(presupuesto.anual)} más al año
                     por este usuario.
                   </p>
                 </div>
               ) : (
                 <p style={{ fontSize: 12.5, color: GRIS, lineHeight: 1.55, margin: 0 }}>
-                  Tu Directorio está activado sin suscripción de pago, así que este usuario no tiene cargo.
+                  Tu plan está activado sin suscripción de pago, así que este usuario no tiene cargo.
                 </p>
               )}
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
@@ -273,7 +273,7 @@ export default function UsuariosDirectorio() {
                 </button>
               </div>
               <p style={{ fontSize: 12.5, color: GRIS, lineHeight: 1.55, margin: 0 }}>
-                Dejará de ver los contactos del Directorio ahora mismo. Lo ya pagado por este usuario no se devuelve; dejará de
+                Dejará de ver los contactos ahora mismo. Lo ya pagado por este usuario no se devuelve; dejará de
                 cobrarse en la renovación.
               </p>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
