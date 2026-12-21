@@ -10,19 +10,26 @@ import OnboardingModal from '@/components/OnboardingModal';
 import PublicHeader from '@/components/PublicHeader';
 import Footer from '@/components/Footer';
 import MenuUsuario from '@/components/MenuUsuario';
-import { creditosIncluidos, CREDITOS_POR_ALARMA } from '@/lib/precios';
 import MenuLateral from '@/components/MenuLateral';
 import BuscadorGlobal from '@/components/BuscadorGlobal';
 import Logo from '@/components/Logo';
-import { limitesDe } from '@/lib/alarmas';
 import PageViewTracker from '@/components/PageViewTracker';
 import useDirectorio from '@/lib/useDirectorio';
 
-// Saldo de /api/creditos → lo que pinta la tarjeta del plan: usados sobre
-// el total (los del mes más los comprados que quedan).
-function contactoDeSaldo(s) {
-  const total = (Number(s.mensuales) || 0) + (Number(s.comprados) || 0);
-  return { usados: Number(s.mensuales_usados) || 0, total };
+// Lo que pinta la tarjeta del plan del menú lateral a partir de api/plan:
+// nombre del plan, créditos restantes (los del mes más los comprados) y,
+// para el anillo, cuánto se ha gastado del total. En la cuenta gratuita,
+// los contactos gratis que quedan.
+function tarjetaDePlan(j) {
+  const t = { plan: j.plan, nombre: j.nombre };
+  if (j.creditos) {
+    const total = (j.creditos.mensuales || 0) + (j.creditos.comprados || 0);
+    t.creditos = { disponibles: j.creditos.disponibles || 0, total };
+  }
+  if (j.gratis) {
+    t.gratis = { quedan: Math.max(0, j.gratis.contactosDe - j.gratis.contactosUsados), de: j.gratis.contactosDe };
+  }
+  return t;
 }
 
 export default function AppLayout({ children }) {
@@ -40,7 +47,7 @@ export default function AppLayout({ children }) {
   const [misOrgs, setMisOrgs] = useState([]);
   const [tieneOfertas, setTieneOfertas] = useState(false);
   const [novedades, setNovedades] = useState(0);
-  // La tarjeta del plan del menú lateral: alarmas activas sobre el límite.
+  // La tarjeta del plan del menú lateral (tarjetaDePlan).
   const [alarmas, setAlarmas] = useState(null);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   // Cuándo se marcó todo como visto en /alarmas. Si el recuento de la
@@ -147,7 +154,7 @@ export default function AppLayout({ children }) {
       // número en otro sitio. Solo cuenta, no trae filas, para no cargar
       // la barra en cada navegación.
       const pedidoEn = Date.now();
-      const [{ count: cambios }, { count: encontrados }, { data: nivel }, { count: activas }] = await Promise.all([
+      const [{ count: cambios }, { count: encontrados }] = await Promise.all([
         supabase.from('my_follow_events').select('event_id', { count: 'exact', head: true }).eq('es_nueva', true),
         supabase
           .from('sector_alert_matches')
@@ -155,38 +162,15 @@ export default function AppLayout({ children }) {
           .eq('user_id', data.user.id)
           .eq('visto', false)
           .eq('descartado', false),
-        supabase.rpc('nivel_avisos'),
-        supabase
-          .from('sector_alerts')
-          .select('id', { count: 'exact', head: true })
-          .eq('user_id', data.user.id)
-          .eq('activa', true),
       ]);
       if (active && vistasEn.current < pedidoEn) setNovedades((cambios || 0) + (encontrados || 0));
-      if (active) {
-        const esPro = nivel === 'pro';
-        const usuarios = Number(profile?.plan_usuarios) || 1;
-        const creditos = creditosIncluidos(usuarios);
-        setAlarmas({
-          usadas: activas || 0,
-          limite: limitesDe(nivel, esPro ? usuarios : null).alarmas,
-          esPro,
-          creditos,
-          // Lo que reservan las alarmas activas este mes. El resto de la IA
-          // aún no descuenta créditos.
-          creditosUsados: (activas || 0) * CREDITOS_POR_ALARMA,
-        });
-      }
 
-      // Los créditos de contacto (Directorio) se suman en la misma tarjeta,
-      // con el desglose debajo: son dos bolsas distintas.
+      // La tarjeta del plan (maqueta D, 21-12-2026): el plan y los créditos
+      // restantes, sin agentes. Sale de api/plan (lib/planCuenta.js).
       try {
-        const r = await fetch('/api/creditos', { cache: 'no-store' });
+        const r = await fetch('/api/plan', { cache: 'no-store' });
         const j = r.ok ? await r.json() : null;
-        if (active && j?.directorio && j.saldo) {
-          const contacto = contactoDeSaldo(j.saldo);
-          setAlarmas((prev) => (prev ? { ...prev, contacto } : prev));
-        }
+        if (active && j) setAlarmas(tarjetaDePlan(j));
       } catch {}
     }
     load();
@@ -200,8 +184,9 @@ export default function AppLayout({ children }) {
   useEffect(() => {
     const poner = (e) => {
       if (!e?.detail) return;
-      const contacto = contactoDeSaldo(e.detail);
-      setAlarmas((prev) => (prev ? { ...prev, contacto } : prev));
+      const disponibles = Number(e.detail.disponibles);
+      if (!Number.isFinite(disponibles)) return;
+      setAlarmas((prev) => (prev && prev.creditos ? { ...prev, creditos: { ...prev.creditos, disponibles } } : prev));
     };
     window.addEventListener('gt-creditos', poner);
     return () => window.removeEventListener('gt-creditos', poner);

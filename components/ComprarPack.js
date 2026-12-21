@@ -7,7 +7,7 @@ import { useState } from 'react';
  * (api/creditos/checkout). Solo lo pueden comprar cuentas con plan de pago:
  * si no, la ruta devuelve el motivo y se enseña debajo.
  */
-export default function ComprarPack({ creditos, precio, ahorro, cifra }) {
+export default function ComprarPack({ creditos, precio, ahorro, cifra, volver }) {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
 
@@ -19,7 +19,7 @@ export default function ComprarPack({ creditos, precio, ahorro, cifra }) {
       const res = await fetch('/api/creditos/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ creditos }),
+        body: JSON.stringify({ creditos, volver }),
       });
       const data = await res.json().catch(() => ({}));
       if (data?.url) {
