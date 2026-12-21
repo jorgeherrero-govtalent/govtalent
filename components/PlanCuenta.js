@@ -261,7 +261,7 @@ export default function PlanCuenta({ datos }) {
           <div>
             <b style={{ fontSize: 16 }}>Equipo</b>
             <p style={{ margin: '4px 0 0', fontSize: 13, color: TEXTO }}>
-              Hasta 3 usuarios a la vez. Comparten créditos, agentes, listas y proyectos.
+              Hasta 3 usuarios a la vez. Comparten créditos, agentes, listas y tareas.
             </p>
           </div>
           <UsuariosDirectorio />
