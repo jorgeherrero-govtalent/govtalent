@@ -12,7 +12,6 @@ import usePlanPro from '@/lib/usePlanPro';
 import TablaPersonas from '@/components/TablaPersonas';
 import useDirectorio from '@/lib/useDirectorio';
 import PestanasCongreso from '@/components/PestanasCongreso';
-import { useDiputacionPermanente, EstadoDiputado } from '@/components/EstadoLegislatura';
 import { LEGISLATURA } from '@/lib/legislatura';
 
 // Color por grupo. Con 9 grupos la sigla sola no basta para reconocerlos
@@ -192,7 +191,6 @@ function DeputiesDirectoryInner() {
   const [groupFilter, setGroupFilter] = useState(new Set());
   const [constituencyFilter, setConstituencyFilter] = useState(new Set());
   const [comisionFilter, setComisionFilter] = useState(new Set());
-  const enFunciones = useDiputacionPermanente();
 
   useEffect(() => {
     load();
@@ -329,16 +327,11 @@ function DeputiesDirectoryInner() {
         nombre: fullNameDisplay(d.full_name),
         foto: d.photo_url,
         href: `/institutions/deputies/${d.slug}`,
-        sub: (
-          <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            {d.constituency || '—'}
-            {enFunciones ? <EstadoDiputado enFunciones={enFunciones.has(d.id)} /> : null}
-          </span>
-        ),
+        sub: d.constituency || '—',
         cargo: <GroupTag code={codeById[d.parliamentary_group_id]} />,
         casa: <Committees list={comisionesPorDiputado[d.id]} />,
       })),
-    [filtered, codeById, comisionesPorDiputado, enFunciones]
+    [filtered, codeById, comisionesPorDiputado]
   );
 
   return (
