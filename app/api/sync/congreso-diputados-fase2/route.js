@@ -364,13 +364,11 @@ async function handler(request) {
       informe.escritura = escritura;
       informe.n_escritos = escritura.escritas;
 
-      const r = await lanzarSiguiente(request, eslabon + 1, {
-        paso: 'correos',
-        ...(sp.get('key') ? { key: sp.get('key') } : {}),
-      });
-      informe.siguiente = { paso: 'correos', ...r };
-      informe.ms_total = Date.now() - t0;
-      return NextResponse.json(informe);
+      // Se sigue con los correos en esta misma ejecución. Antes se lanzaba
+      // otra llamando a la propia ruta, y desde el cron no llegaba: el
+      // 23-12-2026 los 216 diputados nuevos se quedaron sin correo.
+      informe.codigos = { casados: filas.length, escritas: escritura.escritas, errores: escritura.errores };
+      informe.paso = 'codigos y correos';
     }
 
     // =================================================================
