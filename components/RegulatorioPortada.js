@@ -169,7 +169,7 @@ function Institucion({ href, titulo, descripcion, trazo, cifra, etiqueta, afecta
           {/* El dato personal no desaparece: se queda como coletilla, y
               solo si hay algo que contar. Un "0 te afectan" no distingue
               entre no haber nada tuyo y no cubrir esa fuente. */}
-          {afectan > 0 && (
+          {!vacia && afectan > 0 && (
             <span style={{ fontSize: 12, color: MORADO }}>({afectan} te {afectan === 1 ? 'afecta' : 'afectan'})</span>
           )}
         </div>
