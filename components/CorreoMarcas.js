@@ -45,7 +45,6 @@ export function CorreoConMarca({ verificado, children, debajo = null }) {
       </span>
       <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 3, minWidth: 0 }}>
         {children}
-        <span style={{ fontSize: 12, color: '#6b6b70' }}>Trabajo</span>
         {debajo}
       </span>
     </span>
