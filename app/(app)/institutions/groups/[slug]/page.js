@@ -14,6 +14,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import useDirectorio from '@/lib/useDirectorio';
 import { groupColor, grupoCorto } from '@/lib/grupos';
 import LogoGrupo from '@/components/LogoGrupo';
+import { LEGISLATURA } from '@/lib/legislatura';
 
 /**
  * Ficha de un grupo parlamentario.
@@ -225,7 +226,7 @@ export default function GroupDetailPage() {
           // sí se puede leer y es lo que decide el candado.
           supabase
             .from('parliamentary_staff')
-            .select('id, slug, full_name, categoria, cargo, fecha_alta, tiene_email, linkedin_url, boletin, boletin_url')
+            .select('id, slug, full_name, categoria, cargo, fecha_alta, tiene_email, linkedin_url, boletin, boletin_url, legislature_code')
             .eq('parliamentary_group_id', data.group_id)
             .eq('active', true)
             .eq('objecion', false)
@@ -332,6 +333,10 @@ export default function GroupDetailPage() {
     }
     return l;
   }, [asesores, buscarAsesor, categoriaAsesor]);
+
+  // Los de la legislatura anterior se mantienen, dicho, hasta que el BOCG
+  // publique los nuevos nombramientos (sql/158).
+  const asesoresAnteriores = asesores.find((a) => a.legislature_code !== LEGISLATURA.romana)?.legislature_code || null;
 
   const asesoresConCorreo = useMemo(() => asesores.filter((a) => a.tiene_email).length, [asesores]);
 
@@ -768,6 +773,12 @@ export default function GroupDetailPage() {
             )}
           </div>
 
+          {asesoresAnteriores && (
+            <p style={{ fontSize: 12, color: '#77736b', margin: '0 0 12px' }}>
+              Asesores de la {asesoresAnteriores} Legislatura. Se actualizarán cuando el Boletín publique los nombramientos de la {LEGISLATURA.romana}.
+            </p>
+          )}
+
           <div style={CARD}>
             {asesoresFiltrados.length === 0 ? (
               <div className="empty-state">
@@ -792,7 +803,7 @@ export default function GroupDetailPage() {
                   id: `es-legislativo-asesor:${a.id}`,
                   nombre: a.full_name,
                   cargo: a.categoria,
-                  cargoSub: desdeCuando(a.fecha_alta),
+                  cargoSub: [desdeCuando(a.fecha_alta), a.legislature_code !== LEGISLATURA.romana ? `${a.legislature_code} Legislatura` : null].filter(Boolean).join(', '),
                   extra: a.linkedin_url ? (
                     <a href={a.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn de ${a.full_name}`} style={{ display: 'inline-flex', color: '#77736b' }}>
                       <i className="ti ti-brand-linkedin" style={{ fontSize: 15 }} aria-hidden="true"></i>

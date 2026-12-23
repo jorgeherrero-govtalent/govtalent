@@ -66,9 +66,9 @@ const CIFRAS = {
   // Los 321 asesores son los mismos que cuentan las tarjetas de grupos
   // parlamentarios: activos y sin objeción. Si esa cifra se mueve, hay
   // que tocarla aquí también.
-  congreso: { n: 350, etiqueta: 'diputados, 321 asesores' },
-  // Senadores en activo con la Cámara disuelta (sql/118, 02-11-2026).
-  senado: { n: 71, etiqueta: 'senadores en activo, 7 grupos' },
+  congreso: { n: 350, etiqueta: 'diputados, 321 asesores de la XV' },
+  // Senadores de la XVI al constituirse la Cámara (sql/159, 23-12-2026).
+  senado: { n: 267, etiqueta: 'senadores de la XVI Legislatura' },
   organismos: { n: 77, etiqueta: 'organismos' },
   // Solo los parlamentos desde el 14-10-2026: los 17 y las asambleas de
   // Ceuta y Melilla. Gobiernos y TSJ, en la Base de datos.

@@ -152,7 +152,7 @@ export default function DiputadosAutonomicosPage() {
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
         <CampoBusqueda estilo={{ flex: '1 1 180px' }} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nombre..." aria-label={`Buscar ${m.min} por nombre`} />
-        <MultiSelectFilter label="Grupo" values={groupOptions} selected={groupFilter} onApply={setGroupFilter} />
+        {groupOptions.length > 0 && <MultiSelectFilter label="Grupo" values={groupOptions} selected={groupFilter} onApply={setGroupFilter} />}
         {constituencyOptions.length > 0 && (
           <MultiSelectFilter label={cfg.filtroLugar || 'Circunscripción'} values={constituencyOptions} selected={constituencyFilter} onApply={setConstituencyFilter} />
         )}

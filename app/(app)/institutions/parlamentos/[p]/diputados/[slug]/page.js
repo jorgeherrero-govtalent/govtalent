@@ -126,7 +126,7 @@ export default function DiputadoAutonomicoPage() {
   const enGrupo = (datos.delGrupo[d.grupo_id] || []).filter((c) => c.diputado_id === d.id);
   const actividad = d.datos?.actividad || {};
   const legislaturas = d.datos?.legislaturas || [];
-  const groupName = grupo?.nombre || 'Sin grupo asignado';
+  const groupName = grupo?.nombre || (cfg.gruposPendientes ? 'Grupo parlamentario pendiente de constituirse' : 'Sin grupo asignado');
   const diputadoA = d.sexo === 'M' ? m.M : d.sexo === 'H' ? m.H : m.N;
   // Senado: «Senador electo por Madrid» o «Senadora designada por el
   // Parlamento de Andalucía».
