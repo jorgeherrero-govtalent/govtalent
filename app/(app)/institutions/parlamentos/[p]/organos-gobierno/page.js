@@ -8,6 +8,7 @@ import Link from 'next/link';
 import MultiSelectFilter from '@/components/MultiSelectFilter';
 import { PestanasParlamento, CabeceraParlamento, Avatar, Vacio } from '@/components/ParlamentoAutonomico';
 import { PARLAMENTOS_UI, base, seg, miembro, useComposicion, normalizar, pesoCargo } from '@/lib/ccaa/composicionUI';
+import { regionSenado } from '@/lib/ccaa/senadoRegion';
 
 /**
  * Órganos de gobierno de un parlamento autonómico: Mesa, Junta de
@@ -29,7 +30,7 @@ function Miembro({ m, p, grupo, ultimo }) {
       <Avatar nombre={m.d.nombre} url={m.d.foto_url} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 12.5, fontWeight: 600 }}>{m.d.nombre}</div>
-        <div style={{ fontSize: 11, color: '#999' }}>{grupo?.sigla || m.d.circunscripcion || '—'}</div>
+        <div style={{ fontSize: 11, color: '#999' }}>{grupo?.sigla || (PARLAMENTOS_UI[p]?.camara ? regionSenado(m.d.circunscripcion) : m.d.circunscripcion) || '—'}</div>
       </div>
       {preside ? (
         <span style={{ fontSize: 10.5, fontWeight: 600, background: '#e8f4f0', color: '#1d6f5c', padding: '2px 9px', borderRadius: 10, whiteSpace: 'nowrap' }}>
