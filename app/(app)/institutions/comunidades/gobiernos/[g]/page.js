@@ -414,7 +414,7 @@ export default function GobiernoAutonomicoPage({ params }) {
       {upsell && (
         <UpgradeModal
           title="Disponible con suscripción"
-          message="El correo de cada cargo, y «Buscar correo» para quien no lo tenga publicado. Con el Directorio."
+          message="El correo de cada cargo, y «Buscar correo» para quien no lo tenga publicado."
           href="/precios"
           onClose={() => setUpsell(false)}
         />

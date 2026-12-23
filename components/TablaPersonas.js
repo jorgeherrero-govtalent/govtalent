@@ -35,7 +35,7 @@ function iniciales(nombre) {
 
 function Velo({ children, onClick }) {
   return (
-    <button type="button" className="gt-velo" onClick={onClick} aria-label="Ver este dato con el Directorio">
+    <button type="button" className="gt-velo" onClick={onClick} aria-label="Ver este dato con suscripción">
       {children}
     </button>
   );
@@ -171,7 +171,7 @@ export default function TablaPersonas({ filas, titulos = {}, acceso, onUpsell: s
         )}
       </BarraSeleccion>
       {venta ? (
-        <UpgradeModal title="Disponible con suscripción" message="El correo de cada persona, y «Buscar correo» para quien no lo tenga publicado. Con el Directorio." href="/precios" onClose={() => setVenta(false)} />
+        <UpgradeModal title="Disponible con suscripción" message="El correo de cada persona, y «Buscar correo» para quien no lo tenga publicado." href="/precios" onClose={() => setVenta(false)} />
       ) : null}
       {guardar ? (
         <>

@@ -80,8 +80,8 @@ export default function CorreoCargo({ acceso, email, persona, encontrado, probab
       <button
         type="button"
         onClick={onUpsell}
-        aria-label="Ver el correo con el Directorio"
-        title="Disponible con el Directorio"
+        aria-label="Ver el correo con suscripción"
+        title="Disponible con suscripción"
         style={{
           display: 'inline-flex',
           alignItems: 'center',

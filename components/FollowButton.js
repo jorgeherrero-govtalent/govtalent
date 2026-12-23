@@ -316,7 +316,7 @@ export default function FollowButton({ kind, refId, label, variant = 'button', c
           <EnElBody>
             <UpgradeModal
               title="Seguir requiere suscripción"
-              message="Sigue leyes, expedientes y personas, y recibe un aviso cuando se mueva algo. Con alertas, proyectos y el directorio completo."
+              message="Sigue leyes, expedientes y personas, y recibe un aviso cuando se mueva algo."
               onClose={() => setUpsell(false)}
             />
           </EnElBody>
@@ -362,7 +362,7 @@ export default function FollowButton({ kind, refId, label, variant = 'button', c
       <EnElBody>
         <UpgradeModal
           title="Seguir requiere suscripción"
-          message="Sigue leyes, expedientes y personas, y recibe un aviso cuando se mueva algo. Con alertas, proyectos y el directorio completo."
+          message="Sigue leyes, expedientes y personas, y recibe un aviso cuando se mueva algo."
           onClose={() => setUpsell(false)}
         />
       </EnElBody>

@@ -197,9 +197,9 @@ export default function MenuUsuario({
                     margin: '4px 2px 8px',
                   }}
                 >
-                  <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 3 }}>Vigilancia normativa</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 3 }}>Pasa a un plan de pago</div>
                   <div style={{ fontSize: 11.5, color: '#555', lineHeight: 1.5, marginBottom: 9 }}>
-                    Seguimiento, alertas y proyectos.
+                    Correos del directorio, créditos y agentes de monitorización.
                   </div>
                   {/* En pestaña nueva, igual que los demás enlaces a
                       precios de la aplicación: se está mirando algo y

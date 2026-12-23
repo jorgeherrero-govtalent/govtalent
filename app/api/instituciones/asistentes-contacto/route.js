@@ -16,7 +16,7 @@ export async function GET(request) {
 
   const admin = createAdminClient();
   if (!(await puedeVerContactos(admin, authData.user.id))) {
-    return NextResponse.json({ error: 'Disponible con el Directorio' }, { status: 403 });
+    return NextResponse.json({ error: 'Disponible con suscripción' }, { status: 403 });
   }
 
   const mep = String(new URL(request.url).searchParams.get('mep') || '').slice(0, 20);

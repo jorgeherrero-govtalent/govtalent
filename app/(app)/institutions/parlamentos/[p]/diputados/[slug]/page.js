@@ -255,8 +255,8 @@ export default function DiputadoAutonomicoPage() {
                           setUpsell({
                             title: `El correo de cada ${m.min}`,
                             message: camara
-                              ? `El correo institucional de cada ${m.min}, en su ficha. Disponible con el Directorio.`
-                              : `El correo institucional que publica ${cfg.elNombre}, en la ficha de cada ${m.min}. Disponible con el Directorio.`,
+                              ? `El correo institucional de cada ${m.min}, en su ficha. Disponible con suscripción.`
+                              : `El correo institucional que publica ${cfg.elNombre}, en la ficha de cada ${m.min}. Disponible con suscripción.`,
                           })
                         }
                         className="btn-ai"

@@ -26,7 +26,7 @@ export async function GET(request) {
   let puede = await puedeVerContactos(admin, auth.user.id);
 
   if (mep) {
-    if (!puede) return NextResponse.json({ error: 'Disponible con el Directorio' }, { status: 403 });
+    if (!puede) return NextResponse.json({ error: 'Disponible con suscripción' }, { status: 403 });
     const { data, error } = await admin.from('eu_meps').select('email').eq('slug', mep).limit(1).maybeSingle();
     if (error) return fallo(error);
     return NextResponse.json({ email: data?.email || null }, SIN_CACHE);

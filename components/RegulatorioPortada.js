@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { APERTURA_COLEGIOS } from '@/lib/calendarioElectoral';
+import { LEGISLATURA } from '@/lib/legislatura';
 
 /**
  * Portadas de Regulatorio: España y Unión Europea (05-10-2026).
@@ -138,7 +139,9 @@ function Trazo({ nombre, color }) {
   );
 }
 
-function Institucion({ href, titulo, descripcion, trazo, cifra, etiqueta, afectan, color = MORADO }) {
+function Institucion({ href, titulo, descripcion, trazo, cifra, etiqueta, afectan, color = MORADO, sinDatos = null }) {
+  // Un 0 parece un fallo: si la fuente todavía no tiene nada, se dice.
+  const vacia = cifra === 0 && sinDatos;
   return (
     <Link
       href={href}
@@ -153,10 +156,16 @@ function Institucion({ href, titulo, descripcion, trazo, cifra, etiqueta, afecta
       <div>
         <Trazo nombre={trazo} color={color} />
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 24, fontWeight: 600, color, lineHeight: 1 }}>
+          {vacia && (
+            <span style={{ lineHeight: 1.5 }}>
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color }}>{sinDatos.titulo}</span>
+              <span style={{ fontSize: 12, color: '#8b8780' }}>{sinDatos.texto}</span>
+            </span>
+          )}
+          {!vacia && <span style={{ fontSize: 24, fontWeight: 600, color, lineHeight: 1 }}>
             {cifra === null || cifra === undefined ? '—' : cifra.toLocaleString('es-ES')}
-          </span>
-          <span style={{ fontSize: 12, color: '#8b8780' }}>{etiqueta}</span>
+          </span>}
+          {!vacia && <span style={{ fontSize: 12, color: '#8b8780' }}>{etiqueta}</span>}
           {/* El dato personal no desaparece: se queda como coletilla, y
               solo si hay algo que contar. Un "0 te afectan" no distingue
               entre no haber nada tuyo y no cubrir esa fuente. */}
@@ -384,6 +393,10 @@ export default function RegulatorioPortada({ ambito }) {
                 trazo="congreso"
                 cifra={cifras.esVivas}
                 etiqueta="leyes en tramitación"
+                sinDatos={{
+                  titulo: `Empieza la ${LEGISLATURA.romana} Legislatura`,
+                  texto: 'Las primeras leyes aparecerán aquí en cuanto se presenten.',
+                }}
                 afectan={afectan.ley || 0}
               />
             )}

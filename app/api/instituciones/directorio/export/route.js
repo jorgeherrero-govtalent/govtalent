@@ -23,7 +23,7 @@ async function getOrgForUser() {
 
   const admin = createAdminClient();
   if (!(await puedeVerContactos(admin, authData.user.id))) {
-    return { error: 'El directorio institucional se contrata aparte', status: 403 };
+    return { error: 'La exportación está disponible con suscripción', status: 403 };
   }
 
   const { data: membership } = await supabase

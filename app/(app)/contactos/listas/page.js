@@ -93,7 +93,7 @@ export default function ListasPage() {
       {upsell && (
         <UpgradeModal
           title="Disponible con suscripción"
-          message="Las listas son del Directorio: guarda listas de contactos que se mantienen al día y te avisan de los nombramientos, ceses y cambios de cargo."
+          message="Guarda listas de contactos que se mantienen al día y te avisan de los nombramientos, ceses y cambios de cargo."
           href="/precios"
           onClose={() => setUpsell(false)}
         />

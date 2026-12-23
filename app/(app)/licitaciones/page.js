@@ -968,7 +968,7 @@ export default function Licitaciones() {
         <EnElBody>
           <UpgradeModal
             title="Seguir requiere suscripción"
-            message="Sigue licitaciones, leyes y expedientes, y tenlo todo en Seguimiento. Con alertas, proyectos y el directorio completo."
+            message="Sigue licitaciones, leyes y expedientes, y tenlo todo en Seguimiento."
             onClose={() => setUpsell(false)}
           />
         </EnElBody>
