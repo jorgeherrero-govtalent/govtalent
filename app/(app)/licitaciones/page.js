@@ -22,6 +22,7 @@ import {
 } from '@/lib/contratacion/etiquetas';
 import { FILTROS_VACIOS, ahoraMadrid, consultaLicitaciones, limpiar } from '@/lib/contratacion/consulta';
 import NuevaBusqueda from '@/components/licitaciones/NuevaBusqueda';
+import { tienePro } from '@/lib/nivelPro';
 
 /**
  * Licitaciones (BETA, 10-11-2026).
@@ -470,13 +471,13 @@ export default function Licitaciones() {
         setListoUsuario(true);
         return;
       }
-      const [perfil, segs, descs] = await Promise.all([
-        supabase.from('users').select('plan').eq('id', uid).single(),
+      const [pro, segs, descs] = await Promise.all([
+        tienePro(supabase, uid),
         supabase.from('follows').select('ref_id').eq('user_id', uid).eq('kind', 'licitacion'),
         supabase.from('contratacion_descartes').select('expediente_id').eq('user_id', uid),
       ]);
       if (!vivo) return;
-      setEsPro(perfil.data?.plan === 'pro');
+      setEsPro(pro);
       setSeguidas(new Set((segs.data || []).map((r) => r.ref_id)));
       setDescartadas(new Set((descs.data || []).map((r) => r.expediente_id)));
       setListoUsuario(true);

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { puedeVerContactos } from '@/lib/accesoContactos';
+import { nivelAvisos } from '@/lib/nivelAvisos';
 
 // Correos de la UE que enseñan las fichas. Las columnas están cerradas al
 // navegador (sql/154) y solo salen de aquí.
@@ -34,8 +35,7 @@ export async function GET(request) {
 
   if (!Number.isSafeInteger(iniciativa) || iniciativa <= 0) return NextResponse.json({ error: 'Falta qué buscar' }, { status: 400 });
   if (!puede) {
-    const { data: perfil } = await admin.from('users').select('plan').eq('id', auth.user.id).maybeSingle();
-    puede = perfil?.plan === 'pro';
+    puede = (await nivelAvisos(admin, auth.user.id)) === 'pro';
   }
   if (!puede) return NextResponse.json({ error: 'Tu plan no incluye los contactos' }, { status: 403 });
 

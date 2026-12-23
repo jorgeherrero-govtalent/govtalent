@@ -12,6 +12,7 @@ import PanelBloqueado, {
   FILAS_EURODIPUTADOS,
 } from '@/components/PanelBloqueado';
 import Aportaciones from '@/components/Aportaciones';
+import { tienePro } from '@/lib/nivelPro';
 
 // Tope de eurodiputados por lista. Un expediente transversal puede tocar
 // muchas comisiones: la media es 162 y el máximo medido, 658.
@@ -210,11 +211,7 @@ export default function InitiativeDetailPage() {
       const uid = auth?.user?.id || null;
       setUserId(uid);
 
-      let pro = false;
-      if (uid) {
-        const { data: perfil } = await supabase.from('users').select('plan').eq('id', uid).single();
-        pro = perfil?.plan === 'pro';
-      }
+      const pro = await tienePro(supabase, uid);
       if (cancelled) return;
       setEsPro(pro);
 

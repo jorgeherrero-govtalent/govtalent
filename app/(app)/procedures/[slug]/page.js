@@ -12,6 +12,7 @@ import PanelBloqueado, {
   FILAS_COMISIONES_PE,
 } from '@/components/PanelBloqueado';
 import { GRUPO_COLORES, GRUPO_NOMBRES } from '../page';
+import { tienePro } from '@/lib/nivelPro';
 
 const colorGrupo = (g) => GRUPO_COLORES[g] || '#b0aea6';
 const nombreGrupo = (g) => GRUPO_NOMBRES[g] || g;
@@ -218,11 +219,7 @@ export default function ProcedureDetailPage() {
       const uid = auth?.user?.id || null;
       setUserId(uid);
 
-      let pro = false;
-      if (uid) {
-        const { data: perfil } = await supabase.from('users').select('plan').eq('id', uid).single();
-        pro = perfil?.plan === 'pro';
-      }
+      const pro = await tienePro(supabase, uid);
       if (cancelled) return;
       setEsPro(pro);
 

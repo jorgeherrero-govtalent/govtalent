@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { toast } from '@/lib/toast';
 import UpgradeModal from '@/components/UpgradeModal';
 import { upsellProyectos } from '@/lib/proyectos';
+import { tienePro } from '@/lib/nivelPro';
 
 /**
  * Mandar una ficha a un proyecto.
@@ -46,8 +47,7 @@ export default function SelectorProyecto({ kind, refId, label, onClose }) {
         setCargando(false);
         return;
       }
-      const { data: perfil } = await supabase.from('users').select('plan').eq('id', auth.user.id).single();
-      if (perfil?.plan !== 'pro') {
+      if (!(await tienePro(supabase, auth.user.id))) {
         setEsPro(false);
         setCargando(false);
         return;

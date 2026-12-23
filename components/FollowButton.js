@@ -7,6 +7,7 @@ import { toast } from '@/lib/toast';
 import SelectorProyecto from '@/components/SelectorProyecto';
 import UpgradeModal from '@/components/UpgradeModal';
 import { PROYECTOS_VISIBLES } from '@/lib/proyectos';
+import { tienePro } from '@/lib/nivelPro';
 
 /**
  * Botón de seguir, compartido por toda la plataforma.
@@ -181,8 +182,8 @@ export default function FollowButton({ kind, refId, label, variant = 'button', c
 
       // Seguir es de Pro. Se consulta aquí y no en cada ficha para que
       // la regla viva en un solo sitio.
-      const { data: perfil } = await supabase.from('users').select('plan').eq('id', uid).single();
-      if (!cancelled) setEsPro(perfil?.plan === 'pro');
+      const pro = await tienePro(supabase, uid);
+      if (!cancelled) setEsPro(pro);
       const { data } = await supabase
         .from('follows')
         .select('id')

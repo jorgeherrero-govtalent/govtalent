@@ -361,7 +361,7 @@ export default function BaseLibre({ qInicial = '' }) {
             {total || agotadas ? (
               <div className="gt-bl-cierre">
                 <span>
-                  {agotadas ? 'Con el Directorio, búsquedas sin límite.' : <><b>{miles(total)} personas</b>. Con el Directorio las ves a todas, con sus datos de contacto.</>}
+                  {agotadas ? 'Con suscripción, búsquedas sin límite.' : <><b>{miles(total)} personas</b>. Con suscripción las ves a todas, con sus datos de contacto.</>}
                 </span>
                 <a href="/precios" target="_blank" rel="noreferrer" className="btn-p" style={{ textDecoration: 'none' }}>Ver planes</a>
               </div>

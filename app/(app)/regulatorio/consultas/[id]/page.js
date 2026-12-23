@@ -10,6 +10,7 @@ import PanelBloqueado, { FILAS_CONTACTO_UNIDAD } from '@/components/PanelBloquea
 import UpgradeModal from '@/components/UpgradeModal';
 import { CCAA } from '@/lib/ccaa/vista';
 import ConCopia from '@/components/ConCopia';
+import { tienePro } from '@/lib/nivelPro';
 
 const CARD = { background: '#fff', border: '.5px solid #e0dfd8', borderRadius: 12, padding: 18 };
 const LABEL = {
@@ -150,11 +151,7 @@ export default function ConsultaDetallePage() {
       if (cancelled) return;
       const uid = auth?.user?.id || null;
 
-      let pro = false;
-      if (uid) {
-        const { data: perfil } = await supabase.from('users').select('plan').eq('id', uid).single();
-        pro = perfil?.plan === 'pro';
-      }
+      const pro = await tienePro(supabase, uid);
       if (cancelled) return;
       setEsPro(pro);
 

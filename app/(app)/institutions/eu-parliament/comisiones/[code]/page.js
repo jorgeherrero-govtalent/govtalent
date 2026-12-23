@@ -8,6 +8,7 @@ import BackLink from '@/components/BackLink';
 import FollowButton from '@/components/FollowButton';
 import PanelBloqueado, { FILAS_MESA_PE } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
+import { tienePro } from '@/lib/nivelPro';
 
 /**
  * Ficha de una comisión del Parlamento Europeo.
@@ -124,11 +125,7 @@ export default function EuCommitteeDetailPage() {
       // El plan decide qué se pide, así que se resuelve antes que el
       // resto de consultas.
       const { data: auth } = await supabase.auth.getUser();
-      let pro = false;
-      if (auth?.user?.id) {
-        const { data: perfil } = await supabase.from('users').select('plan').eq('id', auth.user.id).single();
-        pro = perfil?.plan === 'pro';
-      }
+      const pro = await tienePro(supabase, auth?.user?.id);
       if (cancelled) return;
       setEsPro(pro);
 

@@ -10,6 +10,7 @@ import PanelBloqueado, { FILAS_CONGRESO } from '@/components/PanelBloqueado';
 import FollowButton from '@/components/FollowButton';
 import { groupColor, grupoCorto, colorSigla, nombreSigla } from '@/lib/grupos';
 import { legislaturaDeClave, numeroOficial } from '@/lib/legislatura';
+import { tienePro } from '@/lib/nivelPro';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -125,11 +126,7 @@ export default function CongresoDetailPage() {
       // El plan decide qué se pide. Traerlo todo y esconderlo con un
       // desenfoque no protege nada: lo que baja al navegador se lee
       // desde el inspector.
-      let pro = false;
-      if (uid) {
-        const { data: perfil } = await supabase.from('users').select('plan').eq('id', uid).single();
-        pro = perfil?.plan === 'pro';
-      }
+      const pro = await tienePro(supabase, uid);
       if (cancelled) return;
       setEsPro(pro);
 
