@@ -252,11 +252,6 @@ export default function Home() {
             </button>
           ))}
         </div>
-        {prueba ? (
-          <Link href={BASE_DE_DATOS} style={{ fontSize: 13.5, fontWeight: 500, color: '#1a1a18', textUnderlineOffset: 3 }}>
-            Explorar la Base de datos
-          </Link>
-        ) : null}
       </div>
     </div>
     {historial && <HistorialBusquedas onElegir={buscar} onCerrar={() => setHistorial(false)} />}

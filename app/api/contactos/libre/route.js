@@ -25,7 +25,7 @@ async function entrar() {
   const { data } = await createClient().auth.getUser();
   if (!data?.user) return { error: NextResponse.json({ error: 'No autenticado' }, { status: 401 }) };
   const admin = createAdminClient();
-  if (await puedeVerContactos(admin, data.user.id)) return { error: NextResponse.json({ error: 'Ya tienes el Directorio' }, { status: 400 }) };
+  if (await puedeVerContactos(admin, data.user.id)) return { error: NextResponse.json({ error: 'Ya tienes la Base de datos completa' }, { status: 400 }) };
   return { admin, userId: data.user.id };
 }
 
@@ -95,7 +95,7 @@ export async function POST(request) {
     };
     const { data: cabe, error } = await s.admin.rpc('directorio_libre_contar', { p_user: s.userId, p_tope: LIBRE_CONSULTAS_DIA });
     if (error) throw new Error(error.message);
-    if (cabe !== true) return NextResponse.json({ error: 'Has llegado al límite de consultas de hoy. Con el Directorio no hay límite.', tope: true }, { status: 429 });
+    if (cabe !== true) return NextResponse.json({ error: 'Has llegado al límite de consultas de hoy. Con suscripción no hay límite.', tope: true }, { status: 429 });
     const r = filtrarLibre(gente, filtros);
     return NextResponse.json({ total: r.total, filas: r.filas.map(paraEnsenar) }, SIN_CACHE);
   } catch (e) {

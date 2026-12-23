@@ -12,6 +12,7 @@ import PanelBloqueado, { FILAS_COLEGAS } from '@/components/PanelBloqueado';
 import UpgradeModal from '@/components/UpgradeModal';
 import FollowButton from '@/components/FollowButton';
 import ConCopia from '@/components/ConCopia';
+import { tienePro } from '@/lib/nivelPro';
 
 // El Resumen lleva lo que más se consulta —contacto, portavocías y
 // ponencias— y las otras dos el detalle completo.
@@ -261,15 +262,7 @@ export default function DeputyProfilePage() {
     ]);
 
     // El plan, para decidir si los colegas se enseñan o se difuminan.
-    let pro = false;
-    if (authData?.user?.id) {
-      const { data: perfilPlan } = await supabase
-        .from('users')
-        .select('plan')
-        .eq('id', authData.user.id)
-        .single();
-      pro = perfilPlan?.plan === 'pro';
-    }
+    const pro = await tienePro(supabase, authData?.user?.id);
     setEsPro(pro);
 
     setGroup(g);

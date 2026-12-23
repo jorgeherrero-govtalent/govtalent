@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { planLabel } from '@/lib/plan';
+import usePlanPro from '@/lib/usePlanPro';
 
 /**
  * El menú de la esquina: quién eres, qué plan tienes, en qué contexto
@@ -42,7 +43,9 @@ export default function MenuUsuario({
   const boton = useRef(null);
 
   const inicial = (user?.first_name || user?.email || '?').charAt(0).toUpperCase();
-  const esPro = user?.plan === 'pro';
+  // null mientras se sabe: no se dice «Plan Free» a quien paga.
+  const nivel = usePlanPro();
+  const esPro = nivel ?? true;
 
   function abrir() {
     const r = boton.current?.getBoundingClientRect();
@@ -177,7 +180,7 @@ export default function MenuUsuario({
                   >
                     {[user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.email}
                   </div>
-                  <div style={{ fontSize: 11, color: '#888', marginTop: 1 }}>{esPro ? 'Con suscripción' : 'Plan Free'}</div>
+                  <div style={{ fontSize: 11, color: '#888', marginTop: 1 }}>{nivel === null ? '' : esPro ? 'Con suscripción' : 'Plan Free'}</div>
                 </div>
                 {!enOrganizacion && (
                   <i className="ti ti-check" style={{ fontSize: 14, color: VERDE, flexShrink: 0 }}></i>
