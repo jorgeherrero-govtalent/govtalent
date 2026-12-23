@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { LEGISLATURA } from '@/lib/legislatura';
 
 /**
  * Cinco caras en círculos solapados para la portada de Directorio, leídas en
@@ -9,7 +10,8 @@ import { createClient } from '@/lib/supabase/client';
  * se ve un círculo gris.
  *   gobierno:  los cinco primeros por orden de protocolo.
  *   ministros: los cinco siguientes, para no repetir las mismas caras.
- *   mesa:      la Mesa del Congreso, por orden de cargo.
+ *   mesa:      la Mesa del Congreso de la legislatura vigente, por orden de cargo.
+ *   eurodiputados: presidencia y vicepresidencias del Parlamento Europeo.
  */
 const TONOS = ['#d9d6cc', '#c9c5b9', '#e1ded5', '#bfbbae', '#d2cec3'];
 
@@ -19,10 +21,21 @@ function pedir(supabase, de) {
       .from('es_committee_people')
       .select('nombre, photo_url, orden_cargo')
       .eq('committee_slug', 'mesa-del-congreso')
+      .eq('legislature_code', LEGISLATURA.romana)
       .is('fecha_baja', null)
       .order('orden_cargo', { ascending: true })
       .limit(5)
       .then(({ data }) => (data || []).map((m) => ({ nombre: m.nombre, foto: m.photo_url })));
+  }
+  if (de === 'eurodiputados') {
+    return supabase
+      .from('eu_ep_governance')
+      .select('full_name, photo_url, rank_order')
+      .eq('body_type', 'institution')
+      .order('rank_order', { ascending: true })
+      .order('full_name', { ascending: true })
+      .limit(5)
+      .then(({ data }) => (data || []).map((m) => ({ nombre: m.full_name, foto: m.photo_url })));
   }
   return supabase
     .from('government_members')
