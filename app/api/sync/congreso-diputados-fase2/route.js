@@ -34,7 +34,7 @@
 // tienen y 31 no, con la ficha cargando bien. Sin marcar esas 31 como
 // ya miradas, el cron volvería a pedir sus fichas cada noche para no
 // sacar nada. `email_checked_at` guarda cuándo se miró por última vez
-// y se reintenta al mes: un diputado puede darse de alta el correo más
+// y se reintenta a los tres días: un diputado puede darse de alta el correo más
 // tarde, así que tampoco vale con descartarlos para siempre.
 //
 // LAS LECTURAS DE SUPABASE MIRAN SU `error`. Quedarse solo con `data`
@@ -80,7 +80,8 @@ const ESCRITURA_PARALELA = 10;
 const MAX_CADENA = 20;
 const MS_LANZAR_SIGUIENTE = 1500;
 const MINIMO_ESPERADO = 300; // el Congreso tiene 350; menos de 300 es señal de que algo cambió
-const REINTENTO_CORREO_DIAS = 30;
+// Tres días: al empezar la legislatura los correos se publican poco a poco.
+const REINTENTO_CORREO_DIAS = 3;
 
 function admin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {

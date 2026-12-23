@@ -17,13 +17,14 @@ import EstadoLegislatura from '@/components/EstadoLegislatura';
  * verdad, y pasarla a mano abre la puerta a que una página se declare
  * activa en la pestaña equivocada.
  *
- * EL ORDEN: Diputados primero (decisión de Jorge, 23-12-2026).
+ * EL ORDEN lo decidió Jorge el 23-12-2026: diputados, órganos de gobierno,
+ * comisiones y grupos.
  */
 
 const PESTANAS = [
   { href: '/institutions/deputies', label: 'Diputados' },
-  { href: '/institutions/comisiones', label: 'Comisiones' },
   { href: '/institutions/organos-gobierno', label: 'Órganos de gobierno' },
+  { href: '/institutions/comisiones', label: 'Comisiones' },
   { href: '/institutions/groups', label: 'Grupos parlamentarios' },
 ];
 
