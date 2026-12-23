@@ -331,7 +331,7 @@ export default function DeputyProfilePage() {
   // deputy_roles se diseñó para los cargos pero nunca se cargó: ahora
   // vienen de es_committee_members a través de deputy_committees.
   const mandateYear = deputy.mandate_start ? new Date(deputy.mandate_start).getFullYear() : null;
-  const groupName = group?.name || 'Grupo Mixto / sin asignar';
+  const groupName = group?.name || 'Grupo parlamentario pendiente de publicar';
 
   const officialFichaUrl = deputy.cod_parlamentario
     ? `https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=${deputy.cod_parlamentario}&idLegislatura=${legislature?.code || LEGISLATURA.romana}&mostrarAgenda=false`

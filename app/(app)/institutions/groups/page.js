@@ -105,7 +105,7 @@ export default function GroupsDirectoryPage() {
                   <div style={{ fontSize: 10.5, color: '#999', marginTop: 3 }}>
                     {g.n_portavocias > 0
                       ? `${g.n_portavocias} ${g.n_portavocias === 1 ? 'portavocía' : 'portavocías'}`
-                      : 'XV Legislatura'}
+                      : `${LEGISLATURA.romana} Legislatura`}
                   </div>
                 </div>
               </div>
