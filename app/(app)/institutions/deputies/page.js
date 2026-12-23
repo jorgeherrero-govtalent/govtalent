@@ -12,7 +12,7 @@ import usePlanPro from '@/lib/usePlanPro';
 import TablaPersonas from '@/components/TablaPersonas';
 import useDirectorio from '@/lib/useDirectorio';
 import PestanasCongreso from '@/components/PestanasCongreso';
-import { DISUELTA, useDiputacionPermanente, EstadoDiputado } from '@/components/EstadoLegislatura';
+import { useDiputacionPermanente, EstadoDiputado } from '@/components/EstadoLegislatura';
 import { LEGISLATURA } from '@/lib/legislatura';
 
 // Color por grupo. Con 9 grupos la sigla sola no basta para reconocerlos
@@ -192,9 +192,6 @@ function DeputiesDirectoryInner() {
   const [groupFilter, setGroupFilter] = useState(new Set());
   const [constituencyFilter, setConstituencyFilter] = useState(new Set());
   const [comisionFilter, setComisionFilter] = useState(new Set());
-  // Cortes disueltas: «Todos» o solo los que siguen en funciones
-  // (Diputación Permanente).
-  const [soloEnFunciones, setSoloEnFunciones] = useState(false);
   const enFunciones = useDiputacionPermanente();
 
   useEffect(() => {
@@ -313,9 +310,8 @@ function DeputiesDirectoryInner() {
     if (comisionFilter.size > 0) {
       list = list.filter((d) => (comisionesPorDiputado[d.id] || []).some((c) => comisionFilter.has(c.nombre)));
     }
-    if (soloEnFunciones && enFunciones) list = list.filter((d) => enFunciones.has(d.id));
     return list;
-  }, [deputies, search, groupFilter, constituencyFilter, comisionFilter, comisionesPorDiputado, groupById, codeById, soloEnFunciones, enFunciones]);
+  }, [deputies, search, groupFilter, constituencyFilter, comisionFilter, comisionesPorDiputado, groupById, codeById]);
 
   const activeCount = groupFilter.size + constituencyFilter.size + comisionFilter.size;
 
@@ -352,25 +348,6 @@ function DeputiesDirectoryInner() {
       </div>
 
       <PestanasCongreso />
-
-      {DISUELTA && (
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }} role="group" aria-label="Estado del mandato">
-          {[
-            [false, `Todos (${deputies ? deputies.length : '—'})`],
-            [true, `En funciones (Diputación Permanente) (${enFunciones ? enFunciones.size : '—'})`],
-          ].map(([v, texto]) => (
-            <button
-              key={String(v)}
-              type="button"
-              aria-pressed={soloEnFunciones === v}
-              onClick={() => setSoloEnFunciones(v)}
-              className={`gt-filtro${soloEnFunciones === v ? ' on' : ''}`}
-            >
-              {texto}
-            </button>
-          ))}
-        </div>
-      )}
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
         <CampoBusqueda estilo={{ flex: '1 1 180px' }} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nombre..." aria-label="Buscar diputado por nombre" />
@@ -433,7 +410,7 @@ function DeputiesDirectoryInner() {
           </div>
         </div>
       ) : (
-        <TablaPersonas filas={filas} titulos={{ persona: 'Diputado', cargo: 'Grupo', casa: 'Comisiones' }} acceso={conDirectorio} reinicio={[search, groupFilter, constituencyFilter, comisionFilter, soloEnFunciones]} />
+        <TablaPersonas filas={filas} titulos={{ persona: 'Diputado', cargo: 'Grupo', casa: 'Comisiones' }} acceso={conDirectorio} reinicio={[search, groupFilter, constituencyFilter, comisionFilter]} />
       )}
 
       {upsell && (

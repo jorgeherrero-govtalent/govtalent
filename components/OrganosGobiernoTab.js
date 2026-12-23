@@ -7,6 +7,16 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { nombreSigla } from '@/lib/grupos';
 import MultiSelectFilter from '@/components/MultiSelectFilter';
+import { LEGISLATURA } from '@/lib/legislatura';
+
+// Entre legislaturas un órgano puede estar vacío porque el nuevo aún no se
+// ha publicado: se dice eso, y no que falte cargarlo.
+function textoVacio(nombre) {
+  if (!LEGISLATURA.disuelta) return 'Sin composición cargada.';
+  return /^mesa/i.test(nombre || '')
+    ? 'La nueva Mesa se elige en la sesión constitutiva. Se cargará en cuanto el Congreso la publique.'
+    : 'Se cargará cuando se constituya y el Congreso publique su composición.';
+}
 
 /**
  * Órganos de gobierno del Congreso: Mesa, Junta de Portavoces y
@@ -327,7 +337,7 @@ export default function OrganosGobiernoTab() {
       )}
 
       <p style={{ fontSize: 11.5, color: '#888', margin: '0 0 12px' }}>
-        {filtrando ? `${total} cargos con estos filtros` : `${organos.length} órganos, ${total} cargos, XV Legislatura`}
+        {filtrando ? `${total} cargos con estos filtros` : `${organos.length} órganos, ${total} cargos, ${LEGISLATURA.romana} Legislatura`}
       </p>
 
       {filtrando && total === 0 && (
@@ -366,9 +376,9 @@ export default function OrganosGobiernoTab() {
                     letterSpacing: '.3px',
                   }}
                 >
-                  {o.name} ({filtrando ? lista.length : o.n_members})
+                  {o.name}{filtrando ? ` (${lista.length})` : LEGISLATURA.disuelta && !o.n_members ? '' : ` (${o.n_members})`}
                 </div>
-                {o.fecha_constitucion && !abierto && (
+                {o.fecha_constitucion && !abierto && !(LEGISLATURA.disuelta && !o.n_members) && (
                   <div style={{ fontSize: 11.5, color: '#888', marginTop: 4 }}>
                     Constituida el {o.fecha_constitucion.split('-').reverse().join('/')}
                   </div>
@@ -383,7 +393,7 @@ export default function OrganosGobiernoTab() {
             {abierto && (
               <div style={{ marginTop: 12 }}>
                 {lista.length === 0 ? (
-                  <div style={{ fontSize: 11.5, color: '#aaa', padding: '8px 0' }}>Sin composición cargada.</div>
+                  <div style={{ fontSize: 11.5, color: '#aaa', padding: '8px 0' }}>{textoVacio(o.name)}</div>
                 ) : (
                   lista.map((m, i) => (
                     <Miembro key={`${m.committee_id}-${m.nombre}-${i}`} m={m} ultimo={i === lista.length - 1} />
