@@ -12,6 +12,7 @@ import TablaPersonas from '@/components/TablaPersonas';
 import useDirectorio from '@/lib/useDirectorio';
 import { PestanasParlamento, CabeceraParlamento, Photo, GroupTag, Vacio } from '@/components/ParlamentoAutonomico';
 import { PARLAMENTOS_UI, base, seg, miembro, useComposicion, limpiarComision, etiquetaCargo, normalizar, esComision } from '@/lib/ccaa/composicionUI';
+import { regionSenado } from '@/lib/ccaa/senadoRegion';
 
 /**
  * Diputados de un parlamento autonómico. Copia del directorio de
@@ -43,14 +44,14 @@ function Committees({ list }) {
   );
 }
 
-/** «Electo» o «Designada por el Parlamento de Andalucía» (Senado). */
+/** «Electo por Bizkaia» o «Designada por el Parlamento de Andalucía» (Senado). */
 function Procedencia({ d }) {
   const x = d.datos || {};
   if (!x.procedencia) return <span style={{ fontSize: 11.5, color: '#ccc' }}>—</span>;
   const designado = x.procedencia === 'Designado';
   const texto = designado
     ? `${d.sexo === 'M' ? 'Designada' : 'Designado'}${x.designado_por ? ` por ${x.designado_por_texto || x.designado_por}` : ''}`
-    : d.sexo === 'M' ? 'Electa' : 'Electo';
+    : `${d.sexo === 'M' ? 'Electa' : 'Electo'}${d.circunscripcion ? ` por ${d.circunscripcion}` : ''}`;
   return <span style={{ fontSize: 11.5, color: '#555', lineHeight: 1.5 }}>{texto}</span>;
 }
 
@@ -63,6 +64,8 @@ export default function DiputadosAutonomicosPage() {
   const conDirectorio = useDirectorio();
   const [upsell, setUpsell] = useState(false);
   const { datos, error } = useComposicion(p);
+  // Senado: la comunidad de todos, sean electos por una provincia o designados.
+  const lugar = useMemo(() => (camara ? (d) => regionSenado(d.circunscripcion) : (d) => d.circunscripcion), [camara]);
 
   const [search, setSearch] = useState('');
   const [groupFilter, setGroupFilter] = useState(new Set());
@@ -90,9 +93,9 @@ export default function DiputadosAutonomicosPage() {
 
   // Circunscripción solo donde hay más de una (Cataluña: cuatro; Madrid: una).
   const constituencyOptions = useMemo(() => {
-    const u = [...new Set((datos?.diputados || []).map((d) => d.circunscripcion).filter(Boolean))];
+    const u = [...new Set((datos?.diputados || []).map(lugar).filter(Boolean))];
     return u.length > 1 ? u.sort((a, b) => a.localeCompare(b)).map((c) => ({ value: c, label: c })) : [];
-  }, [datos]);
+  }, [datos, lugar]);
 
   const groupOptions = useMemo(() => (datos?.grupos || []).map((g) => ({ value: g.id, label: g.sigla || g.nombre })), [datos]);
 
@@ -113,11 +116,11 @@ export default function DiputadosAutonomicosPage() {
       });
     }
     if (groupFilter.size > 0) list = list.filter((d) => groupFilter.has(d.grupo_id));
-    if (constituencyFilter.size > 0) list = list.filter((d) => constituencyFilter.has(d.circunscripcion));
+    if (constituencyFilter.size > 0) list = list.filter((d) => constituencyFilter.has(lugar(d)));
     if (comisionFilter.size > 0) list = list.filter((d) => (comisionesPorDiputado[d.id] || []).some((c) => comisionFilter.has(c.nombre)));
     if (procedenciaFilter.size > 0) list = list.filter((d) => procedenciaFilter.has(d.datos?.procedencia));
     return list;
-  }, [datos, search, groupFilter, constituencyFilter, comisionFilter, procedenciaFilter, comisionesPorDiputado]);
+  }, [datos, search, groupFilter, constituencyFilter, comisionFilter, procedenciaFilter, comisionesPorDiputado, lugar]);
 
   const activeCount = groupFilter.size + constituencyFilter.size + comisionFilter.size + procedenciaFilter.size;
 
@@ -136,11 +139,11 @@ export default function DiputadosAutonomicosPage() {
         nombre: d.nombre,
         foto: d.foto_url,
         href: `${base(p)}/${seg(p)}/${d.slug}`,
-        sub: d.circunscripcion || cfg?.ccaa,
+        sub: lugar(d) || cfg?.ccaa,
         cargo: <GroupTag grupo={datos.grupoPorId[d.grupo_id]} />,
         casa: camara ? <Procedencia d={d} /> : <Committees list={comisionesPorDiputado[d.id]} />,
       })),
-    [filtered, datos, comisionesPorDiputado, camara, cfg, p]
+    [filtered, datos, comisionesPorDiputado, camara, cfg, p, lugar]
   );
 
   if (!cfg) return <div className="sec"><Vacio texto="No tenemos este parlamento." /></div>;
