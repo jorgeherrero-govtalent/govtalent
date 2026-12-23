@@ -178,7 +178,7 @@ export default function InstitucionesPortada({ ambito = 'espana' }) {
           href="/institutions/senado"
           icono="ti-building-monument"
           titulo="Senado"
-          texto="Senadores electos y designados por las comunidades, y grupos parlamentarios."
+          texto="Senadores electos y designados por las comunidades, órganos de gobierno y grupos parlamentarios."
           cifra={CIFRAS.senado.n}
           etiqueta={CIFRAS.senado.etiqueta}
         />
