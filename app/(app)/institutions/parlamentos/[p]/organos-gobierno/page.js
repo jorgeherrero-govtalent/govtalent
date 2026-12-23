@@ -29,7 +29,7 @@ function Miembro({ m, p, grupo, ultimo }) {
       <Avatar nombre={m.d.nombre} url={m.d.foto_url} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 12.5, fontWeight: 600 }}>{m.d.nombre}</div>
-        <div style={{ fontSize: 11, color: '#999' }}>{grupo?.sigla || '—'}</div>
+        <div style={{ fontSize: 11, color: '#999' }}>{grupo?.sigla || m.d.circunscripcion || '—'}</div>
       </div>
       {preside ? (
         <span style={{ fontSize: 10.5, fontWeight: 600, background: '#e8f4f0', color: '#1d6f5c', padding: '2px 9px', borderRadius: 10, whiteSpace: 'nowrap' }}>
@@ -147,7 +147,7 @@ export default function OrganosGobiernoAutonomicosPage() {
         <>
           <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
             <CampoBusqueda estilo={{ flex: '1 1 180px' }} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nombre..." aria-label="Buscar miembro de un órgano de gobierno" />
-            <MultiSelectFilter label="Grupo" values={grupoOptions} selected={grupoFilter} onApply={setGrupoFilter} />
+            {grupoOptions.length > 0 && <MultiSelectFilter label="Grupo" values={grupoOptions} selected={grupoFilter} onApply={setGrupoFilter} />}
             <MultiSelectFilter label="Cargo" values={cargoOptions} selected={cargoFilter} onApply={setCargoFilter} />
           </div>
 
@@ -170,7 +170,7 @@ export default function OrganosGobiernoAutonomicosPage() {
           )}
 
           <p style={{ fontSize: 11.5, color: '#888', margin: '0 0 12px' }}>
-            {filtrando ? `${total} cargos con estos filtros` : `${organos.length} órganos, ${total} cargos, ${cfg.legislatura} Legislatura`}
+            {filtrando ? `${total} cargos con estos filtros` : `${organos.length} ${organos.length === 1 ? 'órgano' : 'órganos'}, ${total} cargos, ${cfg.legislatura} Legislatura`}
           </p>
 
           {filtrando && total === 0 && (

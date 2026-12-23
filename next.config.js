@@ -31,6 +31,7 @@ const nextConfig = {
     return [
       { source: '/institutions/senado/senadores', destination: '/institutions/parlamentos/senado/diputados' },
       { source: '/institutions/senado/senadores/:slug', destination: '/institutions/parlamentos/senado/diputados/:slug' },
+      { source: '/institutions/senado/organos-gobierno', destination: '/institutions/parlamentos/senado/organos-gobierno' },
       { source: '/institutions/senado/grupos', destination: '/institutions/parlamentos/senado/grupos' },
       { source: '/institutions/senado/grupos/:slug', destination: '/institutions/parlamentos/senado/grupos/:slug' },
     ];
