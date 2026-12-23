@@ -167,10 +167,10 @@ export default function InstitucionesPortada({ ambito = 'espana' }) {
         ) : (
           <>
         <Pequena
-          href="/institutions/comisiones"
+          href="/institutions/deputies"
           icono="ti-building-community"
           titulo="Congreso de los Diputados"
-          texto="Comisiones, diputados, órganos de gobierno, grupos parlamentarios y sus asesores."
+          texto="Diputados, órganos de gobierno, comisiones, grupos parlamentarios y sus asesores."
           cifra={CIFRAS.congreso.n}
           etiqueta={CIFRAS.congreso.etiqueta}
         />
