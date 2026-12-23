@@ -25,7 +25,7 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   if (!(await puedeVerContactos(admin, userId))) {
-    return NextResponse.json({ error: 'Es del Directorio, que se contrata aparte' }, { status: 403 });
+    return NextResponse.json({ error: 'Disponible con suscripción' }, { status: 403 });
   }
 
   const body = await request.json().catch(() => ({}));

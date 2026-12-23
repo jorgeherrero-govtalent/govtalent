@@ -460,7 +460,7 @@ export default function DeputyProfilePage() {
                           setUpsell({
                             title: 'El correo de cada diputado',
                             message:
-                              'El correo institucional que publica el Congreso, en la ficha de los 350 diputados. Disponible con el Directorio.',
+                              'El correo institucional que publica el Congreso, en la ficha de los 350 diputados. Disponible con suscripción.',
                           })
                         }
                         className="btn-ai"

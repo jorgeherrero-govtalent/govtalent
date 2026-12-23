@@ -403,7 +403,7 @@ export default function ComisarioDetailPage() {
       {upsell && (
         <UpgradeModal
           title="El gabinete del comisario"
-          message="Quién lleva su agenda y prepara sus decisiones, con nombre, cargo y correo. Disponible con el Directorio."
+          message="Quién lleva su agenda y prepara sus decisiones, con nombre, cargo y correo. Disponible con suscripción."
           onClose={() => setUpsell(false)}
         />
       )}

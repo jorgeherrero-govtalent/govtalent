@@ -390,7 +390,7 @@ export default function BaseLibre({ qInicial = '' }) {
 
       {venta ? (
         <UpgradeModal
-          title="El Directorio se contrata aparte"
+          title="Disponible con suscripción"
           message={`${opciones ? miles(opciones.bloques.todas) : 'Miles de'} personas de las instituciones de España y la UE, los medios y las organizaciones, con sus datos de contacto. Filtra, guarda listas que te avisan de los cambios y exporta a Excel.`}
           href="/precios"
           onClose={() => setVenta(false)}

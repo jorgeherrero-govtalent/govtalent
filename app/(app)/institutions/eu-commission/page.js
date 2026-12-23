@@ -313,7 +313,7 @@ function PersonasTab({ people, bodies, bodyFilter, setBodyFilter }) {
     setUpsell({
       title: 'Cargo, unidad y correo',
       message:
-        'Quién hace qué dentro de cada dirección general y cómo escribirle, sin buscar a nadie uno a uno. Disponible con el Directorio.',
+        'Quién hace qué dentro de cada dirección general y cómo escribirle, sin buscar a nadie uno a uno. Disponible con suscripción.',
     });
   }
   const [search, setSearch] = useState('');

@@ -652,7 +652,7 @@ function BuscarTab({ members, officials }) {
           setUpsell({
             title: 'El correo de cada cargo',
             message:
-              'El correo y el teléfono de cada cargo y de su unidad, y «Buscar correo» para quien no lo tenga publicado. Disponible con el Directorio.',
+              'El correo y el teléfono de cada cargo y de su unidad, y «Buscar correo» para quien no lo tenga publicado. Disponible con suscripción.',
           })
         }
         reinicio={[search, ministryFilter, typeFilter]}

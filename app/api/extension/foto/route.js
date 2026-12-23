@@ -38,7 +38,7 @@ export async function POST(request) {
   const userId = authData.user.id;
 
   const admin = createAdminClient();
-  if (!(await puedeVerContactos(admin, userId))) return NextResponse.json({ error: 'Es del Directorio' }, { status: 403 });
+  if (!(await puedeVerContactos(admin, userId))) return NextResponse.json({ error: 'Disponible con suscripción' }, { status: 403 });
 
   const form = await request.formData().catch(() => null);
   const personaId = String(form?.get('persona_id') || '').slice(0, 120);
