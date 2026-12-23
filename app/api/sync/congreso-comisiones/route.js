@@ -349,6 +349,49 @@ async function escribir(supabase, tabla, filas, conflicto, devolver) {
   return { escritas, errores, filas: salida };
 }
 
+/** Una fila por comisión, nombre y cargo: la vigente o, si no, la más reciente. */
+function sinRepetir(filas) {
+  const mejor = new Map();
+  for (const f of filas) {
+    const clave = `${f.committee_id}|${f.nombre}|${f.cargo}`;
+    const previa = mejor.get(clave);
+    const gana =
+      !previa ||
+      (!f.fecha_baja && !!previa.fecha_baja) ||
+      (!f.fecha_baja === !previa.fecha_baja && (f.fecha_alta || '') > (previa.fecha_alta || ''));
+    if (gana) mejor.set(clave, f);
+  }
+  return [...mejor.values()];
+}
+
+/** Borra de esas comisiones las filas que no se acaban de guardar. */
+async function retirarAusentes(supabase, comisiones, guardados) {
+  const TAM = 1000;
+  const sobran = [];
+  const errores = [];
+  // Si falla una lectura no se borra nada.
+  for (let i = 0; i < comisiones.length; i += 50) {
+    for (let desde = 0; ; desde += TAM) {
+      const { data, error } = await supabase
+        .from('es_committee_members')
+        .select('id')
+        .in('committee_id', comisiones.slice(i, i + 50))
+        .order('id')
+        .range(desde, desde + TAM - 1);
+      if (error) return { retirados: 0, errores: [error.message] };
+      sobran.push(...data.map((x) => x.id).filter((id) => !guardados.has(id)));
+      if (data.length < TAM) break;
+    }
+  }
+  let retirados = 0;
+  for (let i = 0; i < sobran.length; i += 100) {
+    const { data, error } = await supabase.from('es_committee_members').delete().in('id', sobran.slice(i, i + 100)).select('id');
+    if (error) errores.push(error.message);
+    else retirados += data.length;
+  }
+  return { retirados, errores };
+}
+
 export const GET = conRegistro('/api/sync/congreso-comisiones', handler);
 
 async function handler(request) {
@@ -400,6 +443,13 @@ async function handler(request) {
   }
 
   const dry = sp.get('dry') === '1';
+  // Entre dos legislaturas no se toca lo guardado: el 23-12-2026, día de la
+  // constitución, el Congreso empezó a devolver el histórico de la XV y la
+  // carga vació la Mesa y la Diputación Permanente. Vuelve sola al pasar a
+  // la XVI. A mano, ?forzar=1.
+  if (LEGISLATURA.disuelta && !dry && sp.get('forzar') !== '1') {
+    return NextResponse.json({ ok: true, pausado: AVISO_DISOLUCION });
+  }
   const desde = parseInt(sp.get('desde') || String(DESDE), 10);
   const hasta = parseInt(sp.get('hasta') || String(HASTA), 10);
   const supabase = admin();
@@ -550,7 +600,7 @@ async function handler(request) {
     );
     const porNombre = new Map((diputados || []).map((d) => [normalizar(d.full_name), d.id]));
 
-    const miembros = [];
+    let miembros = [];
     let enlazados = 0;
     let porCod = 0;
     for (const [suborgano, lista] of miembrosPorSuborgano) {
@@ -566,14 +616,28 @@ async function handler(request) {
     }
     informe.enlazados_por_codigo = porCod;
 
-    // Se reemplazan enteros: si alguien causa baja, un upsert lo dejaría.
-    const ids = [...idPorSuborgano.values()];
-    for (let i = 0; i < ids.length; i += 50) {
-      await supabase.from('es_committee_members').delete().in('committee_id', ids.slice(i, i + 50));
-    }
-    const wMem = await escribir(supabase, 'es_committee_members', miembros, 'committee_id,nombre,cargo');
+    // Quien deja un cargo y vuelve sale dos veces, y un upsert no admite la
+    // misma clave repetida: fallaría el bloque entero.
+    const leidos = miembros.length;
+    miembros = sinRepetir(miembros);
+    informe.repetidos = leidos - miembros.length;
 
-    informe.escritura = { comisiones: wCom.escritas, miembros: wMem.escritas, errores: [...wCom.errores, ...wMem.errores] };
+    // Primero se guarda y después se borra lo que ya no está. Al revés, un
+    // fallo al guardar dejaba el órgano vacío.
+    const wMem = await escribir(supabase, 'es_committee_members', miembros, 'committee_id,nombre,cargo', 'id');
+    const errores = [...wCom.errores, ...wMem.errores];
+    let retirados = 0;
+    if (errores.length === 0 && wMem.escritas === miembros.length) {
+      const r = await retirarAusentes(supabase, [...new Set(miembros.map((m) => m.committee_id))], new Set(wMem.filas.map((f) => f.id)));
+      retirados = r.retirados;
+      errores.push(...r.errores);
+    } else if (errores.length === 0) {
+      errores.push(`Guardados ${wMem.escritas} de ${miembros.length} miembros: no se retira a nadie`);
+    }
+
+    informe.escritura = { comisiones: wCom.escritas, miembros: wMem.escritas, retirados, errores };
+    // Con esto el registro lo marca como error, y no como «vacío».
+    if (errores.length) informe.error = `Escritura incompleta: ${errores[0]}`;
     informe.miembros_enlazados = enlazados;
     informe.ms_total = Date.now() - t0;
     return NextResponse.json(informe);
