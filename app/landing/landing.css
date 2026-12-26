@@ -121,8 +121,47 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-ext-li{padding:6px !important}
 .gtl .l-ext-li *{font-size:8.5px !important;line-height:1.35 !important}
 .gtl .l-ext-li .l-li-n{font-size:11px !important}
-.gtl .l-ext-li img{width:46px !important;height:46px !important;margin-top:-23px !important}
+.gtl .l-ext-li img{width:34px !important;height:34px !important;margin-top:-17px !important}
 .gtl .l-ext-pn{flex-basis:50% !important}}
+@media (max-width:800px){.gtl .l-cta-box{grid-template-columns:minmax(0,1fr) !important}
+.gtl .l-cta-txt{padding:40px 24px 8px !important}
+.gtl .l-cta-pic{min-height:230px !important}}
+@keyframes mk1{0%,2%{opacity:0;transform:translateY(6px)}5%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+.gtl .l-m1{animation:mk1 18s ease infinite}
+@keyframes mk2{0%,10%{opacity:0;transform:translateY(6px)}13%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+.gtl .l-m2{animation:mk2 18s ease infinite}
+@keyframes mk3{0%,10%{opacity:0;transform:translateY(6px)}13%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+.gtl .l-m3{animation:mk3 18s ease infinite}
+@keyframes mk4{0%,26%{opacity:0;transform:translateY(6px)}29%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+.gtl .l-m4{animation:mk4 18s ease infinite}
+@keyframes mk5{0%,42%{opacity:0;transform:translateY(6px)}45%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+.gtl .l-m5{animation:mk5 18s ease infinite}
+@keyframes mk6{0%,50%{opacity:0;transform:translateY(6px)}53%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+.gtl .l-m6{animation:mk6 18s ease infinite}
+@keyframes mk7{0%,60%{opacity:0;transform:translateY(6px)}63%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+.gtl .l-m7{animation:mk7 18s ease infinite}
+@keyframes mks2{0%,10%{opacity:0}11%,17%{opacity:1}18%,100%{opacity:0}}
+@keyframes mkc2{0%,17%{opacity:0}18%,93%{opacity:1}98%,100%{opacity:0}}
+.gtl .l-ms2{animation:mks2 18s infinite,mspin .8s linear infinite}
+.gtl .l-mc2{animation:mkc2 18s infinite}
+@keyframes mks3{0%,18%{opacity:0}19%,25%{opacity:1}26%,100%{opacity:0}}
+@keyframes mkc3{0%,25%{opacity:0}26%,93%{opacity:1}98%,100%{opacity:0}}
+.gtl .l-ms3{animation:mks3 18s infinite,mspin .8s linear infinite}
+.gtl .l-mc3{animation:mkc3 18s infinite}
+@keyframes mks4{0%,26%{opacity:0}27%,35%{opacity:1}36%,100%{opacity:0}}
+@keyframes mkc4{0%,35%{opacity:0}36%,93%{opacity:1}98%,100%{opacity:0}}
+.gtl .l-ms4{animation:mks4 18s infinite,mspin .8s linear infinite}
+.gtl .l-mc4{animation:mkc4 18s infinite}
+.gtl .l-m3{animation-name:mk3b}
+.gtl .l-m4{animation-name:mk4b}
+@keyframes mk3b{0%,18%{opacity:0;transform:translateY(6px)}21%,93%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes mk4b{0%,26%{opacity:0;transform:translateY(6px)}29%,93%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.gtl .l-mcp-sp{transform-origin:50% 50%}
+@media (prefers-reduced-motion:reduce){.gtl .l-m1,.gtl .l-m2,.gtl .l-m3,.gtl .l-m4,.gtl .l-m5,.gtl .l-m6,.gtl .l-m7,.gtl .l-mc2,.gtl .l-mc3,.gtl .l-mc4{animation:none}
+.gtl .l-mcp-sp{display:none}}
+@media (max-width:900px){.gtl .l-db-grid{grid-template-columns:minmax(0,1fr) !important}
+.gtl .l-br-tabs > div{width:auto !important}}
 @media (max-width:380px){.gtl .l-hdr-btn{padding:0 9px !important;font-size:12.5px !important}
 .gtl header img{height:19px !important}
 .gtl header .l-wrap{gap:8px !important;padding:0 14px !important}}
