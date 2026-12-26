@@ -235,6 +235,7 @@ html:has(.gtl){scroll-behavior:smooth}
 @keyframes ph-now{0%,100%{box-shadow:0 0 0 3px rgba(109,90,239,.2)}50%{box-shadow:0 0 0 6px rgba(109,90,239,0)}}
 .gtl .l-ph-now{animation:ph-now 1.6s ease infinite}
 @media (prefers-reduced-motion:reduce){.gtl .l-nm-ph,.gtl .l-ph-now{animation:none}}
+@media (max-width:960px){.gtl .l-hero-grid{grid-template-columns:minmax(0,1fr) !important;gap:36px !important}}
 @media (max-width:380px){.gtl .l-hdr-btn{padding:0 9px !important;font-size:12.5px !important}
 .gtl header img{height:19px !important}
 .gtl header .l-wrap{gap:8px !important;padding:0 14px !important}}
