@@ -6,7 +6,6 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl{font-size:16px;line-height:normal}
 .gtl *,.gtl *::before,.gtl *::after{margin:revert;padding:revert;box-sizing:revert}
 .gtl .btn{white-space:nowrap}
-@media (max-width:520px){.gtl header .l-btn{padding:0 10px;font-size:12.5px;min-height:36px}.gtl header img{height:22px !important}.gtl header .l-wrap{padding:0 16px;gap:10px !important}}
 
 .gtl{scroll-behavior:smooth}
 .gtl{margin:0;background:#fff;color:#16141f;font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -99,6 +98,9 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl h2{font-size:30px !important;line-height:1.15 !important;letter-spacing:-.5px !important}
 .gtl h3{font-size:24px !important;line-height:1.2 !important}
 .gtl .l-hide-xs{display:none !important}
+.gtl .l-hdr-btn{padding:0 12px !important;height:36px !important;min-height:0 !important;line-height:1 !important;font-size:13px !important;box-sizing:border-box !important}
+.gtl header .l-wrap{gap:10px !important}
+.gtl header img{height:22px !important}
 .gtl .l-lg-panel{padding:16px !important;border-radius:16px !important}
 .gtl .l-lg-grid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:8px !important}
 .gtl .l-lg-grid>div{display:contents !important}
@@ -110,3 +112,6 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-feat{gap:28px !important}
 .gtl .l-dots{padding:14px !important}
 .gtl .l-pad-m{padding:28px 20px !important}}
+@media (max-width:380px){.gtl .l-hdr-btn{padding:0 9px !important;font-size:12.5px !important}
+.gtl header img{height:19px !important}
+.gtl header .l-wrap{gap:8px !important;padding:0 14px !important}}
