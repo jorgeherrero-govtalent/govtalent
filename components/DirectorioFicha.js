@@ -313,7 +313,7 @@ export default function DirectorioFicha({ slug, id, volverA, volverEtiqueta }) {
               paddingTop: 14,
               borderTop: LINEA,
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
               gap: '12px 30px',
             }}
           >

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '@/lib/toast';
+import useCabeCorreo from '@/lib/useCabeCorreo';
 
 /**
  * Un correo con su botón de copiar al lado (Jorge, 18-12-2026: «en toda la
@@ -11,6 +12,8 @@ import { toast } from '@/lib/toast';
 export default function ConCopia({ email, children }) {
   const [copiado, setCopiado] = useState(false);
   const reloj = useRef(null);
+  const caja = useRef(null);
+  useCabeCorreo(caja, email);
   useEffect(() => () => clearTimeout(reloj.current), []);
 
   const copiar = async (e) => {
@@ -28,7 +31,7 @@ export default function ConCopia({ email, children }) {
   };
 
   return (
-    <span className="gt-copia">
+    <span className="gt-copia" ref={caja}>
       {children}
       <button type="button" onClick={copiar} aria-label={copiado ? 'Correo copiado' : `Copiar ${email}`} title={copiado ? 'Copiado' : 'Copiar'}>
         <i className={`ti ${copiado ? 'ti-check' : 'ti-copy'}`} aria-hidden="true" />
