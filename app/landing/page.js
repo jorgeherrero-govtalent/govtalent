@@ -7,9 +7,9 @@ import LandingClient from './LandingClient';
  * directamente en /landing vuelve a /, para que solo exista una dirección.
  */
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://govtalent.app';
-const TITULO = 'GovTalent | Vigilancia normativa con IA y directorio del sector público';
+const TITULO = 'GovTalent | Directorio y base de datos del sector público con IA';
 const DESCRIPCION =
-  'Desde la primera señal normativa hasta el contacto de quien la tramita: diseñada para que tu organización sea más eficiente con IA.';
+  'La mayor base de datos de la Administración pública en España y la UE, siempre actualizada. Encuentra a cualquier cargo con IA y dedica tu tiempo a lo que importa.';
 
 export const metadata = {
   title: { absolute: TITULO },
