@@ -121,11 +121,11 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-ext-li{padding:6px !important}
 .gtl .l-ext-li *{font-size:8.5px !important;line-height:1.35 !important}
 .gtl .l-ext-li .l-li-n{font-size:11px !important}
-.gtl .l-ext-li img{width:46px !important;height:46px !important;margin-top:-23px !important}
+.gtl .l-ext-li img{width:34px !important;height:34px !important;margin-top:-17px !important}
 .gtl .l-ext-pn{flex-basis:50% !important}}
-@media (max-width:700px){.gtl .l-cta-img{width:100% !important;opacity:.38}
-.gtl .l-cta-txt{padding:40px 24px !important}
-.gtl .l-cta-box{min-height:0 !important}}
+@media (max-width:800px){.gtl .l-cta-box{grid-template-columns:minmax(0,1fr) !important}
+.gtl .l-cta-txt{padding:40px 24px 8px !important}
+.gtl .l-cta-pic{min-height:230px !important}}
 @keyframes mk1{0%,2%{opacity:0;transform:translateY(6px)}5%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
 .gtl .l-m1{animation:mk1 18s ease infinite}
 @keyframes mk2{0%,10%{opacity:0;transform:translateY(6px)}13%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
