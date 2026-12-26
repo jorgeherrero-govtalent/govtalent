@@ -123,6 +123,9 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-ext-li .l-li-n{font-size:11px !important}
 .gtl .l-ext-li img{width:46px !important;height:46px !important;margin-top:-23px !important}
 .gtl .l-ext-pn{flex-basis:50% !important}}
+@media (max-width:700px){.gtl .l-cta-img{width:100% !important;opacity:.38}
+.gtl .l-cta-txt{padding:40px 24px !important}
+.gtl .l-cta-box{min-height:0 !important}}
 @media (max-width:380px){.gtl .l-hdr-btn{padding:0 9px !important;font-size:12.5px !important}
 .gtl header img{height:19px !important}
 .gtl header .l-wrap{gap:8px !important;padding:0 14px !important}}
