@@ -163,6 +163,18 @@ html:has(.gtl){scroll-behavior:smooth}
 @media (max-width:900px){.gtl .l-db-grid{grid-template-columns:minmax(0,1fr) !important}
 .gtl .l-br-tabs > div{width:auto !important}}
 @media (max-width:900px){.gtl .l-g4-3{grid-template-columns:minmax(0,1fr) !important}}
+@keyframes mail-in{0%,6%{opacity:0;transform:translateY(-8px)}12%,100%{opacity:1;transform:none}}
+.gtl .l-mail-in{animation:mail-in 9s ease infinite}
+@keyframes mail-dot{0%,100%{box-shadow:0 0 0 0 rgba(109,90,239,.5)}50%{box-shadow:0 0 0 5px rgba(109,90,239,0)}}
+.gtl .l-mail-dot{animation:mail-dot 1.6s ease infinite}
+@keyframes dl-bar{0%,14%{transform:scaleX(0)}30%,100%{transform:scaleX(1)}}
+.gtl .l-dl-bar{transform-origin:0 50%;animation:dl-bar 9s cubic-bezier(.2,.7,.2,1) infinite}
+@media (prefers-reduced-motion:reduce){.gtl .l-mail-in,.gtl .l-mail-dot,.gtl .l-dl-bar{animation:none}}
+@media (max-width:900px){.gtl .l-mt-txt{min-height:0 !important}}
+@keyframes al-mail{0%,8%{opacity:0;transform:translateY(16px) scale(.98)}16%,90%{opacity:1;transform:none}97%,100%{opacity:0;transform:translateY(8px)}}
+.gtl .l-al-mail{animation:al-mail 9s cubic-bezier(.2,.7,.2,1) infinite}
+@media (prefers-reduced-motion:reduce){.gtl .l-al-mail{animation:none}}
+@media (max-width:600px){.gtl .l-al-stage{min-height:340px !important}}
 @media (max-width:380px){.gtl .l-hdr-btn{padding:0 9px !important;font-size:12.5px !important}
 .gtl header img{height:19px !important}
 .gtl header .l-wrap{gap:8px !important;padding:0 14px !important}}
