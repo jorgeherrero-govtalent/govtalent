@@ -121,7 +121,8 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-ext-li{padding:6px !important}
 .gtl .l-ext-li *{font-size:8.5px !important;line-height:1.35 !important}
 .gtl .l-ext-li .l-li-n{font-size:11px !important}
-.gtl .l-ext-li img{width:34px !important;height:34px !important;margin-top:-17px !important}
+.gtl .l-ext-li .l-li-av{width:34px !important;height:34px !important;margin-top:-17px !important}
+.gtl .l-ext-li .l-li-exp{width:20px !important;height:20px !important}
 .gtl .l-ext-pn{flex-basis:50% !important}}
 @media (max-width:800px){.gtl .l-cta-box{grid-template-columns:minmax(0,1fr) !important}
 .gtl .l-cta-txt{padding:40px 24px 8px !important}
