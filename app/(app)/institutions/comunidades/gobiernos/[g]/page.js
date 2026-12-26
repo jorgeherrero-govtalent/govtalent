@@ -88,7 +88,7 @@ function Bloque({ titulo, children, vacio }) {
         <span style={{ fontSize: 11, fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '.3px' }}>{titulo}</span>
         <div style={{ flex: 1, height: '.5px', background: '#e0dfd8' }}></div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 10 }}>{children}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: 10 }}>{children}</div>
     </div>
   );
 }
