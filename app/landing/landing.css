@@ -23,7 +23,7 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-ew{white-space:normal !important;max-width:100%}
 .gtl .l-ew::before,.gtl .l-ew::after{flex-shrink:0}
 .gtl .l-eyebrow::before{content:"";flex:0 0 16px;height:6px;border-radius:3px;background:currentColor}
-.gtl .l-eyebrow::after{content:"";flex:0 0 auto;display:block;box-sizing:border-box;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:-3px}
+.gtl .l-eyebrow::after{content:"";flex:0 0 auto;display:block;box-sizing:border-box;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:-3px;margin-right:3px}
 .gtl .l-dots-dk{background-color:rgba(255,255,255,.05);background-image:radial-gradient(rgba(255,255,255,.14) 1.1px,transparent 1.5px);background-size:18px 18px}
 .gtl .l-dots{background-color:#fafaf8;background-image:radial-gradient(#d9d6ce 1.1px,transparent 1.5px);background-size:18px 18px}
 .gtl .l-mono{font-family:'GeistMono',ui-monospace,monospace}
