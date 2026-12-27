@@ -25,14 +25,14 @@ export const metadata = {
     siteName: 'GovTalent',
     locale: 'es_ES',
     type: 'website',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'GovTalent' }],
+    images: [{ url: '/landing/og-govtalent.jpg', width: 1200, height: 630, alt: 'GovTalent' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'GovTalent',
     description:
       'La plataforma todo en uno para profesionales de los asuntos públicos.',
-    images: ['/og.png'],
+    images: ['/landing/og-govtalent.jpg'],
   },
 };
 
