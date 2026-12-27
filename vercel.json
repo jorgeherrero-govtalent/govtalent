@@ -30,7 +30,7 @@
     },
     {
       "path": "/api/sync/parlamento-procedimientos",
-      "schedule": "0 9 * * *"
+      "schedule": "0 5,9,17 * * *"
     },
     {
       "path": "/api/sync/parlamento-procedimientos/eventos",
