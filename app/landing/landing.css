@@ -7,7 +7,6 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl *,.gtl *::before,.gtl *::after{margin:revert;padding:revert;box-sizing:revert}
 .gtl .btn{white-space:nowrap}
 
-.gtl{scroll-behavior:smooth}
 .gtl{margin:0;background:#fff;color:#16141f;font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .gtl a{color:#16141f;text-decoration:none}
 .gtl a:hover{color:#6d5aef}
