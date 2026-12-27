@@ -97,9 +97,13 @@ async function handler(request) {
     }
   }
 
-  // Quien ya está en el directorio con la Generalitat no se duplica.
-  const { data: ya } = await supabase().from('directorio_pro').select('nombre').eq('institucion', INSTITUCION).limit(5000);
-  const yaEstan = new Set((ya || []).map((r) => clave(r.nombre)));
+  // Quien ya está en el directorio con la Generalitat POR OTRA FUENTE no se
+  // duplica. Las filas de este mismo sync no cuentan: hasta el 27-12-2026
+  // contaban, y una semana cargaba a unas 400 personas y a la siguiente las
+  // daba por repetidas y las desactivaba.
+  const { data: ya, error: eYa } = await supabase().from('directorio_pro').select('nombre, fuente').eq('institucion', INSTITUCION).limit(5000);
+  if (eYa) return Response.json({ error: `directorio_pro: ${eYa.message}` }, { status: 500 });
+  const yaEstan = new Set((ya || []).filter((r) => r.fuente !== FUENTE).map((r) => clave(r.nombre)));
 
   const hoy = new Date().toISOString().slice(0, 10);
   const registros = [];
