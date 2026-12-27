@@ -23,13 +23,13 @@ export const metadata = {
     siteName: 'GovTalent',
     locale: 'es_ES',
     type: 'website',
-    images: [{ url: '/landing/og.png', width: 1200, height: 630, alt: 'GovTalent' }],
+    images: [{ url: '/landing/og-govtalent.jpg', width: 1200, height: 630, alt: 'GovTalent: encuentra a quien decide' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITULO,
     description: DESCRIPCION,
-    images: ['/landing/og.png'],
+    images: ['/landing/og-govtalent.jpg'],
   },
 };
 
