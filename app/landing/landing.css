@@ -176,6 +176,66 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-al-mail{animation:al-mail 9s cubic-bezier(.2,.7,.2,1) infinite}
 @media (prefers-reduced-motion:reduce){.gtl .l-al-mail{animation:none}}
 @media (max-width:600px){.gtl .l-al-stage{min-height:340px !important}}
+@keyframes ex-pn{0%,20%{transform:translateX(104%)}28%,93%{transform:none}100%{transform:translateX(104%)}}
+.gtl .l-ext-pn{animation:ex-pn 11s cubic-bezier(.2,.7,.2,1) infinite}
+@keyframes ex-c1{0%{opacity:0;left:35%;top:55%;transform:none}5%{opacity:1;left:35%;top:55%}15%{left:calc(100% - 28px);top:13px;transform:none}17%{transform:scale(.8)}19%{transform:none;opacity:1}24%,100%{opacity:0;left:calc(100% - 28px);top:13px}}
+.gtl .l-ex-c1{animation:ex-c1 11s ease infinite}
+@keyframes ex-c2{0%,32%{opacity:0;left:30%;top:0;margin-top:140%;transform:none}36%{opacity:1;left:30%;margin-top:140%}46%{left:60%;margin-top:88%;transform:none}48%{transform:scale(.8)}50%{transform:none;opacity:1}58%,100%{opacity:0;left:60%;margin-top:88%}}
+.gtl .l-ex-c2{animation:ex-c2 11s ease infinite}
+@keyframes ex-hl{0%,46%{opacity:0}49%,88%{opacity:1}93%,100%{opacity:0}}
+.gtl .l-ex-hl{animation:ex-hl 11s ease infinite}
+@keyframes ex-toast{0%,50%{opacity:0;transform:translateY(6px)}54%,88%{opacity:1;transform:none}93%,100%{opacity:0}}
+.gtl .l-ex-toast{animation:ex-toast 11s ease infinite}
+@media (prefers-reduced-motion:reduce){.gtl .l-ext-pn,.gtl .l-ex-c1,.gtl .l-ex-c2,.gtl .l-ex-hl,.gtl .l-ex-toast{animation:none}
+.gtl .l-ex-c1,.gtl .l-ex-c2,.gtl .l-ex-hl,.gtl .l-ex-toast{display:none}}
+@media (max-width:600px){.gtl .l-ex-toast{font-size:8.5px !important;padding:4px 5px !important}
+.gtl .l-ex-toast svg{width:11px;height:11px}}
+@keyframes ag-type{0%,5%{width:0;border-right-color:#6d5aef}22%{width:100%;border-right-color:#6d5aef}23%,100%{width:100%;border-right-color:transparent}}
+.gtl .l-ag-type{animation:ag-type 12s steps(41,end) infinite;max-width:calc(100% - 4px)}
+@keyframes ag-type2{0%,23%{width:0;border-right-color:transparent}23.5%{border-right-color:#6d5aef}36%{width:100%;border-right-color:#6d5aef}37%,100%{width:100%;border-right-color:transparent}}
+.gtl .l-ag-type2{animation:ag-type2 12s steps(31,end) infinite;width:0;max-width:calc(100% - 4px)}
+@keyframes ag-ph{0%,5%{opacity:1}6%,100%{opacity:0}}
+.gtl .l-ag-ph{animation:ag-ph 12s infinite}
+@keyframes ag-cur{0%,34%{opacity:0;left:40%;top:80%;transform:none}37%{opacity:1;left:40%;top:80%}44%{left:calc(100% - 36px);top:124px;transform:none}46%{transform:scale(.8)}48%{transform:none;opacity:1}54%,100%{opacity:0;left:calc(100% - 36px);top:124px}}
+.gtl .l-ag-cur{animation:ag-cur 12s ease infinite}
+@keyframes ag-send{0%,45%{transform:none}46%{transform:scale(.85);background:#6d5aef}50%,100%{transform:none}}
+.gtl .l-ag-send{animation:ag-send 12s infinite}
+@keyframes ag-tpl{0%,47%{opacity:1}50%,100%{opacity:0}}
+.gtl .l-ag-tpl{animation:ag-tpl 12s infinite}
+@keyframes ag-load{0%,48%{opacity:0}50%,58%{opacity:1}60%,100%{opacity:0}}
+.gtl .l-ag-load{animation:ag-load 12s infinite}
+@keyframes ag-done{0%,59%{opacity:0;transform:translateY(10px)}63%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-ag-done{animation:ag-done 12s cubic-bezier(.2,.7,.2,1) infinite}
+@keyframes ag-c1{0%,65%{opacity:0;transform:scale(.9)}68%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-ag-c1{animation:ag-c1 12s infinite}
+@keyframes ag-c2{0%,68%{opacity:0;transform:scale(.9)}71%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-ag-c2{animation:ag-c2 12s infinite}
+@keyframes ag-c3{0%,71%{opacity:0;transform:scale(.9)}74%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-ag-c3{animation:ag-c3 12s infinite}
+@keyframes ag-c4{0%,74%{opacity:0;transform:scale(.9)}77%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-ag-c4{animation:ag-c4 12s infinite}
+@keyframes ag-c5{0%,77%{opacity:0;transform:scale(.9)}80%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-ag-c5{animation:ag-c5 12s infinite}
+@keyframes nm-r1{0%,14%{opacity:0;transform:translateY(6px)}18%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-nm-r1{animation:nm-r1 12s ease infinite}
+@keyframes nm-r2{0%,24%{opacity:0;transform:translateY(6px)}28%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-nm-r2{animation:nm-r2 12s ease infinite}
+@keyframes nm-r3{0%,34%{opacity:0;transform:translateY(6px)}38%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-nm-r3{animation:nm-r3 12s ease infinite}
+@keyframes nm-bar{0%,40%{transform:scaleX(0)}52%,100%{transform:scaleX(1)}}
+.gtl .l-nm-bar{transform-origin:0 50%;animation:nm-bar 12s cubic-bezier(.2,.7,.2,1) infinite}
+@keyframes nm-cur{0%,52%{opacity:0;left:45%;top:70%;transform:none}55%{opacity:1;left:45%;top:70%}63%{left:calc(100% - 46px);top:20px;transform:none}65%{transform:scale(.8)}67%{transform:none;opacity:1}74%,100%{opacity:0;left:calc(100% - 46px);top:20px}}
+.gtl .l-nm-cur{animation:nm-cur 12s ease infinite}
+@keyframes nm-f1{0%,65%{opacity:0}67%,94%{opacity:1}98%,100%{opacity:0}}
+.gtl .l-nm-f1{animation:nm-f1 12s infinite}
+@media (prefers-reduced-motion:reduce){.gtl .l-ag-type,.gtl .l-ag-type2,.gtl .l-ag-ph,.gtl .l-ag-cur,.gtl .l-ag-send,.gtl .l-ag-tpl,.gtl .l-ag-load,.gtl .l-ag-done,.gtl .l-ag-c1,.gtl .l-ag-c2,.gtl .l-ag-c3,.gtl .l-ag-c4,.gtl .l-ag-c5,.gtl .l-nm-r1,.gtl .l-nm-r2,.gtl .l-nm-r3,.gtl .l-nm-bar,.gtl .l-nm-cur,.gtl .l-nm-f1{animation:none}
+.gtl .l-ag-cur,.gtl .l-nm-cur,.gtl .l-ag-load,.gtl .l-ag-tpl,.gtl .l-ag-ph{display:none}}
+@keyframes nm-ph{0%,52%{opacity:0;transform:translateY(14px)}58%,94%{opacity:1;transform:none}98%,100%{opacity:0}}
+.gtl .l-nm-ph{animation:nm-ph 12s cubic-bezier(.2,.7,.2,1) infinite}
+@keyframes ph-now{0%,100%{box-shadow:0 0 0 3px rgba(109,90,239,.2)}50%{box-shadow:0 0 0 6px rgba(109,90,239,0)}}
+.gtl .l-ph-now{animation:ph-now 1.6s ease infinite}
+@media (prefers-reduced-motion:reduce){.gtl .l-nm-ph,.gtl .l-ph-now{animation:none}}
+@media (max-width:960px){.gtl .l-hero-grid{grid-template-columns:minmax(0,1fr) !important;gap:36px !important}}
 @media (max-width:380px){.gtl .l-hdr-btn{padding:0 9px !important;font-size:12.5px !important}
 .gtl header img{height:19px !important}
 .gtl header .l-wrap{gap:8px !important;padding:0 14px !important}}
