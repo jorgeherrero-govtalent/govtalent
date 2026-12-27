@@ -88,15 +88,15 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-g4{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 .gtl .l-g3{grid-template-columns:minmax(0,1fr) !important}
 .gtl .l-h1{font-size:44px !important}}
-.gtl .l-sec{padding-top:48px !important;padding-bottom:48px !important}
-.gtl .l-sec.sec-nt{padding-top:0 !important}
+.gtl .l-sec{padding-top:32px !important;padding-bottom:32px !important}
+.gtl .l-sec-nt{padding-top:0 !important}
 @media (max-width:900px){.gtl .l-hide-m{display:none !important}
-.gtl .l-sec{padding-top:40px !important;padding-bottom:40px !important}
-.gtl .l-sec.sec-nt{padding-top:0 !important}
+.gtl .l-sec{padding-top:32px !important;padding-bottom:32px !important}
+.gtl .l-sec-nt{padding-top:0 !important}
 .gtl .l-pad-m{padding:36px 24px !important}}
 @media (max-width:600px){.gtl .l-wrap{padding:0 18px}
-.gtl .l-sec{padding-top:36px !important;padding-bottom:36px !important}
-.gtl .l-sec.sec-nt{padding-top:0 !important}
+.gtl .l-sec{padding-top:30px !important;padding-bottom:30px !important}
+.gtl .l-sec-nt{padding-top:0 !important}
 .gtl h1.h1{font-size:40px !important;line-height:1.08 !important}
 .gtl h2{font-size:30px !important;line-height:1.15 !important;letter-spacing:-.5px !important}
 .gtl h3{font-size:24px !important;line-height:1.2 !important}
