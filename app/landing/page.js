@@ -23,7 +23,7 @@ export const metadata = {
     siteName: 'GovTalent',
     locale: 'es_ES',
     type: 'website',
-    images: [{ url: '/landing/og-govtalent.jpg', width: 1200, height: 630, alt: 'GovTalent: encuentra cualquier contacto de la administración o institucional' }],
+    images: [{ url: '/landing/og-govtalent.jpg', width: 1200, height: 630, alt: 'GovTalent: encuentra a quien buscas en el sector público' }],
   },
   twitter: {
     card: 'summary_large_image',
