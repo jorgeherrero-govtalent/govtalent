@@ -239,6 +239,10 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-hero-txt>*{order:0}
 .gtl .l-hero-grid>.l-br-win{order:1;margin-top:4px}
 .gtl .l-hero-more{order:2;margin-top:8px}}
+@media (max-width:900px){.gtl .l-bd-frame{width:100% !important}
+.gtl .l-bd-chips{max-width:none !important}
+.gtl .l-bd-flt{position:static !important;width:auto !important;margin-top:14px}
+.gtl .l-bd-vis{padding:24px 18px !important}}
 @media (max-width:380px){.gtl .l-hdr-btn{padding:0 9px !important;font-size:12.5px !important}
 .gtl header img{height:19px !important}
 .gtl header .l-wrap{gap:8px !important;padding:0 14px !important}}
