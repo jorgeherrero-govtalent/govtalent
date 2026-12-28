@@ -200,3 +200,29 @@ export function PieLanding() {
   useEffect(() => () => clearTimeout(t.current), []);
   return createElement('div', { className: 'gtl' }, renderNode(PIE, { gcopy, askGemini }, 'pie'));
 }
+
+/**
+ * La cabecera de la portada (logo, menú con Sectores y botones), para las
+ * páginas públicas que la comparten (p. ej. /sectores/defensa-y-seguridad).
+ */
+function buscarCabecera(nodos) {
+  for (const n of nodos) {
+    if (!Array.isArray(n)) continue;
+    if (n[0] === 'header') return n;
+    const r = buscarCabecera(n[2] || []);
+    if (r) return r;
+  }
+  return null;
+}
+function inicioAPortada(n) {
+  if (!Array.isArray(n)) return n;
+  const [tag, attrs, kids] = n;
+  const a = { ...attrs };
+  if (a.href === '#') a.href = '/';
+  return [tag, a, (kids || []).map(inicioAPortada)];
+}
+const CABECERA = anclasAPortada(inicioAPortada(buscarCabecera(TPL)));
+
+export function CabeceraLanding() {
+  return renderNode(CABECERA, {}, 'cab');
+}

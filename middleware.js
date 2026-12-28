@@ -152,7 +152,9 @@ export async function middleware(request) {
     !path.startsWith('/organizations/new');
   const isPublicUnsubscribe = path.startsWith('/api/alerts/unsubscribe');
   // Las páginas de provincia del 29N (/elecciones-29n/valencia…) también son públicas.
-  const isPublicLegal = PUBLIC_LEGAL_PATHS.includes(path) || path.startsWith('/elecciones-29n/');
+  // Las landings por sector (/sectores/defensa-y-seguridad…) también.
+  const isPublicLegal =
+    PUBLIC_LEGAL_PATHS.includes(path) || path.startsWith('/elecciones-29n/') || path.startsWith('/sectores/');
   // Los calendarios de suscripción (.ics) los piden Google, Apple y
   // Outlook sin sesión cada pocas horas. Sin esto recibían el login.
   const isPublicCalendar = path.startsWith('/calendario/');
