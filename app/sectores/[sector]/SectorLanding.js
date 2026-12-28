@@ -172,7 +172,9 @@ export default function SectorLanding({ sector: s }) {
         <section className="gs-hero">
           <div className="gs-htxt">
             <nav className="gs-miga" aria-label="Ruta">
-              <span className="l-eyebrow l-ew gs-eb">Sectores</span>
+              <span className="gs-miga-bar" aria-hidden="true"></span>
+              <span>Sectores</span>
+              <svg className="gs-miga-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
               <span>{s.nombre}</span>
             </nav>
             <h1>{s.h1}</h1>
