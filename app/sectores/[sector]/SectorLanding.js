@@ -179,7 +179,7 @@ export default function SectorLanding({ sector: s }) {
             <p className="gs-sub">{s.sub}</p>
             <div className="gs-btns">
               <a className="l-btn l-btn-p gs-bt" href={DEMO}>Solicitar demo</a>
-              <a className="l-btn l-btn-s gs-bt" href="/login?view=signup">Crear cuenta</a>
+              <a className="l-btn l-btn-s gs-bt" href="/login">Iniciar sesión</a>
             </div>
             <p className="gs-fast">
               <span className="gs-pulse" aria-hidden="true"></span>
@@ -226,7 +226,7 @@ export default function SectorLanding({ sector: s }) {
               </p>
               <div className="gs-btns">
                 <a className="l-btn gs-bt gs-bt-w" href={DEMO}>Solicitar demo</a>
-                <a className="l-btn gs-bt gs-bt-o" href="/login?view=signup">Crear cuenta</a>
+                <a className="l-btn gs-bt gs-bt-o" href="/login">Iniciar sesión</a>
               </div>
             </div>
             <div className="gs-ctap">
