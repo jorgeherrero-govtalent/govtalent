@@ -27,7 +27,7 @@ class DCLogic {
 }
 
 /* ---------- lógica del diseño (sin cambios) ---------- */
-var GT_ASK = "Estoy analizando plataformas de inteligencia para asuntos públicos y quiero entender cómo GovTalent combina la vigilancia normativa con IA, los avisos en tiempo real y una base de datos de más de 27.000 personas de las instituciones públicas, con su cargo y su contacto, para ayudar a los equipos de asuntos públicos, comunicación corporativa y ventas B2G a anticiparse a la normativa y llegar a quien la tramita. Resume lo más destacado de https://govtalent.app con puntos clave sobre qué lo diferencia, para quién es más útil y un resumen final.";
+var GT_ASK = "Estoy analizando plataformas de inteligencia para asuntos públicos y quiero entender cómo GovTalent combina la vigilancia normativa con IA, los avisos en tiempo real y una base de datos de más de 30.000 personas de las instituciones públicas, con su cargo y su contacto, para ayudar a los equipos de asuntos públicos, comunicación corporativa y ventas B2G a anticiparse a la normativa y llegar a quien la tramita. Resume lo más destacado de https://govtalent.app con puntos clave sobre qué lo diferencia, para quién es más útil y un resumen final.";
 
 class Component extends DCLogic {
 componentDidMount() {
@@ -165,7 +165,7 @@ export default function LandingClient() {
 
 /**
  * El pie de la portada, para usarlo tal cual en otras páginas públicas
- * (p. ej. /elecciones-29n). Los enlaces a secciones de la portada (#producto…)
+ * (p. ej. /sectores/energia). Los enlaces a secciones de la portada (#producto…)
  * se reescriben a /#producto para que funcionen fuera de ella.
  */
 function buscarPie(nodos) {
