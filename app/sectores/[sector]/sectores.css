@@ -99,3 +99,7 @@
   .gts .gs-tab{width:150px}.gts .gs-nav,.gts .gs-chrome{display:none}
 }
 @media (prefers-reduced-motion:reduce){.gts .gs-mq,.gts .gs-caret,.gts .gs-pulse,.gts .gs-chips span{animation:none !important}}
+/* Antetítulos: el texto puede partirse y la flecha queda siempre detrás, sin taparlo (Safari en móvil) */
+.gts .l-eyebrow > *{min-width:0}
+.gts .gs-miga{flex-wrap:wrap;row-gap:2px;column-gap:8px}
+.gts .gs-miga span:last-child{min-width:0}
