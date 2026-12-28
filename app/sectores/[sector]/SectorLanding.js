@@ -76,7 +76,7 @@ function Decisores({ s }) {
     <section className="gs-dir" id="decisores">
       <div className="gs-dgrid">
         <div className="gs-dtxt">
-          <span className="l-eyebrow gs-eb">Órganos, empresas y decisores</span>
+          <span className="l-eyebrow l-ew gs-eb">Órganos, empresas y decisores</span>
           <h2>{s.h2}</h2>
           <p className="gs-sub">{s.texto}</p>
           <hr />
@@ -172,7 +172,7 @@ export default function SectorLanding({ sector: s }) {
         <section className="gs-hero">
           <div className="gs-htxt">
             <nav className="gs-miga" aria-label="Ruta">
-              <span className="l-eyebrow gs-eb">Sectores</span>
+              <span className="l-eyebrow l-ew gs-eb">Sectores</span>
               <span>{s.nombre}</span>
             </nav>
             <h1>{s.h1}</h1>
@@ -204,7 +204,7 @@ export default function SectorLanding({ sector: s }) {
 
         <section className="gs-split" id="licitaciones">
           <div>
-            <span className="l-eyebrow gs-eb">Licitaciones</span>
+            <span className="l-eyebrow l-ew gs-eb">Licitaciones</span>
             <h2>Las licitaciones de {s.palabra}, en cuanto se publican</h2>
             <p className="gs-sub">{s.licitaciones}</p>
           </div>
@@ -218,7 +218,7 @@ export default function SectorLanding({ sector: s }) {
         <section className="gs-ctas">
           <div className="gs-ctab">
             <div className="gs-ctat">
-              <span className="l-eyebrow gs-eb gs-eb-lt">Empieza gratis</span>
+              <span className="l-eyebrow l-ew gs-eb gs-eb-lt">Empieza gratis</span>
               <h2>Encuentra a quien decide en {s.palabra}.</h2>
               <p>
                 Cargos, organismos y licitaciones del sector, en un solo lugar. Crea tu cuenta gratis y comprueba en unos minutos{' '}
