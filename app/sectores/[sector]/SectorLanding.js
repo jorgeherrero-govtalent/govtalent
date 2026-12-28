@@ -179,7 +179,7 @@ export default function SectorLanding({ sector: s }) {
             <p className="gs-sub">{s.sub}</p>
             <div className="gs-btns">
               <a className="l-btn l-btn-p gs-bt" href={DEMO}>Solicitar demo</a>
-              <a className="l-btn l-btn-s gs-bt" href="/login?view=signup">Crear cuenta</a>
+              <a className="l-btn l-btn-s gs-bt" href="/login">Iniciar sesión</a>
             </div>
             <p className="gs-fast">
               <span className="gs-pulse" aria-hidden="true"></span>
@@ -218,7 +218,7 @@ export default function SectorLanding({ sector: s }) {
         <section className="gs-ctas">
           <div className="gs-ctab">
             <div className="gs-ctat">
-              <span className="l-eyebrow l-ew gs-eb gs-eb-lt">Empieza gratis</span>
+              <span className="l-eyebrow l-ew gs-eb gs-eb-lt">Para equipos de asuntos públicos y ventas B2G</span>
               <h2>Encuentra a quien decide en {s.palabra}.</h2>
               <p>
                 Cargos, organismos y licitaciones del sector, en un solo lugar. Crea tu cuenta gratis y comprueba en unos minutos{' '}
@@ -226,7 +226,7 @@ export default function SectorLanding({ sector: s }) {
               </p>
               <div className="gs-btns">
                 <a className="l-btn gs-bt gs-bt-w" href={DEMO}>Solicitar demo</a>
-                <a className="l-btn gs-bt gs-bt-o" href="/login?view=signup">Crear cuenta</a>
+                <a className="l-btn gs-bt gs-bt-o" href="/login">Iniciar sesión</a>
               </div>
             </div>
             <div className="gs-ctap">
