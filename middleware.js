@@ -7,7 +7,7 @@ import { CAREERS_URL, esHostCareers, esHostDePrueba } from '@/lib/careers/config
 // condiciones en el proceso de contratación.
 // /bot explica qué es GovTalentBot a las webs que lee: tiene que poder
 // abrirla cualquiera, sin cuenta.
-const PUBLIC_LEGAL_PATHS = ['/legal', '/privacidad', '/cookies', '/condiciones', '/bot'];
+const PUBLIC_LEGAL_PATHS = ['/legal', '/privacidad', '/cookies', '/bot'];
 
 // Secciones ocultas desde el 04-10-2026: Organizaciones (el directorio y
 // sus páginas públicas), Empleos (listado, ofertas públicas y candidatos)

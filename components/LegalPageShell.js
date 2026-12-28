@@ -19,7 +19,6 @@ export default function LegalPageShell({ title, children }) {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22, fontSize: 12.5 }}>
           <LegalTab href="/legal" label="Aviso legal" />
           <LegalTab href="/privacidad" label="Privacidad" />
-          <LegalTab href="/condiciones" label="Condiciones de contratación" />
           <LegalTab href="/cookies" label="Cookies" />
         </div>
 

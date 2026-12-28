@@ -291,11 +291,7 @@ export default function LoginPage() {
             {/* El aviso legal va en las dos vistas: desde iniciar sesión
                 también se puede crear cuenta con Google. */}
             <p style={{ margin: '18px 0 0', fontSize: 11.5, lineHeight: 1.6, color: '#6f6b64' }}>
-              Al continuar, aceptas las{' '}
-              <a href="/condiciones" target="_blank" rel="noopener noreferrer" style={{ color: '#6f6b64' }}>
-                Condiciones de contratación
-              </a>{' '}
-              y el{' '}
+              Al continuar, aceptas el{' '}
               <a href="/legal" target="_blank" rel="noopener noreferrer" style={{ color: '#6f6b64' }}>
                 Aviso legal
               </a>
