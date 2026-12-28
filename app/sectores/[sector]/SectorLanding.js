@@ -204,18 +204,33 @@ export default function SectorLanding({ sector: s }) {
 
         <Decisores s={s} />
 
-        <section className="gs-split" id="licitaciones">
-          <div>
-            <span className="l-eyebrow l-ew gs-eb">Licitaciones</span>
-            <h2>Las licitaciones de {s.palabra}, en cuanto se publican</h2>
-            <p className="gs-sub">{s.licitaciones}</p>
-          </div>
-          <Navegador
-            video={`/landing/sectores/licitaciones-${s.clave}.mp4`}
-            poster={`/landing/sectores/licitaciones-${s.clave}-poster.jpg`}
-            etiqueta={`Licitaciones de ${s.palabra} en GovTalent`}
-          />
-        </section>
+        {s.monitorizacion ? (
+          <section className="gs-split" id="monitorizacion">
+            <div>
+              <span className="l-eyebrow l-ew gs-eb">Monitorización con el AI Agent</span>
+              <h2>Lo que se tramita en {s.palabra}, en cuanto se mueve</h2>
+              <p className="gs-sub">{s.monitorizacion}</p>
+            </div>
+            <Navegador
+              video={`/landing/sectores/monitorizacion-${s.clave}.mp4`}
+              poster={`/landing/sectores/monitorizacion-${s.clave}-poster.jpg`}
+              etiqueta={`Monitorización normativa de ${s.palabra} con el AI Agent de GovTalent`}
+            />
+          </section>
+        ) : (
+          <section className="gs-split" id="licitaciones">
+            <div>
+              <span className="l-eyebrow l-ew gs-eb">Licitaciones</span>
+              <h2>Las licitaciones de {s.palabra}, en cuanto se publican</h2>
+              <p className="gs-sub">{s.licitaciones}</p>
+            </div>
+            <Navegador
+              video={`/landing/sectores/licitaciones-${s.clave}.mp4`}
+              poster={`/landing/sectores/licitaciones-${s.clave}-poster.jpg`}
+              etiqueta={`Licitaciones de ${s.palabra} en GovTalent`}
+            />
+          </section>
+        )}
 
         <section className="gs-ctas">
           <div className="gs-ctab">
@@ -223,7 +238,7 @@ export default function SectorLanding({ sector: s }) {
               <span className="l-eyebrow l-ew gs-eb gs-eb-lt">Para equipos de asuntos públicos y ventas B2G</span>
               <h2>Encuentra a quien decide en {s.palabra}.</h2>
               <p>
-                Cargos, organismos y licitaciones del sector, en un solo lugar. Solicita una demo y comprueba en unos minutos{' '}
+                Cargos, organismos y {s.monitorizacion ? 'normativa' : 'licitaciones'} del sector, en un solo lugar. Solicita una demo y comprueba en unos minutos{' '}
                 <span>lo que GovTalent puede hacer por tu equipo</span>.
               </p>
               <div className="gs-btns">
