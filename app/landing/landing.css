@@ -257,3 +257,7 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-nav-dd:hover .l-nav-dd-m,.gtl .l-nav-dd:focus-within .l-nav-dd-m{display:flex}
 .gtl .l-nav-dd-m a{padding:9px 12px;border-radius:8px;color:#16141f;font-size:14px;white-space:nowrap}
 .gtl .l-nav-dd-m a:hover{background:#f6f5f9}
+/* Menú: con Sectores ya no cabe holgado entre 900 y 1180 px; sin saltos de línea */
+.gtl nav[aria-label="Principal"] a,.gtl nav[aria-label="Principal"] button{white-space:nowrap}
+@media (max-width:1180px){.gtl nav[aria-label="Principal"]{gap:18px !important}}
+@media (max-width:1040px){.gtl nav[aria-label="Principal"]{gap:14px !important;font-size:13.5px !important}}
