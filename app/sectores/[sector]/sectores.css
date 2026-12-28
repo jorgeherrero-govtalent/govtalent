@@ -107,3 +107,7 @@
 .gts .gs-miga{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:2px;font-size:15px;font-weight:500;color:#6d5aef}
 .gts .gs-miga-bar{flex:0 0 16px;height:6px;border-radius:3px;background:currentColor}
 .gts .gs-miga-chev{flex:0 0 13px}
+
+.gtl.gts .gs-rot{display:inline-block;color:#6d5aef;animation:gs-rot-in .45s ease}
+@keyframes gs-rot-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gtl.gts .gs-rot{animation:none}}

@@ -59,6 +59,17 @@ function useReloj() {
   return [t, quieto];
 }
 
+// Palabra que va cambiando al final de un título (empresa, cliente…).
+function Rotativo({ palabras }) {
+  const [t, quieto] = useReloj();
+  const i = quieto ? 0 : Math.floor(t / 30) % palabras.length;
+  return (
+    <span className="gs-rot" key={i}>
+      {palabras[i]}
+    </span>
+  );
+}
+
 function Decisores({ s }) {
   const [t, quieto] = useReloj();
   const Q = s.sugerencias;
@@ -208,7 +219,7 @@ export default function SectorLanding({ sector: s, miga = 'Sectores' }) {
           <section className="gs-split" id="monitorizacion">
             <div>
               <span className="l-eyebrow l-ew gs-eb">{s.monitorizacionEyebrow || 'Seguimiento legislativo'}</span>
-              <h2>{s.monitorizacionTitulo || s.bloqueTitulo || `Lo que se tramita en ${s.palabra}, en cuanto se mueve`}</h2>
+              <h2>{s.monitorizacionTitulo || s.bloqueTitulo || `Lo que se tramita en ${s.palabra}, en cuanto se mueve`}{s.bloqueRotativo ? <> <Rotativo palabras={s.bloqueRotativo} /></> : null}</h2>
               <p className="gs-sub">{s.monitorizacion}</p>
             </div>
             <Navegador
