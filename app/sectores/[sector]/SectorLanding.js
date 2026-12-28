@@ -207,8 +207,8 @@ export default function SectorLanding({ sector: s }) {
         {s.monitorizacion ? (
           <section className="gs-split" id="monitorizacion">
             <div>
-              <span className="l-eyebrow l-ew gs-eb">Monitorización con el AI Agent</span>
-              <h2>Lo que se tramita en {s.palabra}, en cuanto se mueve</h2>
+              <span className="l-eyebrow l-ew gs-eb">{s.monitorizacionEyebrow || 'Monitorización con el AI Agent'}</span>
+              <h2>{s.monitorizacionTitulo || `Lo que se tramita en ${s.palabra}, en cuanto se mueve`}</h2>
               <p className="gs-sub">{s.monitorizacion}</p>
             </div>
             <Navegador
