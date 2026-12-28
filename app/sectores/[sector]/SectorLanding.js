@@ -207,14 +207,14 @@ export default function SectorLanding({ sector: s, miga = 'Sectores' }) {
         {s.monitorizacion ? (
           <section className="gs-split" id="monitorizacion">
             <div>
-              <span className="l-eyebrow l-ew gs-eb">{s.monitorizacionEyebrow || 'Monitorización con el AI Agent'}</span>
+              <span className="l-eyebrow l-ew gs-eb">{s.monitorizacionEyebrow || 'Seguimiento legislativo'}</span>
               <h2>{s.monitorizacionTitulo || s.bloqueTitulo || `Lo que se tramita en ${s.palabra}, en cuanto se mueve`}</h2>
               <p className="gs-sub">{s.monitorizacion}</p>
             </div>
             <Navegador
               video={`/landing/sectores/${s.videoBloque || `monitorizacion-${s.clave}`}.mp4`}
               poster={`/landing/sectores/${s.videoBloque || `monitorizacion-${s.clave}`}-poster.jpg`}
-              etiqueta={`Monitorización normativa de ${s.palabra} con el AI Agent de GovTalent`}
+              etiqueta={`Seguimiento legislativo de ${s.palabra} con el AI Agent de GovTalent`}
             />
           </section>
         ) : (
