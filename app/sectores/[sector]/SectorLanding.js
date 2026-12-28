@@ -218,10 +218,10 @@ export default function SectorLanding({ sector: s }) {
         <section className="gs-ctas">
           <div className="gs-ctab">
             <div className="gs-ctat">
-              <span className="l-eyebrow l-ew gs-eb gs-eb-lt">Para equipos de asuntos públicos y ventas B2G</span>
+              <span className="l-eyebrow l-ew gs-eb gs-eb-lt">Demo personalizada</span>
               <h2>Encuentra a quien decide en {s.palabra}.</h2>
               <p>
-                Cargos, organismos y licitaciones del sector, en un solo lugar. Crea tu cuenta gratis y comprueba en unos minutos{' '}
+                Cargos, organismos y licitaciones del sector, en un solo lugar. Solicita una demo y comprueba en unos minutos{' '}
                 <span>lo que GovTalent puede hacer por tu equipo</span>.
               </p>
               <div className="gs-btns">
