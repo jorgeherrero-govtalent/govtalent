@@ -149,8 +149,9 @@ export async function middleware(request) {
     !path.startsWith('/organizations/admin') &&
     !path.startsWith('/organizations/new');
   const isPublicUnsubscribe = path.startsWith('/api/alerts/unsubscribe');
-  // Las landings por sector (/sectores/defensa-y-seguridad…) también son públicas.
-  const isPublicLegal = PUBLIC_LEGAL_PATHS.includes(path) || path.startsWith('/sectores/');
+  // Las landings por sector (/sectores/defensa-y-seguridad…) y por solución
+  // (/soluciones/asuntos-publicos…) también son públicas.
+  const isPublicLegal = PUBLIC_LEGAL_PATHS.includes(path) || path.startsWith('/sectores/') || path.startsWith('/soluciones/');
   // Los calendarios de suscripción (.ics) los piden Google, Apple y
   // Outlook sin sesión cada pocas horas. Sin esto recibían el login.
   const isPublicCalendar = path.startsWith('/calendario/');

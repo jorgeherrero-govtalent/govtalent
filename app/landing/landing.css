@@ -261,3 +261,14 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl nav[aria-label="Principal"] a,.gtl nav[aria-label="Principal"] button{white-space:nowrap}
 @media (max-width:1180px){.gtl nav[aria-label="Principal"]{gap:18px !important}}
 @media (max-width:1040px){.gtl nav[aria-label="Principal"]{gap:14px !important;font-size:13.5px !important}}
+
+.gtl .l-nav-dd-m .l-dd-i{display:flex;flex-direction:column;gap:2px;padding:9px 12px;white-space:normal}
+.gtl .l-nav-dd-m .l-dd-i b{font-weight:500;font-size:14px;color:#16141f}
+.gtl .l-nav-dd-m .l-dd-i span{font-size:12.5px;color:#6f6b80}
+.gtl .l-nav-dd-m{min-width:280px}
+.gtl .l-nav-dd:hover .l-nav-dd-w,.gtl .l-nav-dd:focus-within .l-nav-dd-w{display:grid}
+.gtl .l-nav-dd-w{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4px;min-width:520px}
+.gtl .l-dd-col{display:flex;flex-direction:column}
+.gtl .l-dd-sec{border-left:1px solid #f0eef5;padding-left:6px}
+.gtl .l-dd-sec a{padding:6px 12px !important;font-size:13.5px !important}
+.gtl .l-dd-h{font-size:11.5px;color:#8a8797;padding:8px 12px 4px}
