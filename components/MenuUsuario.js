@@ -349,7 +349,6 @@ export default function MenuUsuario({
                   {[
                     ['/legal', 'Aviso legal'],
                     ['/privacidad', 'Privacidad'],
-                    ['/condiciones', 'Condiciones'],
                     ['/cookies', 'Cookies'],
                   ].map(([href, txt]) => (
                     <Link key={href} href={href} onClick={() => setAbierto(false)} style={{ color: '#8b8780', textDecoration: 'none' }}>

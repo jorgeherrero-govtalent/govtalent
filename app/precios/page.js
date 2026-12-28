@@ -165,7 +165,7 @@ export default function PricingPage() {
         </section>
 
         <p className="pp-condiciones">
-          Al contratar aceptas las <a href="/condiciones">condiciones de contratación</a> y la{' '}
+          Al contratar aceptas el <a href="/legal">aviso legal</a> y la{' '}
           <a href="/privacidad">política de privacidad</a>.
         </p>
       </main>

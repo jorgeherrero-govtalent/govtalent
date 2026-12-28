@@ -12,6 +12,8 @@ const nextConfig = {
       { source: '/contactos', destination: '/instituciones/directorio', permanent: false },
       { source: '/institutions/senado', destination: '/institutions/senado/senadores', permanent: false },
       { source: '/organizations/admin/plan', destination: '/account?tab=plan', permanent: false },
+      // Condiciones de contratación retiradas (28-12-2026): la dirección lleva al aviso legal.
+      { source: '/condiciones', destination: '/legal', permanent: true },
       // Página del 29N eliminada (28-12-2026): sus direcciones llevan a la portada.
       { source: '/elecciones-29n', destination: '/', permanent: true },
       { source: '/elecciones-29n/:provincia', destination: '/', permanent: true },

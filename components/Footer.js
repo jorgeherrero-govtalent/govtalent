@@ -8,7 +8,6 @@ export default function Footer() {
         <span>© {year} GovTalent. Todos los derechos reservados</span>
         <Link href="/legal">Aviso legal</Link>
         <Link href="/privacidad">Privacidad</Link>
-        <Link href="/condiciones">Condiciones de contratación</Link>
         <Link href="/cookies">Cookies</Link>
         <a href="mailto:hola@govtalent.app">Contacto: hola@govtalent.app</a>
       </div>
