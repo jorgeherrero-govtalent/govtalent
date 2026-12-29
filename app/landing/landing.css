@@ -272,3 +272,8 @@ html:has(.gtl){scroll-behavior:smooth}
 .gtl .l-dd-sec{border-left:1px solid #f0eef5;padding-left:6px}
 .gtl .l-dd-sec a{padding:6px 12px !important;font-size:13.5px !important}
 .gtl .l-dd-h{font-size:11.5px;color:#8a8797;padding:8px 12px 4px}
+/* Dashboard de Monitorización: la ventana se mueve en 3D como en el vídeo */
+.gtl .l-dash3d-wrap{perspective:1600px}
+.gtl .l-dash3d{transform-origin:50% 50%;animation:l-dash3d 6s ease-in-out infinite alternate;will-change:transform}
+@keyframes l-dash3d{from{transform:rotateX(12deg) rotateY(-9deg) rotateZ(-2.5deg) scale(.92)}to{transform:rotateX(5deg) rotateY(-3deg) rotateZ(-1deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.gtl .l-dash3d{animation:none;transform:rotateX(6deg) rotateY(-4deg) rotateZ(-1deg)}}
