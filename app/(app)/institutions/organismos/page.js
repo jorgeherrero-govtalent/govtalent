@@ -9,6 +9,7 @@ import MultiSelectFilter from '@/components/MultiSelectFilter';
 import UpgradeModal from '@/components/UpgradeModal';
 import usePlanPro from '@/lib/usePlanPro';
 import BackLink from '@/components/BackLink';
+import LogoOrg from '@/components/LogoOrg';
 
 /**
  * Organismos y reguladores de la Administración General del Estado.
@@ -204,7 +205,7 @@ export default function OrganismosPage() {
     const [{ data: u }, { data: p }] = await Promise.all([
       supabase
         .from('age_units')
-        .select('dir3_code, nombre, categoria, raiz_nombre, cif')
+        .select('dir3_code, nombre, categoria, raiz_nombre, cif, logo_url')
         .eq('activo', true)
         // Solo los marcados como relevantes: filtrar por categoría de
         // DIR3 mezclaba el Museo del Prado con la CNMV —ambos son
@@ -434,23 +435,7 @@ export default function OrganismosPage() {
                       borderBottom: i === slice.length - 1 ? 'none' : '.5px solid #f0f0eb',
                     }}
                   >
-                    <div
-                      style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 8,
-                        background: '#f5f4f1',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <i
-                        className="ti ti-scale"
-                        style={{ fontSize: 14, color: esRegulador ? '#6d5aef' : '#888' }}
-                      ></i>
-                    </div>
+                    <LogoOrg nombre={limpiar(u.nombre)} logo={u.logo_url} tam={34} />
 
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 12.5, fontWeight: 600 }}>
@@ -554,18 +539,21 @@ export default function OrganismosPage() {
                     }}
                   >
                     <div style={{ marginBottom: 13 }}>
-                      <div
-                        style={{
-                          display: 'inline-block',
-                          fontSize: 10.5,
-                          borderRadius: 20,
-                          padding: '2px 9px',
-                          marginBottom: 8,
-                          background: esRegulador ? '#f0eefe' : '#f0f0eb',
-                          color: esRegulador ? '#3c3489' : '#7a736b',
-                        }}
-                      >
-                        {esRegulador ? 'Regulador' : ETIQUETA_CATEGORIA[u.categoria] || u.categoria}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 11 }}>
+                        <LogoOrg nombre={limpiar(u.nombre)} logo={u.logo_url} tam={46} />
+                        <span
+                          style={{
+                            fontSize: 10.5,
+                            lineHeight: 1.3,
+                            textAlign: 'center',
+                            borderRadius: 12,
+                            padding: '2px 9px',
+                            background: esRegulador ? '#f0eefe' : '#f0f0eb',
+                            color: esRegulador ? '#3c3489' : '#7a736b',
+                          }}
+                        >
+                          {esRegulador ? 'Regulador' : ETIQUETA_CATEGORIA[u.categoria] || u.categoria}
+                        </span>
                       </div>
                       <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.35 }}>{limpiar(u.nombre)}</div>
                       <div style={{ fontSize: 11, color: '#a8a49c', marginTop: 5, lineHeight: 1.45 }}>
