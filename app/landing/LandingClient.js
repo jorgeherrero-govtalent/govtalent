@@ -223,6 +223,28 @@ function inicioAPortada(n) {
 }
 const CABECERA = anclasAPortada(inicioAPortada(buscarCabecera(TPL)));
 
+// La franja «Nuevo» que va encima de la cabecera en la portada.
+function buscarFranja(nodos) {
+  for (const n of nodos) {
+    if (!Array.isArray(n)) continue;
+    const hijos = n[2] || [];
+    const i = hijos.findIndex((h) => Array.isArray(h) && h[0] === 'header');
+    if (i >= 0) {
+      for (let j = i - 1; j >= 0; j--) if (Array.isArray(hijos[j])) return hijos[j];
+      return null;
+    }
+    const r = buscarFranja(hijos);
+    if (r) return r;
+  }
+  return null;
+}
+const FRANJA = buscarFranja(TPL);
+
 export function CabeceraLanding() {
-  return renderNode(CABECERA, {}, 'cab');
+  return createElement(
+    Fragment,
+    null,
+    FRANJA ? renderNode(FRANJA, {}, 'franja') : null,
+    renderNode(CABECERA, {}, 'cab')
+  );
 }
