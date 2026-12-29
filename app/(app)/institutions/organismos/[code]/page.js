@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import FollowButton from '@/components/FollowButton';
 import BackLink from '@/components/BackLink';
+import LogoOrg from '@/components/LogoOrg';
 import TablaPersonas from '@/components/TablaPersonas';
 import useDirectorio from '@/lib/useDirectorio';
 
@@ -89,7 +90,7 @@ export default function OrganismoPage() {
 
     const { data: u } = await supabase
       .from('age_units')
-      .select('dir3_code, nombre, categoria, nivel, superior_code, raiz_code, raiz_nombre, fecha_alta')
+      .select('dir3_code, nombre, categoria, nivel, superior_code, raiz_code, raiz_nombre, fecha_alta, logo_url')
       .eq('dir3_code', code)
       .maybeSingle();
 
@@ -164,7 +165,8 @@ export default function OrganismoPage() {
 
       <div className="card" style={{ padding: 20, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
-          <div style={{ minWidth: 0 }}>
+          <LogoOrg nombre={limpiar(unidad.nombre)} logo={unidad.logo_url} tam={48} />
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <h1 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>{limpiar(unidad.nombre)}</h1>
               {esRegulador && (

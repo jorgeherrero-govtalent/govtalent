@@ -10,24 +10,21 @@
 //
 // POST { "limite": 40, "categoria": "patronal" } procesa las que aún no se
 // han intentado y devuelve el resumen.
+//
+// Con { "tabla": "age_units" } hace lo mismo con Organismos y reguladores
+// (sql/163). Ahí logo_fuente, si la fila la lleva, es la imagen oficial que
+// se usa en lugar de buscar en la web. Si la web no declara un icono usable,
+// se prueba con el logo de la cabecera. SVG tampoco: el bucket no lo admite.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { BLOQUEADOS } from "./bloqueados.ts";
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 GovTalentBot/1.0 (+https://govtalent.app)";
 const MIN_LADO = 48;
+const MIN_LADO_CABECERA = 36; // los logos de cabecera son apaisados
 const MAX_HTML = 1_500_000;
 const MAX_IMG = 1_000_000;
-// Iconos genéricos que no son el logo de nadie (el de WordPress por defecto).
-// Además, tras cada carga se anulan los logos repetidos en dominios distintos.
-const BLOQUEADOS = new Set([
-  "6bdb369337ac2496761c6f063bffea0aa6a91d4662279c399071a468251f51f0", // favicon de WordPress por defecto
-  "2b7b83fa64b393285bb581e767b905f472761843864a1522c4927e239127029f", // logo de WordPress
-  "88baf40feb43463a8f6aa6543e88bdbe33f0db9a317486e786eee1e5c76a9544", // engranaje de plantilla
-  "c965a500f698483526faf92ac286047cecd825608cd1d83276de392b30a13a83", // icono de plantilla
-  "7e37ac130fe9582df9b2633e9ed259ed193dd059bc430014ddee291d3aaa57e4", // logo de Symfony
-  "4001aa032ff113e1a268a9bbf1ab0fd9949439f9f54a85895956eb323aba977d", // logo de Laravel
-]);
 
 async function sha256(b: Uint8Array): Promise<string> {
   const h = await crypto.subtle.digest("SHA-256", b);
@@ -184,50 +181,93 @@ async function logoDe(web: string): Promise<{ bytes: Uint8Array; tipo: string; o
   return null;
 }
 
+async function logoDirecto(url: string) {
+  if (!urlSegura(url)) return null;
+  let r = await traer(url, MAX_IMG);
+  // Wikimedia corta con 429 si llegan varias seguidas
+  for (let k = 0; !r && k < 3; k++) {
+    await new Promise((ok) => setTimeout(ok, 3000 + Math.random() * 5000));
+    r = await traer(url, MAX_IMG);
+  }
+  if (!r?.cuerpo) return null;
+  const m = medir(r.cuerpo);
+  const tipo = m ? (m.lado >= MIN_LADO_CABECERA ? m.tipo : null) : null;
+  return tipo ? { bytes: r.cuerpo, tipo, origen: url, hash: await sha256(r.cuerpo) } : null;
+}
+
+// Logo de la cabecera: las primeras <img> que se presentan como logo, sin
+// contar los del Gobierno, el ministerio o la Unión Europea.
+async function logoCabecera(web: string) {
+  const inicio = urlSegura(/^https?:\/\//i.test(web) ? web : `https://${web}`);
+  const pag = inicio && (await traer(inicio.href, MAX_HTML));
+  if (!pag?.cuerpo || !urlSegura(pag.url)) return null;
+  const html = new TextDecoder().decode(pag.cuerpo);
+  const imgs = [...html.matchAll(/<img\b[^>]*>/gi)]
+    .map((m) => m[0])
+    .filter((t) => /logo/i.test(t) && !/gobierno|gob[-_.]|ministerio|europ|feder|next|prtr|recuperaci|escudo|footer|twitter|facebook|youtube|linkedin|instagram/i.test(t.replace(/https?:\/\/[^/"']+/g, "")));
+  for (const t of imgs.slice(0, 4)) {
+    const src = t.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (!src || src.startsWith("data:")) continue;
+    const r = await traer(new URL(src.replaceAll("&amp;", "&"), pag.url).href, MAX_IMG, 7000);
+    if (!r?.cuerpo) continue;
+    const m = medir(r.cuerpo);
+    const tipo = m ? (m.lado >= MIN_LADO_CABECERA ? m.tipo : null) : null;
+    if (tipo) return { bytes: r.cuerpo, tipo, origen: r.url, hash: await sha256(r.cuerpo) };
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("POST", { status: 405 });
-  const { limite = 40, categoria = "patronal" } = await req.json().catch(() => ({}));
+  const { limite = 40, categoria = "patronal", tabla } = await req.json().catch(() => ({}));
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  const { data: filas, error } = await db
-    .from("directorio_entidades")
-    .select("id, organizacion, web")
-    .eq("categoria", categoria)
+  const organismos = tabla === "age_units";
+  const TABLA = organismos ? "age_units" : "directorio_entidades";
+  const CLAVE = organismos ? "dir3_code" : "id";
+  const base = organismos
+    ? db.from(TABLA).select("dir3_code, web, logo_fuente").eq("relevante", true)
+    : db.from(TABLA).select("id, organizacion, web").eq("categoria", categoria);
+  const { data: filas, error } = await base
     .eq("activo", true)
     .not("web", "is", null)
     .is("logo_url", null)
     .is("logo_origen", null)
-    .order("id")
+    .order(CLAVE)
     .limit(Math.min(Number(limite) || 40, 60));
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
   const res = { procesadas: 0, con_logo: 0, sin_logo: 0, errores: [] as string[] };
-  const cola = [...(filas || [])];
+  const cola = [...(filas || [])] as Record<string, string>[];
   async function trabajador() {
     while (cola.length) {
       const f = cola.shift()!;
+      const id = f[CLAVE];
       res.procesadas++;
       try {
-        const logo = await logoDe(String(f.web).split(";")[0].trim());
+        const web = String(f.web).split(";")[0].trim();
+        const logo = f.logo_fuente
+          ? await logoDirecto(f.logo_fuente)
+          : (await logoDe(web)) || (organismos ? await logoCabecera(web) : null);
         if (!logo) {
-          await db.from("directorio_entidades").update({ logo_origen: "sin_logo", logo_fecha: new Date().toISOString() }).eq("id", f.id);
+          await db.from(TABLA).update({ logo_origen: "sin_logo", logo_fecha: new Date().toISOString() }).eq(CLAVE, id);
           res.sin_logo++;
           continue;
         }
-        const ruta = `${f.id}.${logo.tipo}`;
+        const ruta = `${organismos ? `age-${id}` : id}.${logo.tipo}`;
         const up = await db.storage.from("directorio-logos").upload(ruta, logo.bytes, { contentType: MIME[logo.tipo], upsert: true });
         if (up.error) throw new Error(up.error.message);
         const url = db.storage.from("directorio-logos").getPublicUrl(ruta).data.publicUrl;
         await db
-          .from("directorio_entidades")
+          .from(TABLA)
           .update({ logo_url: url, logo_origen: logo.origen, logo_hash: logo.hash, logo_fecha: new Date().toISOString() })
-          .eq("id", f.id);
+          .eq(CLAVE, id);
         res.con_logo++;
       } catch (e) {
-        res.errores.push(`${f.id}: ${(e as Error).message}`.slice(0, 160));
+        res.errores.push(`${id}: ${(e as Error).message}`.slice(0, 160));
       }
     }
   }
-  await Promise.all(Array.from({ length: 6 }, trabajador));
+  await Promise.all(Array.from({ length: organismos ? 3 : 6 }, trabajador));
   return Response.json(res);
 });
