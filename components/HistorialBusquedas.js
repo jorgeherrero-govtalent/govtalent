@@ -50,7 +50,9 @@ export default function HistorialBusquedas({ onElegir, onCerrar }) {
         .gt-hist-buscar input::placeholder { color: #a8a49c; }
         .gt-hist-buscar:focus-within { border-color: #c9c7bd; }
         .gt-hist-sec { font-size: 12.5px; color: #8b8780; padding: 16px 16px 6px; }
-        .gt-hist-lista { flex: 1; overflow-y: auto; padding: 0 8px 16px; display: flex; flex-direction: column; }
+        .gt-hist-lista { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 16px; display: flex; flex-direction: column; }
+        /* Sin esto, con muchas búsquedas las filas y el buscador se encogen en vez de desplazarse la lista */
+        .gt-hist-cab, .gt-hist-buscar, .gt-hist-sec, .gt-hist-it { flex-shrink: 0; }
         .gt-hist-it {
           border: none; background: none; text-align: left; font: inherit; font-size: 13.5px; color: #3d3a35;
           padding: 9px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
