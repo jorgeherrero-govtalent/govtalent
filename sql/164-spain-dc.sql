@@ -1,6 +1,9 @@
 -- 164: alta de Spain DC (29-12-2026), datos y logo aportados por Jorge.
 -- El logo está en public/organizaciones. Sale en el Directorio y, por
 -- directorio_pro (se refresca sola cada 5 minutos), en la Base de datos.
+-- El contador de ids iba por detrás (2808 frente a 3349) y el alta fallaba.
+select setval('public.directorio_entidades_id_seq', (select max(id) from public.directorio_entidades));
+
 with e as (
   insert into public.directorio_entidades
     (organizacion, grupo, categoria, subcategoria, web, fuente, fuente_fecha, orden, logo_url, logo_origen, logo_fecha)
